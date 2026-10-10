@@ -44,8 +44,6 @@ export interface TravelDeps {
   ambience: Ambience;
   dimension: DimensionJson;
   loading: LoadingJson;
-  /** round generation radius (blocks) that follows the player's render distance */
-  renderRadius: (player: Player) => number;
   entry: EntryTriggersJson;
   /** resolves the seed and loads the saved shrines (idempotent) */
   ensureReady: () => void;
@@ -55,7 +53,27 @@ export class TravelManager {
   private readonly cooldowns = new Map<string, number>();
   private readonly traveling = new Set<string>();
 
-  constructor(private readonly d: TravelDeps) {}
+  private readonly d: TravelDeps;
+
+  /**
+   * Property keys fall back to defaults, so an older dimension.json without them can never make the API
+   * receive `undefined` ("Invalid type passed to argument [0]. Expected type: string").
+   */
+  constructor(deps: TravelDeps) {
+    this.d = {
+      ...deps,
+      dimension: Object.assign(
+        {},
+        { returnPropertyKey: "paleforest:return", gameModePropertyKey: "paleforest:prev_gamemode", shrinesPropertyKey: "paleforest:shrines" } as Record<string, string>,
+        deps.dimension,
+      ),
+    };
+    const defaults: Record<string, string> = { returnPropertyKey: "paleforest:return", gameModePropertyKey: "paleforest:prev_gamemode", shrinesPropertyKey: "paleforest:shrines" };
+    const dim = this.d.dimension as unknown as Record<string, unknown>;
+    for (const k of Object.keys(defaults)) {
+      if (typeof dim[k] !== "string") dim[k] = defaults[k];
+    }
+  }
 
   // =========================================================================
   // Queries
@@ -226,9 +244,11 @@ export class TravelManager {
     this.setCooldown(key, 40);
     // safety net: never leaves the player "traveling" forever
     system.runTimeout(() => {
-      this.hideLoadingScreen(player, key, true);
-      this.traveling.delete(key);
-      if (this.valid(player)) this.freeze(player, false);
+      try {
+        this.hideLoadingScreen(player, key, true);
+        this.traveling.delete(key);
+        if (this.valid(player)) this.freeze(player, false);
+      } catch (err) { logError("travel safety net", err); }
     }, this.d.loading.maxHoldTicks + FREEZE_EXTRA_SAFETY_TICKS + LEAVE_WAIT_CHUNK_TICKS);
 
     if (trigger && trigger.sound !== false) this.playSound(player);
@@ -259,12 +279,13 @@ export class TravelManager {
 
   private waitFor(check: () => boolean, done: (ok: boolean) => void, maxTicks: number, every = 2): void {
     const probe = (): boolean => { try { return check(); } catch { return false; } };
-    if (probe()) { done(true); return; }
+    const finish = (ok: boolean): void => { try { done(ok); } catch (err) { logError("travel wait", err); } };
+    if (probe()) { finish(true); return; }
     let waited = 0;
     const id = system.runInterval(() => {
       waited += every;
       const ok = probe();
-      if (ok || waited >= maxTicks) { system.clearRun(id); done(ok); }
+      if (ok || waited >= maxTicks) { system.clearRun(id); finish(ok); }
     }, every);
   }
 
@@ -328,7 +349,7 @@ export class TravelManager {
     const { terrain, ambience } = this.d;
     const key = playerKey(player);
 
-    terrain.generateAround(dest, shrine.x, shrine.z, 1, 0);
+    terrain.generateAround(dest, shrine.x, shrine.z);
     const landing: StarterLanding = shrineExists
       ? terrain.planLanding(shrine.x, shrine.z)
       : terrain.buildShrine(dest, shrine.x, shrine.z);
@@ -350,15 +371,14 @@ export class TravelManager {
 
     ambience.onEnter(player);
 
-    // Hold the black screen only until the round area around the arrival point exists.
-    const radius = Math.min(this.d.loading.arrivalRadius, this.d.renderRadius(player));
-    if (radius <= 0) { this.release(player, key, ENTER_MESSAGE); return; }
-    this.hold(player, key, radius, refund);
+    // Keep the black screen until the terrain queue around the arrival is empty.
+    this.hold(player, key, refund);
   }
 
-  /** Holds the screen until the arrival circle is generated (the streaming itself is the normal terrain streaming). */
-  private hold(player: Player, key: string, radius: number, refund?: () => void): void {
+  /** Holds the black screen (at least minHoldTicks, at most maxHoldTicks) while the terrain around the arrival is generated. */
+  private hold(player: Player, key: string, refund?: () => void): void {
     const every = Math.max(1, this.d.loading.progressIntervalTicks);
+    const minHold = this.d.loading.minHoldTicks;
     const maxHold = this.d.loading.maxHoldTicks;
     const { terrain } = this.d;
     let waited = 0;
@@ -370,10 +390,10 @@ export class TravelManager {
           this.cleanup(key);
           return;
         }
-        terrain.streamAroundPlayer(player, radius);
+        terrain.streamAroundPlayer(player);
         try { player.onScreenDisplay.setActionBar("§7Generating the Pale Forest..."); } catch {}
 
-        if (!terrain.pendingWork || waited >= maxHold) {
+        if ((waited >= minHold && !terrain.pendingWork) || waited >= maxHold) {
           system.clearRun(id);
           this.release(player, key, ENTER_MESSAGE);
         }
@@ -398,15 +418,35 @@ export class TravelManager {
     } catch {}
   }
 
-  /** Black screen with a practically infinite hold: it stays until hideLoadingScreen() fades it out. */
+  private readonly screenTimers = new Map<string, number>();
+
+  /**
+   * Black screen with a practically infinite hold. The fade is also re-sent every
+   * `refreshTicks`, because the client may drop it when the dimension changes.
+   */
   private showLoadingScreen(player: Player): void {
     const cfg = this.d.loading.loadingScreen;
     if (!cfg.fade) return;
-    this.fade(player, 0.3, cfg.holdSeconds, 0);
+    const key = playerKey(player);
+    this.clearScreenTimer(key);
+    this.fade(player, 0, cfg.holdSeconds, 0);
+    const id = system.runInterval(() => {
+      try {
+        if (!this.valid(player) || !this.traveling.has(key)) { this.clearScreenTimer(key); return; }
+        this.fade(player, 0, cfg.holdSeconds, 0);
+      } catch (err) { logError("loading screen", err); }
+    }, Math.max(1, cfg.refreshTicks));
+    this.screenTimers.set(key, id);
+  }
+
+  private clearScreenTimer(key: string): void {
+    const id = this.screenTimers.get(key);
+    if (id !== undefined) { try { system.clearRun(id); } catch {} this.screenTimers.delete(key); }
   }
 
   /** Ends the held state: restores the game mode and fades the black screen out. */
-  private hideLoadingScreen(player: Player | undefined, _key: string, fadeOut: boolean): void {
+  private hideLoadingScreen(player: Player | undefined, key: string, fadeOut: boolean): void {
+    this.clearScreenTimer(key);
     if (!player || !this.valid(player)) return;
     this.holdMode(player, false);
     if (fadeOut) this.fade(player, 0, 0, this.d.loading.loadingScreen.fadeOutSeconds);
@@ -459,6 +499,7 @@ export class TravelManager {
   private release(player: Player, key: string, message: string): void {
     this.hideLoadingScreen(player, key, true);
     this.freeze(player, false);
+    this.d.terrain.shieldPlayer(player, 40); // no damage for 2 s after arriving
     this.d.ambience.setHolding(player, false);
     this.d.ambience.refreshLighting(player);
     this.d.ambience.scheduleMusic(player);
@@ -599,7 +640,7 @@ export class TravelManager {
     const dim = player.dimension;
     const loc = player.location;
     try {
-      terrain.generateAround(dim, loc.x, loc.z, 1, 0);
+      terrain.generateAround(dim, loc.x, loc.z);
       const top = terrain.topYAt(Math.floor(loc.x), Math.floor(loc.z));
       if (loc.y < top - 2) {
         player.teleport(

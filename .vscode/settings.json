@@ -38,6 +38,11 @@
     "comments": true,
     "other": true
   },
+  "path-intellisense.mappings": {
+    "textures/": "${workspaceFolder}/packs/RP/textures/"
+  },
+  "path-intellisense.autoSlashAfterDirectory": true,
+  "path-intellisense.autoTriggerNextSuggestion": true,
   "json.schemaDownload.enable": true,
   "json.schemas": [
     {

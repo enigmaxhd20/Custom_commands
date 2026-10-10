@@ -20,16 +20,16 @@ import throughput from "./data/world/throughput.json";
 import dimension from "./data/world/dimension.json";
 import time from "./data/world/time.json";
 import music from "./data/world/music.json";
+import fog from "./data/world/fog.json";
 import loading from "./data/world/loading.json";
-import render from "./data/world/render.json";
 import seed from "./data/world/seed.json";
 import mobs from "./data/world/mobs.json";
 import entryTriggers from "./data/world/entry_triggers.json";
 
 import type {
   BiomeJson, DimensionJson, EntryTriggersJson, GridJson, LavaPoolJson, MobsJson, MountainsJson,
-  OresJson, PaletteJson, MusicJson, LoadingJson, RenderJson, SeedJson, ShapeJson, ShrineJson, TerrainData, ThroughputJson,
-  TimeJson, TreeJson, CavesJson,
+  OresJson, PaletteJson, MusicJson, LoadingJson, SeedJson, ShapeJson, ShrineJson, TerrainData, ThroughputJson,
+  TimeJson, TreeJson, CavesJson, FogJson,
 } from "../../class/dimensionBuild/types";
 
 const cast = <T>(value: unknown): T => value as T;
@@ -63,7 +63,7 @@ export const dimensionCfg: DimensionJson = cast(dimension);
 export const timeCfg: TimeJson = cast(time);
 export const musicCfg: MusicJson = cast(music);
 export const loadingCfg: LoadingJson = cast(loading);
-export const renderCfg: RenderJson = cast(render);
 export const seedCfg: SeedJson = cast(seed);
 export const mobsCfg: MobsJson = cast(mobs);
 export const entryCfg: EntryTriggersJson = cast(entryTriggers);
+export const fogCfg = cast<FogJson>(fog);

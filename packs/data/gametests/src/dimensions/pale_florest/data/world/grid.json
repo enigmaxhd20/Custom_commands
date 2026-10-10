@@ -1,6 +1,5 @@
 {
-  "_doc": "Generation rows: cellX = width (1 = thin one-block rows), cellZ = length (long along the Z axis). featureRegion = size of the grid on which trees and lava pools are laid out (independent of the cell size).",
-  "cellX": 1,
-  "cellZ": 32,
-  "featureRegion": 32
+  "_doc": "Chunk pieces are ONE block thick and 16 long, aligned to the chunk. rowAxis 'view': 1 block thick toward where the player looks/moves, 16 across, built nearest-first along that direction. 'x': fixed, 1 block forward (Z) x 16 sides (X). 'z': fixed, 1 block to the side (X) x 16 forward (Z). reverseRows only applies to the fixed axes.",
+  "rowAxis": "view",
+  "reverseRows": false
 }

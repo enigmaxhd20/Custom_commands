@@ -21,84 +21,113 @@ import WailaLogger from "../utils/Logger";
 const PROPERTY_PAUSED = "r4isen1920_waila:paused";
 
 
-
 //#region PauseManager
 export class PauseManager {
-	private readonly log = WailaLogger.get("PauseManager");
-	private readonly resumeWatchers: Map<string, IntervalHandle> = new Map();
+  private readonly log = WailaLogger.get("PauseManager");
+  private readonly resumeWatchers: Map<string, IntervalHandle> = new Map();
+  private enabled: boolean = true;
 
-	constructor(private readonly clearUi: ClearUiHandler) {}
+  constructor(private readonly clearUi: ClearUiHandler) {}
 
-	public initialize(): void {
-		world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
-			if (!block) return;
-			if (pauseBlocks.includes(block.typeId)) {
-				this.pause(player);
-			}
-		});
+  public initialize(): void {
+    world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
+      if (!this.enabled || !block) return;
+      if (pauseBlocks.includes(block.typeId)) {
+        this.pause(player);
+      }
+    });
 
-		world.beforeEvents.playerLeave.subscribe(({ player }) => {
-			this.clearUi(player);
-			player.setDynamicProperty(PROPERTY_PAUSED, undefined);
-			this.stopResumeWatcher(player.id);
-		});
-	}
+    world.beforeEvents.playerLeave.subscribe(({ player }) => {
+      this.clearUi(player);
+      player.setDynamicProperty(PROPERTY_PAUSED, undefined);
+      this.stopResumeWatcher(player.id);
+    });
+  }
 
-	public checkPlayerInventoryOpen(player: Player): void {
-		const playerCursor = player.getComponent(EntityComponentTypes.CursorInventory);
-		if (!playerCursor) return;
+  public checkPlayerInventoryOpen(player: Player): void {
+    if (!this.enabled) return;
 
-		if (playerCursor.item !== undefined) {
-			this.pause(player);
-		}
-	}
+    const playerCursor = player.getComponent(EntityComponentTypes.CursorInventory);
+    if (!playerCursor) return;
 
-	public isPaused(player: Player): boolean {
-		return Boolean(player.getDynamicProperty(PROPERTY_PAUSED));
-	}
+    if (playerCursor.item !== undefined) {
+      this.pause(player);
+    }
+  }
 
-	private pause(player: Player): void {
-		if (this.isPaused(player)) return;
+  public isPaused(player: Player): boolean {
+    return Boolean(player.getDynamicProperty(PROPERTY_PAUSED));
+  }
 
-		player.setDynamicProperty(PROPERTY_PAUSED, true);
-		this.clearUi(player);
-		this.log.info(`Player ${player.name} opened a UI, pausing updates.`);
+  public enable(): void {
+    this.enabled = true;
+    this.log.info("PauseManager has been enabled.");
+  }
 
-		const initialPosition = Vec3.from(player.location);
-		const initialRotation = Vec2.from(player.getRotation());
+  public disable(): void {
+    this.enabled = false;
+    // Clear any active resume watchers and paused states when disabled
+    for (const [playerId] of this.resumeWatchers) {
+      this.stopResumeWatcher(playerId);
+    }
+    this.log.info("PauseManager has been disabled.");
+  }
 
-		const interval = system.runInterval(() => {
-			if (!player.isValid) {
-				this.stopResumeWatcher(player.id);
-				return;
-			}
+  public toggle(): boolean {
+    if (this.enabled) {
+      this.disable();
+    } else {
+      this.enable();
+    }
+    return this.enabled;
+  }
 
-			const currentPos = Vec3.from(player.location);
-			const currentRot = Vec2.from(player.getRotation());
+  public isEnabled(): boolean {
+    return this.enabled;
+  }
 
-			const movedFar = initialPosition.distance(currentPos) > 2;
-			const rotatedEnough = currentRot.distance(initialRotation) > 10;
-			if (!movedFar && !rotatedEnough) return;
+  private pause(player: Player): void {
+    if (this.isPaused(player)) return;
 
-			this.log.info(`Player ${player.name} moved, resuming WAILA UI.`);
-			this.stopResumeWatcher(player.id);
-			player.setDynamicProperty(PROPERTY_PAUSED, undefined);
-			this.clearUi(player);
-		}, 5);
+    player.setDynamicProperty(PROPERTY_PAUSED, true);
+    this.clearUi(player);
+    this.log.info(`Player ${player.name} opened a UI, pausing updates.`);
 
-		this.resumeWatchers.set(player.id, interval);
-	}
+    const initialPosition = Vec3.from(player.location);
+    const initialRotation = Vec2.from(player.getRotation());
 
-	private stopResumeWatcher(playerId: string): void {
-		const handle = this.resumeWatchers.get(playerId);
-		if (handle === undefined) return;
-		try {
-			system.clearRun(handle);
-		} catch (error) {
-			this.log.warn(`Failed to clear resume watcher for player ${playerId}: ${error}`);
-		}
-		this.resumeWatchers.delete(playerId);
-	}
+    const interval = system.runInterval(() => {
+      if (!player.isValid) {
+        this.stopResumeWatcher(player.id);
+        return;
+      }
+
+      const currentPos = Vec3.from(player.location);
+      const currentRot = Vec2.from(player.getRotation());
+
+      const movedFar = initialPosition.distance(currentPos) > 2;
+      const rotatedEnough = currentRot.distance(initialRotation) > 10;
+      if (!movedFar && !rotatedEnough) return;
+
+      this.log.info(`Player ${player.name} moved, resuming WAILA UI.`);
+      this.stopResumeWatcher(player.id);
+      player.setDynamicProperty(PROPERTY_PAUSED, undefined);
+      this.clearUi(player);
+    }, 5);
+
+    this.resumeWatchers.set(player.id, interval);
+  }
+
+  private stopResumeWatcher(playerId: string): void {
+    const handle = this.resumeWatchers.get(playerId);
+    if (handle === undefined) return;
+    try {
+      system.clearRun(handle);
+    } catch (error) {
+      this.log.warn(`Failed to clear resume watcher for player ${playerId}: ${error}`);
+    }
+    this.resumeWatchers.delete(playerId);
+  }
 }
 
 

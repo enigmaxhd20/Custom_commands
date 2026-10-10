@@ -475,53 +475,183 @@ const SettingsMain = async (player: Player) => {
 
   await form.show();
 };
+const MODE_KEYS = ['Survival', 'Creative', 'Adventure'] as const;
+const BLS_KEY = 'bls';
 
 const AdmSettings = async (player: Player) => {
   const toItems = (list: string[]) =>
-    list.map((n, i) => ({
-      label: n,
-      value: i,
-    }));
-  let form = new CustomForm(player, { translate: 'bs.title.AdmSettings' });
-  const gamemodeStatus =
-    (player.getDynamicProperty('gamemodeB') as boolean) ?? false;
-  const gamemodeB = new ObservableBoolean(gamemodeStatus, {
+    list.map((n, i) => ({ label: n, value: i }));
+
+  const form = new CustomForm(player, { translate: 'bs.title.AdmSettings' });
+  const cheats: boolean = world.allowCheats;
+
+  // Current saved lock (world is the source of truth)
+  const current = GameModeBlockedWorld.get('GameMode');
+  const currentIndex = MODE_KEYS.indexOf(current as (typeof MODE_KEYS)[number]);
+
+  // One state variable per control
+  let survivalLock = current === 'Survival';
+  let enabled = currentIndex !== -1 && current !== 'Survival';
+  let selected = currentIndex !== -1 ? currentIndex : 0;
+
+  // Saved state of the last toggle (the one that needs confirmation)
+  let bls: boolean = (world.getDynamicProperty(BLS_KEY) as boolean) ?? false;
+  let confirming = false; // true while the confirmation flow is running
+
+  const gamemodeBlockSurvival = new ObservableBoolean(bls, {
     clientWritable: true,
   });
-  const selecGamemodeBlockStatus: number =
-    (player.getDynamicProperty('selecGamemodeBlocked') as number) ?? 0;
-  const selecGamemodeBlocked = new ObservableNumber(selecGamemodeBlockStatus, {
+  const gamemodeB = new ObservableBoolean(enabled, { clientWritable: true });
+  const gamemodeBs = new ObservableBoolean(survivalLock, {
+    clientWritable: true,
+  });
+  const selecGamemodeBlocked = new ObservableNumber(selected, {
     clientWritable: true,
   });
 
-  gamemodeB.subscribe((v) => player.setDynamicProperty('gamemodeB', v));
-  selecGamemodeBlocked.subscribe((v) =>
-    player.setDynamicProperty('selecGamemodeBlocked', v),
-  );
+  // Last value this form wrote, to avoid overwriting values set by other scripts
+  let lastApplied: string = current;
 
-  const text = list.modes[selecGamemodeBlocked.getData()];
+  const apply = () => {
+    let desired: string;
+
+    if (bls || survivalLock) {
+      // Survival lock has priority and does not require cheats
+      desired = 'Survival';
+    } else if (world.allowCheats && enabled) {
+      const key = MODE_KEYS[selected];
+      if (!key) return; // invalid index: leave the current lock untouched
+      desired = key;
+    } else {
+      desired = 'none';
+    }
+
+    // Nothing changed since the last write from this form
+    if (desired === lastApplied) return;
+
+    // Only clear the lock if the saved value is still the one this form set.
+    // If another script changed it, do not touch it.
+    if (
+      desired === 'none' &&
+      GameModeBlockedWorld.get('GameMode') !== lastApplied
+    ) {
+      lastApplied = 'none';
+      return;
+    }
+
+    lastApplied = desired;
+    system.run(() => GameModeBlockedWorld.set('GameMode', desired));
+  };
+
+  // Last toggle: asks for confirmation as soon as it is turned on
+  gamemodeBlockSurvival.subscribe((v) => {
+    if (v) {
+      // Already saved, or the confirmation is already open: ignore
+      if (bls || confirming) return;
+      confirming = true;
+
+      // Run on the next tick, outside of this callback
+      system.run(async () => {
+        // Close the settings form so the confirmation box can open.
+        // Check that your CustomForm has close() (see notes).
+        form.close();
+
+        const ok = await Confirm(player);
+        if (ok) {
+          bls = true;
+          world.setDynamicProperty(BLS_KEY, true);
+          GameModeBlockedWorld.set('GameMode', 'Survival');
+        }
+        // Reopen with the saved state (toggle off if the player cancelled)
+        await AdmSettings(player);
+      });
+      return;
+    }
+
+    // Turned off: no confirmation needed
+    if (bls) {
+      bls = false;
+      system.run(() => world.setDynamicProperty(BLS_KEY, false));
+      apply();
+    }
+  });
+
+  gamemodeB.subscribe((v) => {
+    enabled = v;
+    apply();
+  });
+
+  selecGamemodeBlocked.subscribe((v) => {
+    selected = v;
+    apply();
+  });
+
+  gamemodeBs.subscribe((v) => {
+    // The client can write to this toggle, so refuse to turn it off
+    // while the last toggle is active (disabled only affects the UI)
+    if (bls && !v) {
+      survivalLock = true;
+      return;
+    }
+    survivalLock = v;
+    apply();
+  });
 
   form
-    .toggle({ translate: 'bs.toggle.gamemodeBlocked.AdmSettings' }, gamemodeB)
+    .toggle({ translate: 'bs.toggle.gamemodeBlocked.AdmSettings' }, gamemodeB, {
+      disabled: !cheats,
+      description: {
+        translate: 'bs.toggle.gamemodeBlocked.descripitions.AdmSettings',
+      },
+    })
     .dropdown(
       { translate: 'bs.dropdown.selectGamemodeblock.AdmSettings' },
       selecGamemodeBlocked,
       toItems(list.modes),
-      { visible: gamemodeB },
+      { visible: gamemodeB, disabled: !cheats },
+    )
+    .toggle(
+      { translate: 'bs.toggle.gamemodeBlockedSurvival.AdmSettings' },
+      gamemodeBs,
+      {
+        description: {
+          translate:
+            'bs.toggle.gamemodeBlockedSurvival.descripitions.AdmSettings',
+        },
+        // Locked on while the last toggle is active
+        disabled: bls,
+      },
+    )
+    .toggle(
+      { translate: 'bs.toggle.gamemodeBlockedConfirm.AdmSettings' },
+      gamemodeBlockSurvival,
+      {
+        description: {
+          translate:
+            'bs.toggle.gamemodeBlockedConfirm.descripitions.AdmSettings',
+        },
+        visible: gamemodeBs,
+         disabled: bls,
+      },
     );
 
-  if (gamemodeB) {
-    let objgmo: Gmo = {
-      modeBlocked: text,
-    };
-    GameModeBlockedWorld.set('GameMode', JSON.stringify(objgmo));
-  } else {
-    GameModeBlockedWorld.set('GameMode',undefined)
-  }
+  player.playSound('note.bell', { pitch: 1, volume: 0.5 });
   form.closeButton();
-  await form.show();
+  await form.show(); // open the form only once
 };
 
+const Confirm = async (player: Player): Promise<boolean> => {
+  const box = new MessageBox(player, { translate: 'bs.title.Confirm' });
+  box
+    .body({ translate: 'bs.body.confirmLock.Confirm' })
+    .button1({ translate: 'bs.button.confirm' })
+    .button2({ translate: 'bs.button.cancel' });
+
+  const r = await box.show();
+  if (r.selection !== 1) return false;
+  player.playSound('note.bell', { pitch: 1, volume: 0.5 });
+  return true;
+}
 const Settings = async (player: Player) => {
   const speed_score =
     (player.getDynamicProperty('speed_score') as boolean) ?? false;

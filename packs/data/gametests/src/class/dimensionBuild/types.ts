@@ -64,6 +64,10 @@ export interface BiomeJson {
     /** Spawn chance on mountain terrain (surface above the plains). 0/absent = no trees on mountains. */
     mountainSpawnChance?: number;
     mountainMinSpacingSq?: number;
+    /** 0..1: how much groves/clearings vary the density (0/absent = uniform). */
+    densityVariation?: number;
+    /** Frequency of the grove noise (default 0.025). */
+    densityNoiseScale?: number;
   }>;
   features: Array<{ type: "lava_pool"; structure: string; chance: number; minDistanceFromShrine: number }>;
 }
@@ -111,24 +115,28 @@ export interface ShrineJson {
 }
 
 // ---- world/*.json ----
-export interface GridJson { cellX: number; cellZ: number; featureRegion: number }
+export interface GridJson { reverseRows: boolean; rowAxis: "x" | "z" | "view" }
 
 export interface ThroughputJson {
-  tickBudgetMs: number; loadingBudgetMs: number; recentCellsMax: number;
-  /** Hard time box (ms) of the synchronous part of one streaming call. */
-  immediateBudgetMs: number;
-  playerImmediateMaxCells: number; coverageThreshold: number; scanIntervalTicks: number;
-  /** Cells of the render circle evaluated per scan call. */
-  scanBatch: number;
-  /** Blocks the player must move before the render circle is rescanned. */
-  rescanDistance: number;
-  /** Upper bound of the generation queue. */
-  maxQueued: number;
+  tickBudgetMs: number; loadingBudgetMs: number; rowsPerTick: number; loadingRowsPerTick: number; scanIntervalTicks: number;
+  defaultRenderChunks: number; minRenderChunks: number; maxRenderChunks: number;
+  terrainMarginChunks: number; maxTerrainChunks: number; detailDelayChunks: number;
+  safetyChunks: number; safetyMaxChunks: number; preloadRadiusBlocks: number;
+  arriveRadiusBlocks: number; syncBudgetMs: number; retryTicks: number;
+  planBudgetMs: number; planLookahead: number;
+  /** Idle building (player standing still): ticks without moving before it starts, and its bigger budgets. Optional. */
+  idleDelayTicks?: number; idleBudgetMs?: number; idleRowsPerTick?: number;
 }
 
 export interface DimensionJson {
   id: string; shrine: string; fogId: string; fogLayerId: string;
   returnPropertyKey: string; gameModePropertyKey: string; shrinesPropertyKey: string;
+}
+
+/** src/dimension/data/world/fog.json — fog layer and biome colour, passed to Ambience by the dimension script. */
+export interface FogJson {
+  enabled: boolean; ids: string[]; layerId: string; refreshTicks: number;
+  biome: { enabled: boolean; id: string; minY: number; maxY: number };
 }
 
 /** src/dimension/data/world/music.json — passed to Ambience by the dimension script. */
@@ -139,10 +147,11 @@ export interface MusicJson {
 
 export interface TimeJson { useWorldClock: boolean; clockId: string; timeTicks: number; fallbackToGlobalTime: boolean }
 
-/** src/dimension/data/world/loading.json — the short black-screen hold while the player arrives. */
+/** src/dimension/data/world/loading.json — the black-screen hold while the player arrives. */
 export interface LoadingJson {
-  /** Round radius (blocks) around the arrival point generated before the screen is released. 0 = release as soon as the player is placed. */
-  arrivalRadius: number;
+  /** Minimum time the screen stays black after arriving (ticks). */
+  minHoldTicks: number;
+  /** The hold ends when the terrain queue is empty or after this many ticks. */
   maxHoldTicks: number;
   progressIntervalTicks: number;
   loadingScreen: {
@@ -150,20 +159,10 @@ export interface LoadingJson {
     color: { red: number; green: number; blue: number };
     /** Practically infinite: the black screen stays until the arrival is ready. */
     holdSeconds: number;
+    /** The fade is re-sent this often so the screen stays black across the dimension change. */
+    refreshTicks: number;
     fadeOutSeconds: number;
   };
-}
-
-/** src/dimension/data/world/render.json — the generation circle follows the player's render distance. */
-export interface RenderJson {
-  /** Use the client's render distance (player.clientSystemInfo.maxRenderDistance) when the API exposes it. */
-  useClientRenderDistance: boolean;
-  /** Render distance (chunks) used when the client value is unavailable. */
-  fallbackChunks: number;
-  /** Chunks generated beyond the render distance. */
-  extraChunks: number;
-  minRadius: number;
-  maxRadius: number;
 }
 
 export interface SeedJson { useWorldSeed: boolean; manualSeed: number | string | null; overrideKey: string; autoKey: string }

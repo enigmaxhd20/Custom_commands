@@ -50,7 +50,9 @@
       "spawnChance": 0.83,
       "minSpacingSq": 14,
       "mountainSpawnChance": 0.4,
-      "mountainMinSpacingSq": 24
+      "mountainMinSpacingSq": 24,
+      "densityVariation": 0.55,
+      "densityNoiseScale": 0.025
     }
   ],
   "features": [

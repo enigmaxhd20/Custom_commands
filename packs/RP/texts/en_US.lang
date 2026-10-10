@@ -59,6 +59,7 @@ bs.button.back.friend_statics=Back
 bs.button.accept=Accept
 bs.button.decline=Decline
 bs.button.cancel=Cancel
+bs.button.confirm=Comfirm
 
 ## Friend System Messages
 bs.message.invite_sent=§aFriend request sent to %s.
@@ -69,7 +70,21 @@ bs.message.invite_declined=§cInvite declined.
 bs.message.friend_denied=§c%s declined your friend request.
 bs.message.friend_removed=§cYou removed %s from your friends.
 bs.message.remove.friendRemove=§c%s removed you from their friend list.
-
+## =============================================================================
+## ADM SETTINGS
+## =============================================================================
+bs.title.AdmSettings=Admin settings
+bs.toggle.gamemodeBlocked.AdmSettings=Lock Gamame Mode 
+bs.toggle.gamemodeBlocked.descripitions.AdmSettings=Locks the game mode to the selected mode
+bs.dropdown.selectGamemodeblock.AdmSettings=Selected game mode
+bs.button.PlayerAdmConfing.SettingsMain=Adimin settings
+bs.toggle.gamemodeBlockedSurvival.AdmSettings=Lock Gamame Mode in survivalnto
+bs.toggle.gamemodeBlockedSurvival.descripitions.AdmSettings=Locks the game mode in Survival
+bs.toggle.gamemodeBlockedConfirm.AdmSettings=permanetly locked in Survival
+bs.toggle.gamemodeBlockedConfirm.descripitions.AdmSettings=To be permanetly locked into survival mode
+##Locke survival confirm
+bs.title.Confirm=Get stuck in survival mode
+bs.body.confirmLock.Confirm=§4Once locked this mode,it will not be possible to go back
 ## =============================================================================
 ## QUICK SETTINGS & CONFIGURATIONS
 ## =============================================================================
@@ -89,7 +104,7 @@ bs.toggle.biome_find.quick_settings=Show Biome Name
 
 bs.label.definitions.quick_settings=§l§eDefinitions
 bs.label.speed_definitions.quick_settings=§l§eSpeed Settings
-bs.slider.updatefunctions.quick_settings=Function update in ticks: %s
+bs.slider.updatefunctions.quick_settings=Function update in ticks:
 bs.slider.floating-point.quick_settings=Decimal digits precision
 
 ## =============================================================================

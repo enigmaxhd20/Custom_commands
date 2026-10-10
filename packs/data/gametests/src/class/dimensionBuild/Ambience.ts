@@ -1,13 +1,14 @@
 import { system, world } from "@minecraft/server";
 import type { Dimension, Player } from "@minecraft/server";
-import type { DimensionJson, MusicJson, TimeJson } from "./types";
+import type { DimensionJson, FogJson, MusicJson, TimeJson } from "./types";
+import { logError } from "./log";
 
 // ===========================================================================
 // Ambience: fog, music and TIME of day for the dimension (only it, via WorldClock).
 // Everything comes from src/dimension/data/world/dimension.json, time.json and music.json.
 // ===========================================================================
 
-const LIGHTING_REFRESH_DELAYS = [4, 40, 100, 200] as const;
+const LIGHTING_REFRESH_DELAYS = [2, 10, 40, 100, 200] as const;
 
 interface WorldClockLike { name?: string; time: number; isPaused: boolean }
 
@@ -27,6 +28,7 @@ export class Ambience {
     private readonly dim: DimensionJson,
     private readonly time: TimeJson,
     private readonly music: MusicJson,
+    private readonly fog: FogJson,
   ) {}
 
   isHere(player: Player): boolean {
@@ -80,22 +82,43 @@ export class Ambience {
 
   private lastNightTick = -1000;
   /** Last result of each effect, for /scriptevent paleforest:fx */
-  readonly diag: { time: string; cycle: string; fog: string } = { time: "never applied", cycle: "never applied", fog: "never applied" };
+  readonly diag: { time: string; cycle: string; fog: string; biome: string } = { time: "never applied", cycle: "never applied", fog: "never applied", biome: "not used yet" };
 
+  private prevTime: number | undefined;
+  private prevCycle: boolean | undefined;
+  private prevTick = 0;
+
+  /** Remembers the Overworld time / day-cycle state before the first override. */
+  private snapshotGlobal(): void {
+    if (this.legacyGlobalTime) return;
+    try {
+      const w = world as unknown as { getTimeOfDay?: () => number; gameRules?: Record<string, unknown> };
+      this.prevTime = typeof w.getTimeOfDay === "function" ? w.getTimeOfDay() : undefined;
+      const cycle = w.gameRules?.doDayLightCycle;
+      this.prevCycle = typeof cycle === "boolean" ? cycle : true;
+      this.prevTick = system.currentTick;
+    } catch {}
+  }
+
+  /**
+   * The custom dimension shares the Overworld clock, so the night is always applied
+   * to the global time (and the day cycle is frozen). The registered WorldClock is set too,
+   * in case this game version links it to the dimension.
+   */
   applyNight(): boolean {
     this.lastNightTick = system.currentTick;
+    let clockOk = false;
     const clock = this.getClock();
     if (clock) {
-      try { clock.time = this.time.timeTicks; clock.isPaused = true; return true; } catch {}
+      try { clock.time = this.time.timeTicks; clock.isPaused = true; clockOk = true; } catch {}
     }
-    if (!this.time.fallbackToGlobalTime) return false;
+    if (!this.time.fallbackToGlobalTime) return clockOk;
 
-    // Older API versions have no per-dimension clock: use the global time while
-    // somebody is inside the dimension (restored by clearNightIfEmpty).
+    this.snapshotGlobal();
     const timeOk = this.setGlobalTime(this.time.timeTicks);
     const frozen = this.setDayCycle(false);
     if (frozen) this.legacyGlobalTime = true;
-    return timeOk && frozen;
+    return clockOk || (timeOk && frozen);
   }
 
   /** Time of day: scripting API first, command as a fallback. */
@@ -127,22 +150,28 @@ export class Ambience {
   /** Cheap periodic check (call from a loop): re-applies the night if the time drifted. */
   keepNight(): void {
     if (!this.anyoneHere() || system.currentTick - this.lastNightTick < 100) return;
-    const clock = this.getClock();
-    if (clock) { this.applyNight(); return; }
     try {
       const tod = (world as unknown as { getTimeOfDay?: () => number }).getTimeOfDay?.();
-      if (tod === undefined || Math.abs(tod - this.time.timeTicks) > 400) this.applyNight();
+      if (tod === undefined || Math.abs(tod - this.time.timeTicks) > 400 || !this.legacyGlobalTime) this.applyNight();
       else this.lastNightTick = system.currentTick;
     } catch { this.applyNight(); }
   }
 
+  /** When the last player leaves: unpause the clock and give the Overworld its day cycle (and time) back. */
   clearNightIfEmpty(excludeKey?: string): boolean {
     if (this.anyoneHere(excludeKey)) return false;
     const clock = this.getClock();
     if (clock) { try { clock.isPaused = false; } catch {} }
     if (!this.legacyGlobalTime) return true;
-    const ok = this.setDayCycle(true);
-    if (ok) this.legacyGlobalTime = false;
+    const ok = this.setDayCycle(this.prevCycle ?? true);
+    if (ok) {
+      if (this.prevTime !== undefined) {
+        const elapsed = this.prevCycle === false ? 0 : system.currentTick - this.prevTick;
+        this.setGlobalTime((this.prevTime + elapsed) % 24000);
+      }
+      this.legacyGlobalTime = false;
+      this.prevTime = undefined;
+    }
     return ok;
   }
 
@@ -161,13 +190,41 @@ export class Ambience {
     try { return this.succeeded(world.getDimension("overworld").runCommand(cmd)); } catch { return false; }
   }
 
-  /** Re-applies night and fog a few times after arriving (the client may reset them on the dimension change). */
+  private readonly pendingFx = new Set<string>();
+
+  /**
+   * Same scheme as the music: a "pending" mark plus timed attempts. Each attempt applies night + fog
+   * (skipped while the player is held on the loading screen: the release schedules everything again),
+   * and the mark is dropped once the fog was confirmed after the last early attempts.
+   */
   refreshLighting(player: Player): void {
-    for (const delay of LIGHTING_REFRESH_DELAYS) {
+    const k = playerKey(player);
+    this.pendingFx.add(k);
+    LIGHTING_REFRESH_DELAYS.forEach((delay, i) => {
       system.runTimeout(() => {
-        try { if (this.isHere(player)) { this.applyNight(); this.forceFog(player); } } catch {}
+        try {
+          if (!this.pendingFx.has(k)) return;
+          if (!this.isHere(player)) { this.pendingFx.delete(k); return; }
+          if (this.holding.has(k)) return;
+          this.applyNight();
+          this.forceFog(player);
+          const last = i === LIGHTING_REFRESH_DELAYS.length - 1;
+          if (last) { this.pendingFx.delete(k); this.reportProblems(player); }
+          else if (i >= 2 && this.diag.fog.startsWith("push ok")) this.pendingFx.delete(k);
+        } catch (err) { logError("refresh lighting", err); }
       }, delay);
-    }
+    });
+  }
+
+  /** One chat message when fog or time could not be applied (so the cause is visible in-game). */
+  private reportProblems(player: Player): void {
+    const d = this.diag;
+    const fogBad = this.fogEnabled && !d.fog.startsWith("push ok");
+    const timeBad = !/ok$/.test(d.time) || !/ok$/.test(d.cycle);
+    if (!fogBad && !timeBad) return;
+    try {
+      player.sendMessage("[PaleForest] effects problem -> time: " + d.time + " | day cycle: " + d.cycle + " | fog: " + d.fog);
+    } catch {}
   }
 
   // ---- fog -------------------------------------------------------------------
@@ -191,27 +248,82 @@ export class Ambience {
 
   private lastCmdError = "";
 
+  /** Fog ids to try, in order (fog.json "ids" first, then dimension.json "fogId"); the one that worked is remembered. */
+  private fogIds(): string[] {
+    const out: string[] = [];
+    const add = (v: unknown): void => { if (typeof v === "string" && v !== "" && !out.includes(v)) out.push(v); };
+    add(this.workingFogId);
+    for (const id of this.fog?.ids ?? []) add(id);
+    add(this.dim.fogId);
+    return out;
+  }
+
+  private workingFogId: string | undefined;
+
+  private get layerId(): string {
+    const v = this.fog?.layerId ?? this.dim.fogLayerId;
+    return typeof v === "string" && v !== "" ? v : "paleforest_layer";
+  }
+
+  get fogEnabled(): boolean { return this.fog?.enabled !== false; }
+
+  /** Pushes the fog layer using the first id that /fog accepts. */
+  private pushFog(player: Player): boolean {
+    const tried: string[] = [];
+    for (const id of this.fogIds()) {
+      if (this.runCmd(player, `fog @s push ${id} ${this.layerId}`)) {
+        this.workingFogId = id;
+        this.diag.fog = "push ok (" + id + ")";
+        return true;
+      }
+      tried.push(id);
+    }
+    this.diag.fog = `push failed for [${tried.join(", ")}]: ${this.lastCmdError}`;
+    return false;
+  }
+
   applyFog(player: Player): void {
     const k = playerKey(player);
-    if (this.fogged.has(k) || !this.isHere(player)) return;
-    if (this.runCmd(player, `fog @s push ${this.dim.fogId} ${this.dim.fogLayerId}`)) this.fogged.add(k);
+    if (!this.fogEnabled || this.fogged.has(k) || !this.isHere(player)) return;
+    if (this.pushFog(player)) this.fogged.add(k);
   }
 
   /** Removes and pushes the fog layer again (never stacks). */
   forceFog(player: Player): void {
-    if (!this.isHere(player)) return;
+    if (!this.fogEnabled || !this.isHere(player)) return;
     const k = playerKey(player);
-    this.runCmd(player, `fog @s remove ${this.dim.fogLayerId}`);
+    this.runCmd(player, `fog @s remove ${this.layerId}`);
     this.fogged.delete(k);
-    if (this.runCmd(player, `fog @s push ${this.dim.fogId} ${this.dim.fogLayerId}`)) { this.fogged.add(k); this.diag.fog = "push ok"; }
-    else this.diag.fog = `push failed: ${this.lastCmdError}`;
+    if (this.pushFog(player)) this.fogged.add(k);
   }
 
   clearFog(player: Player): void {
     const k = playerKey(player);
     if (!this.fogged.has(k)) return;
-    this.runCmd(player, `fog @s remove ${this.dim.fogLayerId}`);
+    this.runCmd(player, `fog @s remove ${this.layerId}`);
     this.fogged.delete(k);
+  }
+
+  // ---- colour: biome of the generated chunks (sky / fog / water colours come from the biome's client data) ----
+
+  private biomeOff = false;
+
+  /** Paints one generated chunk with the biome from fog.json. Switches itself off after the first failure. */
+  tintChunk(dimension: Dimension, kx: number, kz: number): void {
+    const b = this.fog?.biome;
+    if (!b || !b.enabled || this.biomeOff || typeof b.id !== "string" || b.id === "") return;
+    const minY = Math.floor(b.minY), maxY = Math.min(Math.floor(b.maxY), minY + 127);
+    try {
+      const r = dimension.runCommand(`fillbiome ${kx * 16} ${minY} ${kz * 16} ${kx * 16 + 15} ${maxY} ${kz * 16 + 15} ${b.id}`);
+      if (!this.succeeded(r)) throw new Error("fillbiome did nothing");
+      this.diag.biome = "ok (" + b.id + ")";
+    } catch (err) {
+      this.biomeOff = true;
+      let msg = "";
+      try { msg = String((err as { message?: unknown })?.message ?? err); } catch { msg = "unknown"; }
+      this.diag.biome = "failed, disabled: " + msg;
+      try { world.sendMessage("[PaleForest] biome colour disabled (" + msg + "). Colour then depends on the biome the dimension already uses."); } catch {}
+    }
   }
 
   // ---- music -------------------------------------------------------------------
@@ -273,6 +385,7 @@ export class Ambience {
   }
 
   onLeave(player: Player): void {
+    this.pendingFx.delete(playerKey(player));
     this.clearFog(player);
     this.clearMusic(player);
     this.holding.delete(playerKey(player));
@@ -280,7 +393,15 @@ export class Ambience {
 
   /** Removes everything if the player is no longer in the dimension (periodic sweep). */
   sweep(player: Player): void {
-    if (this.isHere(player)) { this.applyFog(player); return; }
-    this.onLeave(player);
+    if (!this.isHere(player)) { this.fogTicks.delete(playerKey(player)); this.onLeave(player); return; }
+    this.applyFog(player);
+    // the client can drop the fog layer silently (respawn, teleport): push it again every 5 seconds
+    const k = playerKey(player);
+    if (system.currentTick - (this.fogTicks.get(k) ?? 0) >= Math.max(20, this.fog?.refreshTicks ?? 100)) {
+      this.fogTicks.set(k, system.currentTick);
+      if (!this.holding.has(k)) this.forceFog(player);
+    }
   }
+
+  private readonly fogTicks = new Map<string, number>();
 }

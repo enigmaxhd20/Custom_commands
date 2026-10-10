@@ -1,7 +1,7 @@
 {
-  "_doc": "Short black-screen hold while the player arrives in the dimension. arrivalRadius = round radius (blocks) around the arrival point generated before the screen is released (0 = no wait). There is no big pre-loading anymore: terrain streams around the player.",
-  "arrivalRadius": 48,
-  "maxHoldTicks": 600,
+  "_doc": "Black-screen hold while the player arrives: it ends when the terrain queue is empty (at least minHoldTicks, at most maxHoldTicks). refreshTicks = how often the fade is re-sent so the screen stays black across the dimension change.",
+  "minHoldTicks": 40,
+  "maxHoldTicks": 1800,
   "progressIntervalTicks": 4,
   "loadingScreen": {
     "fade": true,
@@ -11,6 +11,7 @@
       "blue": 0
     },
     "holdSeconds": 86400,
+    "refreshTicks": 20,
     "fadeOutSeconds": 0.8
   }
 }

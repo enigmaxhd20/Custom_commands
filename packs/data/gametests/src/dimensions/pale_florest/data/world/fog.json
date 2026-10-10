@@ -1,0 +1,17 @@
+{
+  "_doc": "Fog and colour of the dimension. 'ids' are tried in order until one is accepted by /fog (the resource pack fog file must use one of these identifiers). 'layerId' is the user-provided id of the pushed layer. 'biome' paints the generated chunks with a biome so the sky/fog/water colours of that biome (biomes_client.json) apply; it uses /fillbiome and switches itself off after the first failure.",
+  "enabled": true,
+  "ids": [
+    "paleforest:pale_forest_fog",
+    "paleforest:pale_forest",
+    "pale_forest_fog"
+  ],
+  "layerId": "paleforest_layer",
+  "refreshTicks": 100,
+  "biome": {
+    "enabled": true,
+    "id": "minecraft:ocean",
+    "minY": 36,
+    "maxY": 150
+  }
+}

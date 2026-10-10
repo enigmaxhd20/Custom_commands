@@ -25,8 +25,6 @@ export type PriorityLevel = Priority | number;
 
 /**
  * A single message that will be sent to the HUD through the title channel.
- * Change `message.priority` while it is still pending and the queue
- * will respect the new value on the next send.
  */
 export class PanelMessage {
   public readonly prefix: string;
@@ -52,9 +50,7 @@ export class PanelMessage {
 }
 
 /**
- * Per-player queue. Sends ONE message every `interval` ticks,
- * always picking the pending message with the highest `.priority`.
- * Messages with the same priority are sent oldest first (FIFO).
+ * Per-player queue with normal priority queue and background low-priority rotation.
  */
 export class PanelQueue {
   private static readonly queues: Map<string, PanelQueue> = new Map();
@@ -62,17 +58,24 @@ export class PanelQueue {
 
   private static readonly titleOptions: TitleDisplayOptions = {
     fadeInDuration: 0,
-    stayDuration: 2, // short: the UI already preserves the text
+    stayDuration: 2,
     fadeOutDuration: 0,
   };
 
-  /** Ticks between each send (2-3 is the minimum safe value). */
+  /** Ticks between each send (3 ticks for standard queue). */
   public static interval: number = 3;
 
-  /** prefix -> pending message */
+  /** Interval in ticks for rotating background low-priority messages (20 ticks = 1 second). */
+  public static backgroundInterval: number = 20;
+
   private readonly pending: Map<string, PanelMessage> = new Map();
-  /** prefix -> last message sent */
   private readonly sent: Map<string, PanelMessage> = new Map();
+
+  /** Storage for background rotating low-priority messages (prefix -> value) */
+  private readonly backgroundMessages: Map<string, string> = new Map();
+  private backgroundKeysArray: string[] = [];
+  private backgroundIndex: number = 0;
+  private ticksSinceLastBackground: number = 0;
 
   private constructor(public readonly player: Player) {}
 
@@ -94,9 +97,9 @@ export class PanelQueue {
 
     system.runInterval((): void => {
       for (const player of world.getAllPlayers()) {
-        PanelQueue.queues.get(player.id)?.flushOne();
+        PanelQueue.queues.get(player.id)?.processTick();
       }
-    }, PanelQueue.interval);
+    }, 1); // Roda a cada tick para gerenciar o tempo do background com precisão
 
     world.afterEvents.playerLeave.subscribe(
       ({ playerId }: PlayerLeaveAfterEvent): void => {
@@ -104,7 +107,6 @@ export class PanelQueue {
       }
     );
 
-    // The UI state is lost on reconnect, so resend everything.
     world.afterEvents.playerSpawn.subscribe(
       ({ player, initialSpawn }: PlayerSpawnAfterEvent): void => {
         if (initialSpawn) PanelQueue.for(player).resendAll();
@@ -113,17 +115,15 @@ export class PanelQueue {
   }
 
   /**
-   * Adds a message to the queue.
-   * A pending message with the same prefix is replaced (only the latest matters).
-   * Returns the message so you can change `.priority` afterwards.
-   *
-   * @returns null if the value is already on screen
+   * Adds a standard message to the queue.
    */
   public enqueue(
     prefix: string,
     value: PanelValue,
     priority: PriorityLevel = Priority.NORMAL
   ): PanelMessage | null {
+    // Se for baixa prioridade e o usuário quiser usar o sistema de fundo rotativo,
+    // você pode usar o método específico enqueueBackground, mas mantemos compatibilidade aqui.
     const last: PanelMessage | undefined = this.sent.get(prefix);
     if (last && last.value === String(value)) {
       this.pending.delete(prefix);
@@ -135,22 +135,47 @@ export class PanelQueue {
     return message;
   }
 
+  /**
+   * Adiciona ou atualiza um título de longa duração e baixa prioridade que faz rotação a cada 1 segundo.
+   * Exemplo: queue.enqueueBackground("bs:waila,", "titulo_antigo");
+   * Se chamado novamente com o mesmo prefixo, substitui automaticamente por "titulo_novo".
+   */
+  public enqueueBackground(prefix: string, value: PanelValue): void {
+    const stringValue = String(value);
+    const exists = this.backgroundMessages.has(prefix);
+    
+    this.backgroundMessages.set(prefix, stringValue);
+    
+    if (!exists) {
+      this.backgroundKeysArray = Array.from(this.backgroundMessages.keys());
+    }
+  }
+
+  /** Remove um título de fundo pelo prefixo. */
+  public removeBackground(prefix: string): void {
+    this.backgroundMessages.delete(prefix);
+    this.backgroundKeysArray = Array.from(this.backgroundMessages.keys());
+    if (this.backgroundIndex >= this.backgroundKeysArray.length) {
+      this.backgroundIndex = 0;
+    }
+  }
+
   /** Number of messages waiting to be sent. */
   public get pendingCount(): number {
     return this.pending.size;
   }
 
-  /** Forces a prefix to be sent again even if the value did not change. */
+  /** Forces a prefix to be sent again. */
   public invalidate(prefix: string): void {
     this.sent.delete(prefix);
   }
 
-  /** Discards every pending message (already sent ones stay on screen). */
+  /** Discards every pending message. */
   public clear(): void {
     this.pending.clear();
   }
 
-  /** Marks everything as not sent, so it is sent again. */
+  /** Marks everything as not sent. */
   public resendAll(): void {
     for (const message of this.sent.values()) {
       this.pending.set(message.prefix, message);
@@ -158,7 +183,7 @@ export class PanelQueue {
     this.sent.clear();
   }
 
-  /** The pending message that will be sent next (highest priority, then oldest). */
+  /** The pending message that will be sent next. */
   public peek(): PanelMessage | null {
     let best: PanelMessage | null = null;
     for (const message of this.pending.values()) {
@@ -173,32 +198,59 @@ export class PanelQueue {
     return best;
   }
 
-  /** Sends the next message, if any. */
-  private flushOne(): void {
-    const message: PanelMessage | null = this.peek();
-    if (message === null) return;
+  /** Processamento central executado a cada tick. */
+  private processTick(): void {
+    // 1. Se houver mensagens pendentes de prioridade normal/alta, elas têm preferência absoluta
+    const pendingMsg = this.peek();
+    if (pendingMsg !== null) {
+      // Reseta o contador de fundo enquanto houver mensagens normais ativas
+      this.ticksSinceLastBackground = 0;
+      this.flushOne(pendingMsg);
+      return;
+    }
 
+    // 2. Se não há mensagens normais pendentes, gerenciamos a rotação de fundo (baixa prioridade)
+    if (this.backgroundMessages.size === 0) return;
+
+    this.ticksSinceLastBackground++;
+    if (this.ticksSinceLastBackground >= PanelQueue.backgroundInterval) {
+      this.ticksSinceLastBackground = 0;
+      this.rotateBackground();
+    }
+  }
+
+  /** Envia a próxima mensagem da fila normal. */
+  private flushOne(message: PanelMessage): void {
     this.pending.delete(message.prefix);
     this.sent.set(message.prefix, message);
 
     try {
       this.player.onScreenDisplay.setTitle(message.text, PanelQueue.titleOptions);
     } catch (error: unknown) {
-      // Player may be unloaded or disconnected; put it back to try later.
       this.sent.delete(message.prefix);
       this.pending.set(message.prefix, message);
     }
   }
-}
 
-// ---------------------------------------------------------------
-// Usage example
-// ---------------------------------------------------------------
-// const queue: PanelQueue = PanelQueue.for(player);
-//
-// queue.enqueue("coins:", 150);                          // NORMAL
-// queue.enqueue("nivel:", 7, Priority.LOW);              // sent after the others
-// queue.enqueue("biome_find:", "Plains", Priority.HIGH); // sent first
-//
-// const msg: PanelMessage | null = queue.enqueue("alert:", "Low health!");
-// if (msg) msg.priority = Priority.CRITICAL;
+  /** Roda para o próximo título de fundo e o exibe. */
+  private rotateBackground(): void {
+    if (this.backgroundKeysArray.length === 0) return;
+
+    if (this.backgroundIndex >= this.backgroundKeysArray.length) {
+      this.backgroundIndex = 0;
+    }
+
+    const prefix = this.backgroundKeysArray[this.backgroundIndex];
+    const value = this.backgroundMessages.get(prefix);
+
+    this.backgroundIndex = (this.backgroundIndex + 1) % this.backgroundKeysArray.length;
+
+    if (value !== undefined) {
+      try {
+        this.player.onScreenDisplay.setTitle(`${prefix}${value}`, PanelQueue.titleOptions);
+      } catch (error) {
+        // Ignora se o player desconectar
+      }
+    }
+  }
+}

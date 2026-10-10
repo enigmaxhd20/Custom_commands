@@ -1,37 +1,45 @@
-import { system, world, GameMode, type RawMessage } from '@minecraft/server';
+import {
+  system,
+  world,
+  GameMode,
+  type RawMessage,
+  Player,
+  CommandPermissionLevel,
+} from '@minecraft/server';
 
 export interface Gmo {
   modeBlocked: string | undefined;
 }
 
-type ModeKey = 'C' | 'S' | 'Sp' | 'A';
+type ModeKey = 'Creative' | 'Survival' | 'Spectator' | 'Adventure';
 
 const MODES: Record<
   ModeKey,
   { mode: GameMode; message: RawMessage; commandMode: string }
 > = {
-  C: {
+  Creative: {
     mode: GameMode.Creative,
     message: { translate: 'meupack.gamemode.blocked.creative' },
-    commandMode: 'defaultgamemode creative',
+    commandMode: 'gamemode creative',
   },
-  S: {
+  Survival: {
     mode: GameMode.Survival,
     message: { translate: 'meupack.gamemode.blocked.survival' },
-    commandMode: 'defaultgamemode survival',
+    commandMode: 'gamemode survival',
   },
-  Sp: {
+  Adventure: {
+    mode: GameMode.Adventure,
+    message: { translate: 'meupack.gamemode.blocked.adventure' },
+    commandMode: 'gamemode adventure',
+  },
+  Spectator: {
     mode: GameMode.Spectator,
     message: { translate: 'meupack.gamemode.blocked.spectator' },
     // defaultgamemode não aceita spectator; novos jogadores
     // entram em survival e o load() os move para spectator
-    commandMode: 'defaultgamemode survival',
+    commandMode: 'gamemode survival',
   },
-  A: {
-    mode: GameMode.Adventure,
-    message: { translate: 'meupack.gamemode.blocked.adventure' },
-    commandMode: 'defaultgamemode adventure',
-  },
+ 
 };
 
 export class GameModeBlockedWorld {
@@ -48,11 +56,9 @@ export class GameModeBlockedWorld {
     }
   }
 
-  /**
-   * Define o modo bloqueado.
-   * Use 'C' | 'S' | 'Sp' | 'A' para bloquear.
-   * Use 'none' ou undefined para desbloquear.
-   */
+  public static get(propertyKey: string): string {
+    return this.list(propertyKey).modeBlocked ?? 'none';
+  }
   public static set(propertyKey: string, value: string | undefined): void {
     try {
       if (value === undefined || value === 'none') {
@@ -114,3 +120,6 @@ world.beforeEvents.playerGameModeChange.subscribe(() => {
 world.afterEvents.playerSpawn.subscribe(() => {
   GameModeBlockedWorld.load('GameMode');
 });
+system.runInterval(() => {
+  GameModeBlockedWorld.load('GameMode');
+}, 20);

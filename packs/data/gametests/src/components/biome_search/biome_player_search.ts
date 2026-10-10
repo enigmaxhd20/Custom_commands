@@ -1,22 +1,31 @@
-import { world, system } from "@minecraft/server";
-import { UI } from "../ui_queue/UI.js";
+import { world, system, Player } from '@minecraft/server';
+import { UI } from '../ui_queue/UI.js';
+import {PauseManager,} from '../waila/waila/core/PauseManager.js';
 //import { WailaSettingsManager, WailaInstance, Waila_reanalyze } from "../waila/main.js"
+export class biomeFind {
+  static reload(player: Player):void {
+    player.setDynamicProperty('biome_find_on',false)
+  }
+}
 
 world.afterEvents.playerSpawn.subscribe(() => {
   let players = world.getAllPlayers();
   for (const player of players) {
-    let isLearnigActive = player.getDynamicProperty("biome_hud_learning") ?? true
+    let isLearnigActive =
+      player.getDynamicProperty('biome_hud_learning') ?? true;
     if (!isLearnigActive) continue;
-    let T = player.getDynamicProperty("off_biome_find_p") ?? false
+    let T = player.getDynamicProperty('off_biome_find_p') ?? false;
     if (!T) {
-      player.setDynamicProperty("off_biomr_find_p", true)
+      player.setDynamicProperty('off_biomr_find_p', true);
     }
-    let Saved = player.getDynamicProperty("saved_biome_find");
-    let On = player.getDynamicProperty("biome_find_on") ?? false;
+    let Saved = player.getDynamicProperty('saved_biome_find');
+    let On = player.getDynamicProperty('biome_find_on') ?? false;
     if (On) {
       system.run(() => {
+
         const uiData = UI.getUI(player);
-        uiData.addUI("bs:", `biome_find:${Saved}`);
+        uiData.addUI('bs:', `biome_find:${Saved}`);
+
       });
     }
   }
@@ -25,21 +34,22 @@ world.afterEvents.playerSpawn.subscribe(() => {
 system.runInterval(() => {
   const players = world.getAllPlayers();
   for (const player of players) {
-    let Ts = player.getDynamicProperty("off_biome_find_p") ?? false
-    const isLearningActive = player.getDynamicProperty("biome_hud_learning") ?? true;
+    let Ts = player.getDynamicProperty('off_biome_find_p') ?? false;
+    const isLearningActive =
+      player.getDynamicProperty('biome_hud_learning') ?? true;
 
     if (!isLearningActive) {
-      let T = player.getDynamicProperty("off_biome_find_p") ?? true
+      let T = player.getDynamicProperty('off_biome_find_p') ?? true;
       if (T) {
-        let UiData = UI.getUI(player)
-        UiData.addUI("bs:", `biome_find:`)
-        player.setDynamicProperty("off_biome_find_p", false)
-        player.setDynamicProperty("old_biome_find", undefined)
+        let UiData = UI.getUI(player);
+        UiData.addUI('bs:', `biome_find:`);
+        player.setDynamicProperty('off_biome_find_p', false);
+        player.setDynamicProperty('old_biome_find', undefined);
       }
       continue;
     }
     if (!Ts) {
-      player.setDynamicProperty("off_biome_find_p", true)
+      player.setDynamicProperty('off_biome_find_p', true);
     }
 
     try {
@@ -47,59 +57,47 @@ system.runInterval(() => {
       const dimension = player.dimension;
 
       let currentDimensionId = dimension.id;
-      let lastDimension = player.getDynamicProperty("biome_find_last_dimension");
+      let lastDimension = player.getDynamicProperty(
+        'biome_find_last_dimension',
+      );
 
       if (lastDimension !== currentDimensionId) {
-        player.setDynamicProperty("biome_find_last_dimension", currentDimensionId);
-        player.setDynamicProperty("old_biome_find", "");
+        player.setDynamicProperty(
+          'biome_find_last_dimension',
+          currentDimensionId,
+        );
+        player.setDynamicProperty('old_biome_find', '');
       }
-      let Old = player.getDynamicProperty("old_biome_find");
+      let Old = player.getDynamicProperty('old_biome_find');
       const biome = dimension.getBiome(pos);
       const rawId = biome.id;
 
       const formattedBiome = rawId
-        .replace("minecraft:", "")
-        .replace("bs:", "")
-        .split("_")
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ");
+        .replace('minecraft:', '')
+        .replace('bs:', '')
+        .split('_')
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
 
       if (rawId != Old) {
-        player.setDynamicProperty("old_biome_find", rawId);
-        player.setDynamicProperty("saved_biome_find", formattedBiome);
-        let IsActive = player.getDynamicProperty("bs:waila_show") ?? true
+        player.setDynamicProperty('old_biome_find', rawId);
+        player.setDynamicProperty('saved_biome_find', formattedBiome);
+        let IsActive = player.getDynamicProperty('bs:waila_show') ?? true;
         const uiData = UI.getUI(player);
-        uiData.addUI("bs:", `biome_find:${formattedBiome}`);
-        player.setDynamicProperty("biome_find_on", true);
+        uiData.addUI('bs:', `biome_find:${formattedBiome}`);
+        player.setDynamicProperty('biome_find_on', true);
         if (IsActive) {
-          var First_load = player.getDynamicProperty("biome_find_first_load") ?? false
+          var First_load =
+            player.getDynamicProperty('biome_find_first_load') ?? false;
           if (First_load) {
-            system.runTimeout(() => {
-            }, 10)
+            system.runTimeout(() => {}, 10);
           }
         }
       }
     } catch (e) {
-      let UiData = UI.getUI(player)
-      UiData.addUI("bs:", `biome_find:loading..`)
-      player.setDynamicProperty("old_biome_find", undefined)
+      let UiData = UI.getUI(player);
+      UiData.addUI('bs:', `biome_find:loading..`);
+      player.setDynamicProperty('old_biome_find', undefined);
     }
   }
 }, 10);
-                                                                                                                                                                                                                                                                                                               // Escuta a chamada do evento para alternar a HUD (ativar/desativar modo de aprendizagem)
-/*system.afterEvents.scriptEventReceive.subscribe((event) => {
-if (event.id === "custom:toggle_biome") {
-const player = event.initiator;
- if (!player) return;
-
-     const currentState = player.getDynamicProperty("biome_hud_learning") ?? true;
-         const newState = !currentState;
-
-             player.sendMessage(`§eHUD: ${ newState ? "§a activated" : " deactivated" } `);
-
-                 if (!newState) {
-                       player.onScreenDisplay.setActionBar("");
-                           }
-                             }
-                             });
-*/

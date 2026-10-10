@@ -1,7 +1,7 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import type { Dimension, Player } from "@minecraft/server";
 import { Ambience, playerKey } from "../../class/dimensionBuild/Ambience";
-import { dimensionCfg, entryCfg, mobsCfg, loadingCfg, musicCfg, renderCfg, seedCfg, terrainData, timeCfg } from "./config";
+import { dimensionCfg, entryCfg, fogCfg, mobsCfg, loadingCfg, musicCfg, seedCfg, terrainData, timeCfg } from "./config";
 import { logError } from "../../class/dimensionBuild/log";
 import { PaleForestTerrain } from "../../class/dimensionBuild/PaleForestTerrain";
 import { TravelManager } from "../../class/dimensionBuild/TravelManager";
@@ -12,13 +12,33 @@ import { TravelManager } from "../../class/dimensionBuild/TravelManager";
 // ===========================================================================
 
 const COORDINATE_SCALE = 1.2;
+const SEED_OVERRIDE_KEY: string = typeof seedCfg.overrideKey === "string" ? seedCfg.overrideKey : "paleforest:seed_override";
+const SEED_AUTO_KEY: string = typeof seedCfg.autoKey === "string" ? seedCfg.autoKey : "paleforest:seed_auto";
 
 const terrain = new PaleForestTerrain({
   dimensionId: dimensionCfg.id,
   coordinateScale: COORDINATE_SCALE,
   data: terrainData,
 });
-const ambience = new Ambience(dimensionCfg.id, dimensionCfg, timeCfg, musicCfg);
+const ambience = new Ambience(dimensionCfg.id, dimensionCfg, timeCfg, musicCfg, fogCfg);
+// every chunk that finishes its terrain is painted with the biome from fog.json (sky / fog / water colours)
+terrain.setChunkHook((dimension, kx, kz) => ambience.tintChunk(dimension, kx, kz));
+
+const reported = new Set<string>();
+// Each step has its own label: an API error is reported ONCE in chat as "[PaleForest] error in <step>: <message>",
+// so the failing call can be located (the engine's own line number points into the compiled bundle).
+function reportError(label: string, err: unknown, player?: Player): void {
+  logError(label, err);
+  if (reported.has(label)) return;
+  reported.add(label);
+  let msg = "";
+  try { msg = String((err as { message?: unknown })?.message ?? err); } catch { msg = "unknown"; }
+  try { if (player) player.sendMessage("[PaleForest] error in " + label + ": " + msg); else world.sendMessage("[PaleForest] error in " + label + ": " + msg); } catch {}
+}
+
+function step(label: string, player: Player | undefined, fn: () => void): void {
+  try { fn(); } catch (err) { reportError(label, err, player); }
+}
 
 // ---- seed -----------------------------------------------------------------
 
@@ -59,27 +79,14 @@ function resolveSeed(): number {
   if (seedCfg.useWorldSeed) { const s = apiSeed(); if (s !== undefined) return s; }
   const manual = seedToInt(seedCfg.manualSeed);
   if (manual !== undefined) return manual;
-  const override = storedSeed(seedCfg.overrideKey);
+  const override = storedSeed(SEED_OVERRIDE_KEY);
   if (override !== undefined) return override;
   if (!seedCfg.useWorldSeed) { const s = apiSeed(); if (s !== undefined) return s; }
-  const auto = storedSeed(seedCfg.autoKey);
+  const auto = storedSeed(SEED_AUTO_KEY);
   if (auto !== undefined) return auto;
   const generated = Math.floor(Math.random() * 4294967296) | 0;
-  try { world.setDynamicProperty(seedCfg.autoKey, generated); } catch {}
+  try { world.setDynamicProperty(SEED_AUTO_KEY, generated); } catch {}
   return generated;
-}
-
-/** Round generation radius (blocks) that follows the player's render distance. */
-function renderRadius(player: Player): number {
-  let chunks = renderCfg.fallbackChunks;
-  if (renderCfg.useClientRenderDistance) {
-    try {
-      const v = (player as unknown as { clientSystemInfo?: { maxRenderDistance?: number } }).clientSystemInfo?.maxRenderDistance;
-      if (typeof v === "number" && v > 0) chunks = v;
-    } catch {}
-  }
-  const r = (chunks + renderCfg.extraChunks) * 16;
-  return Math.max(renderCfg.minRadius, Math.min(renderCfg.maxRadius, r));
 }
 
 let travel: TravelManager;
@@ -93,7 +100,6 @@ function ensureReady(): void {
 travel = new TravelManager({
   terrain, ambience,
   dimension: dimensionCfg, loading: loadingCfg, entry: entryCfg,
-  renderRadius: (player) => renderRadius(player),
   ensureReady,
 });
 
@@ -129,14 +135,14 @@ if (worldLoad) worldLoad.subscribe(onWorldLoad);
 else system.run(onWorldLoad);
 
 world.afterEvents.playerSpawn.subscribe((event) => {
-  try { travel.onPlayerSpawn(event.player); } catch {}
+  step("playerSpawn", event.player, () => travel.onPlayerSpawn(event.player));
 });
 
 world.afterEvents.playerLeave.subscribe((event) => {
-  try {
+  step("playerLeave", undefined, () => {
     travel.onPlayerLeaveGame(event.playerId);
     ambience.clearNightIfEmpty(event.playerId);
-  } catch {}
+  });
 });
 
 world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
@@ -146,8 +152,8 @@ world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
     event.cancel = true;
     if (!event.isFirstEvent) return;
     const player = event.player;
-    system.run(() => { try { travel.begin(player, trigger.direction, trigger); } catch {} });
-  } catch {}
+    system.run(() => step("travel begin", player, () => { travel.begin(player, trigger.direction, trigger); }));
+  } catch (err) { reportError("interact block", err); }
 });
 
 world.beforeEvents.itemUse.subscribe((event) => {
@@ -158,8 +164,8 @@ world.beforeEvents.itemUse.subscribe((event) => {
     if (!trigger) return;
     event.cancel = true;
     const player = event.source;
-    system.run(() => { try { travel.begin(player, trigger.direction, trigger); } catch {} });
-  } catch {}
+    system.run(() => step("travel begin", player, () => { travel.begin(player, trigger.direction, trigger); }));
+  } catch (err) { reportError("item use", err); }
 });
 
 // ---- trial key when hitting a creaking ---------------------------------
@@ -183,7 +189,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     const at = { x: hit.location.x, y: hit.location.y + 1, z: hit.location.z };
     hit.dimension.spawnItem(new ItemStack("minecraft:trial_key", 1), at);
     try { (attacker as Player).playSound("vault.activate", { location: at, volume: 0.9 }); } catch {}
-  } catch {}
+  } catch (err) { reportError("creaking key", err); }
 });
 
 // ---- script commands ----------------------------------------------------
@@ -209,7 +215,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
         }
         const s = seedToInt(msg);
         if (s === undefined) return;
-        world.setDynamicProperty(seedCfg.overrideKey, s);
+        world.setDynamicProperty(SEED_OVERRIDE_KEY, s);
         terrain.setSeed(s);
         const text = `[PaleForest] seed set: ${s}. Already generated areas do not change.`;
         if (isPlayer && player) player.sendMessage(text); else world.sendMessage(text);
@@ -229,7 +235,12 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
         ambience.applyNight();
         ambience.forceFog(player);
         const d = ambience.diag;
-        player.sendMessage(`[PaleForest] in dimension: ${ambience.isHere(player)} | time: ${d.time} | day cycle: ${d.cycle} | fog: ${d.fog}`);
+        player.sendMessage(`[PaleForest] in dimension: ${ambience.isHere(player)} | time: ${d.time} | day cycle: ${d.cycle} | fog: ${d.fog} | biome: ${d.biome}`);
+        break;
+      }
+      case "paleforest:terrain": {
+        const text = "[PaleForest] " + terrain.describe();
+        if (isPlayer && player) player.sendMessage(text); else world.sendMessage(text);
         break;
       }
       case "paleforest:unfreeze": {
@@ -237,7 +248,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
         break;
       }
     }
-  } catch {}
+  } catch (err) { reportError("script event", err); }
 });
 
 // ---- loops -------------------------------------------------------------------
@@ -249,7 +260,10 @@ system.runInterval(() => {
     for (const [k, t] of keyCooldowns) if (t <= system.currentTick) keyCooldowns.delete(k);
     if (!terrain.ready || !anyoneInDimension()) return;
     terrain.tick();
-  } catch (err) { logError("tick loop", err); }
+  } catch (err) {
+    logError("tick loop", err);
+    try { if (!reported.has("terrain.tick")) { reported.add("terrain.tick"); world.sendMessage("[PaleForest] error in terrain.tick: " + String((err as { message?: unknown })?.message ?? err)); } } catch {}
+  }
 }, 1);
 
 system.runInterval(() => {
@@ -257,11 +271,13 @@ system.runInterval(() => {
     if (!terrain.ready) return;
     for (const player of world.getPlayers()) {
       if (travel.isTraveling(player)) continue;
-      ambience.sweep(player);
-      if (ambience.isHere(player)) terrain.streamAroundPlayer(player, renderRadius(player));
+      step("ambience.sweep", player, () => ambience.sweep(player));
+      step("terrain.stream", player, () => { if (ambience.isHere(player)) terrain.streamAroundPlayer(player); });
     }
-    if (ambience.anyoneHere()) ambience.keepNight();
-    else ambience.clearNightIfEmpty();
+    step("ambience.keepNight", undefined, () => {
+      if (ambience.anyoneHere()) ambience.keepNight();
+      else ambience.clearNightIfEmpty();
+    });
   } catch (err) { logError("player scan loop", err); }
 }, Math.max(1, terrainData.throughput.scanIntervalTicks));
 
