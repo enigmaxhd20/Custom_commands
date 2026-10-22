@@ -1,0 +1,30 @@
+{
+  "id": "pale_oak_tree",
+  "feature": "minecraft:pale_oak_tree_feature",
+  "fallbackFeatures": [
+    "minecraft:pale_oak_feature",
+    "minecraft:pale_oak_creaking_tree_feature"
+  ],
+  "blocks": {
+    "log": "paleOakLog",
+    "leaves": "paleOakLeaves",
+    "heart": "creakingHeart",
+    "hangingMoss": "paleHangingMoss"
+  },
+  "placement": {
+    "groundBlocks": [
+      "paleMoss",
+      "grass"
+    ],
+    "mountain": {
+      "groundBlocks": [
+        "stone",
+        "dirt",
+        "grass",
+        "paleMoss"
+      ],
+      "maxY": 150
+    }
+  },
+  "reachBlocks": 8
+}

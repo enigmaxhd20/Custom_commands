@@ -1,0 +1,28 @@
+{
+  "_doc": "The portal block. Standing inside it for stayTicks activates it: particles, sound and camera shake while waiting. The block position is the reference of the trip. Shrine portal: dx/dz from the shrine centre. Overworld: an existing portal within searchRadius/searchHeight of the arrival point is used, otherwise one is created there (createIfMissing).",
+  "enabled": true,
+  "block": "bs:pale_florest_portal",
+  "frame": "minecraft:pale_oak_log",
+  "width": 2,
+  "height": 3,
+  "stayTicks": 80,
+  "sound": "portal.trigger",
+  "particle": "minecraft:basic_portal_particle",
+  "particlesPerStep": 4,
+  "shake": {
+    "enabled": true,
+    "type": "rotational",
+    "startIntensity": 0.03,
+    "endIntensity": 0.3,
+    "intervalTicks": 10
+  },
+  "shrine": {
+    "dx": 0,
+    "dz": -1
+  },
+  "overworld": {
+    "createIfMissing": true,
+    "searchRadius": 10,
+    "searchHeight": 8
+  }
+}

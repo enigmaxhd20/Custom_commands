@@ -1,0 +1,22 @@
+{
+  "_doc": "preloadRadiusBlocks = perimeter (blocks) that is fully built (terrain + caves + trees) around the player, and that the black loading screen waits for. rowsPerTick = 1x16 rows built per tick (loadingRowsPerTick while the loading screen is up, idleRowsPerTick while the player stands still); the real limit is always the time budget (tickBudgetMs / loadingBudgetMs / idleBudgetMs). Round streaming areas are in chunks and follow the player's render distance.",
+  "tickBudgetMs": 20,
+  "loadingBudgetMs": 45,
+  "rowsPerTick": 24,
+  "loadingRowsPerTick": 128,
+  "scanIntervalTicks": 4,
+  "defaultRenderChunks": 8,
+  "minRenderChunks": 3,
+  "maxRenderChunks": 12,
+  "terrainMarginChunks": 2,
+  "maxTerrainChunks": 14,
+  "safetyChunks": 0.5,
+  "safetyMaxChunks": 1,
+  "arriveRadiusBlocks": 16,
+  "syncBudgetMs": 3000,
+  "retryTicks": 40,
+  "idleDelayTicks": 20,
+  "idleBudgetMs": 30,
+  "idleRowsPerTick": 48,
+  "preloadRadiusBlocks": 100
+}

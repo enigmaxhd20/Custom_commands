@@ -1,0 +1,11 @@
+{
+	"description": "Packs world with packs into a .mcaddon file.",
+	"filters": [
+		{
+			"name": "packer",
+			"runWith": "nodejs",
+			"script": "./pack.js"
+		}
+	],
+	"version": "1.0.3"
+}
