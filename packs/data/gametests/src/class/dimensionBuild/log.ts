@@ -3,8 +3,12 @@
  * Never reads `.stack` (reading it threw InvalidArgumentError in some runtimes) and
  * every access is guarded, so this function can never throw.
  */
+let prefix = "[Dimension]";
+/** Sets the prefix of every logged line (the dimension script passes its dimension's name). */
+export function setLogPrefix(name: string): void { prefix = "[" + String(name) + "]"; }
+
 export function logError(label: string, err: unknown): void {
-  let text = "[PaleForest] log failed";
+  let text = prefix + " log failed";
   try {
     let message = "";
     if (typeof err === "string") {
@@ -18,7 +22,7 @@ export function logError(label: string, err: unknown): void {
     } else {
       message = String(err);
     }
-    text = "[PaleForest] " + String(label) + ": " + message;
+    text = prefix + " " + String(label) + ": " + message;
   } catch {}
 
   try {

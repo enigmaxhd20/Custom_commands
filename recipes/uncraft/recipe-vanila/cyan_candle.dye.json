@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_cyan_candle_to_dye"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:cyan_candle"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:candle"
+      },
+      {
+        "item": "minecraft:dye",
+        "data": 6
+      }
+    ],
+    "result": {
+      "item": "minecraft:dye",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_suspicious_stew_from_allium_to_bowl"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:suspicious_stew"
+      }
+    },
+    "unlock": {
+      "context": "None"
+    },
+    "result": {
+      "item": "minecraft:bowl",
+      "count": 1
+    }
+  }
+}

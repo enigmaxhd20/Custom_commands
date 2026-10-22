@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@bedrock-crustaceans/brarchive": "jsr:@bedrock-crustaceans/brarchive@^0.4.1"
+  }
+}

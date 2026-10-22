@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_blue_concrete_stairs_to_blue_concrete"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:blue_concrete_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:blue_concrete"
+      }
+    ],
+    "result": {
+      "item": "minecraft:blue_concrete",
+      "count": 1
+    }
+  }
+}

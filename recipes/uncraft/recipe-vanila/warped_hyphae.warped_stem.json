@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_warped_hyphae_to_warped_stem"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:warped_hyphae"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:warped_stem"
+      }
+    ],
+    "result": {
+      "item": "minecraft:warped_stem",
+      "count": 1
+    }
+  }
+}

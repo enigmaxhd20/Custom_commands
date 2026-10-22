@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_turtle_helmet_to_turtle_shell_piece"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:turtle_helmet"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:turtle_shell_piece"
+      }
+    ],
+    "result": {
+      "item": "minecraft:turtle_shell_piece",
+      "count": 5
+    }
+  }
+}

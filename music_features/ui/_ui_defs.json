@@ -1,0 +1,6 @@
+{
+  "ui_defs": [
+    "ui/disc_press_screen.json",
+    "ui/disc_press_screen_pocket.json"
+  ]
+}

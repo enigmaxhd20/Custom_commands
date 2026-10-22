@@ -1,5 +1,5 @@
 {
-	"format_version": "1.21.60",
+	"format_version": "1.26.50",
 	"minecraft:crafting_items_catalog": {
 		"categories": [
 			{
@@ -13,6 +13,19 @@
 						"items": [
 							"bs:profile",
 							"bs:games"
+						]
+					}
+				]
+			},{
+				"category_name":"nature",
+				"groups": [
+					{
+						"group_identifier": {
+							"icon": "bs:compact_dirt",
+							"name": "bs:itemGroup.item.dirt"
+						},
+						"items": [
+							"bs:compact_dirt"
 						]
 					}
 				]

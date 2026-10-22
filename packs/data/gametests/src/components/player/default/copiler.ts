@@ -1,1 +1,1 @@
-import "./settings/copiler"
+console.log('t')

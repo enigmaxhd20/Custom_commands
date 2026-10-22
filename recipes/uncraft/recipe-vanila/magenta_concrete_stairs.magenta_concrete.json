@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_magenta_concrete_stairs_to_magenta_concrete"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:magenta_concrete_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:magenta_concrete"
+      }
+    ],
+    "result": {
+      "item": "minecraft:magenta_concrete",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_record_5_to_disc_fragment_5"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:record_5"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:disc_fragment_5"
+      }
+    ],
+    "result": {
+      "item": "minecraft:disc_fragment_5",
+      "count": 9
+    }
+  }
+}

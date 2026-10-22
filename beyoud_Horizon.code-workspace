@@ -1,7 +1,14 @@
 {
-	"folders": [
-		{
-			"path": ".",
-		},
-	],
+  "folders": [
+    {
+      "path": ".",
+    },
+  ],
+  "settings": {
+    "files.associations": {
+      "*.json": "jsonc",
+      "**/*.json": "jsonc",
+    },
+    "git.ignoreLimitWarning": true,
+  },
 }

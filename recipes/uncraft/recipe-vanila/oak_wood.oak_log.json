@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_oak_wood_to_oak_log"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:oak_wood"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:oak_log"
+      }
+    ],
+    "result": {
+      "item": "minecraft:oak_log",
+      "count": 1
+    }
+  }
+}

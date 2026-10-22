@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_beacon_to_netherstar"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:beacon"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:netherstar"
+      }
+    ],
+    "result": {
+      "item": "minecraft:netherstar",
+      "count": 1
+    }
+  }
+}

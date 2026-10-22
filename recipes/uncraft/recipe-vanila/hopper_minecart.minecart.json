@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_hopper_minecart_to_minecart"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:hopper_minecart"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:minecart"
+      }
+    ],
+    "result": {
+      "item": "minecraft:minecart",
+      "count": 1
+    }
+  }
+}

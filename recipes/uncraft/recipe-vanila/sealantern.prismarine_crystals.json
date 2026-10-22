@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_sealantern_to_prismarine_crystals"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:sealantern"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:prismarine_crystals"
+      }
+    ],
+    "result": {
+      "item": "minecraft:prismarine_crystals",
+      "count": 5
+    }
+  }
+}

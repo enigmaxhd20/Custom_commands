@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_polished_sulfur_stairs_to_polished_sulfur"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:polished_sulfur_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:polished_sulfur"
+      }
+    ],
+    "result": {
+      "item": "minecraft:polished_sulfur",
+      "count": 1
+    }
+  }
+}

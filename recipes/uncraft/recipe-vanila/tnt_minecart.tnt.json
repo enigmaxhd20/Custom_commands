@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_tnt_minecart_to_tnt"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:tnt_minecart"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:tnt",
+        "data": 0
+      }
+    ],
+    "result": {
+      "item": "minecraft:tnt",
+      "count": 1
+    }
+  }
+}

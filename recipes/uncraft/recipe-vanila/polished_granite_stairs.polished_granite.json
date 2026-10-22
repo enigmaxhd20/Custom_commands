@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_polished_granite_stairs_to_polished_granite"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:polished_granite_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:polished_granite"
+      }
+    ],
+    "result": {
+      "item": "minecraft:polished_granite",
+      "count": 1
+    }
+  }
+}

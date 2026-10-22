@@ -2,7 +2,7 @@
 ## PACK METADATA
 ## =============================================================================
 pack.name=§9§lBeyond §eHorizons §6Preview
-pack.description=§2An add-on with various features to explore and create; to use all the features, activate the beta API and your game must be in beta. 
+pack.description=§2An add-on with various features to explore and create; to use all the features, activate the beta API and your game must be in beta.
 
 ## =============================================================================
 ## UI & PROFILE SYSTEM
@@ -21,7 +21,7 @@ bs.button.chargelogs.profile=Changelogs
 bs.button.faq.profile=FAQ
 
 ## System Messages & Dialogs
-bs.title.comming=§2Coming soon. 
+bs.title.comming=§2Coming soon.
 bs.body.comming=§3This add-on is under development and this feature may be arriving soon, so stay tuned for updates.
 bs.message.player_offline=§cThis player is currently offline.
 
@@ -74,7 +74,7 @@ bs.message.remove.friendRemove=§c%s removed you from their friend list.
 ## ADM SETTINGS
 ## =============================================================================
 bs.title.AdmSettings=Admin settings
-bs.toggle.gamemodeBlocked.AdmSettings=Lock Gamame Mode 
+bs.toggle.gamemodeBlocked.AdmSettings=Lock Gamame Mode
 bs.toggle.gamemodeBlocked.descripitions.AdmSettings=Locks the game mode to the selected mode
 bs.dropdown.selectGamemodeblock.AdmSettings=Selected game mode
 bs.button.PlayerAdmConfing.SettingsMain=Adimin settings
@@ -106,7 +106,11 @@ bs.label.definitions.quick_settings=§l§eDefinitions
 bs.label.speed_definitions.quick_settings=§l§eSpeed Settings
 bs.slider.updatefunctions.quick_settings=Function update in ticks:
 bs.slider.floating-point.quick_settings=Decimal digits precision
-
+## =============================================================================
+## Send message
+## =============================================================================
+bs.sendMessage.player.deathCount=Player %1$s died in %2$s%3$s
+bs.sendMessage.player.Spawn=Player %1$s spawned in %2$s%3$s
 ## =============================================================================
 ## WAILA SETTINGS
 ## =============================================================================
@@ -191,17 +195,45 @@ tile.bs:stripped_palm_log.name=Stripped Palm Log
 tile.bs:stripped_palm_log_stair.name=Stripped Palm Log Stair
 tile.bs:stripped_palm_log_slab.name=Stripped Palm Log Slab
 
+## portal
+tile.bs:pale_florest_portal.name=Pale florest portal
+## turnip
+tile.bs:turnip_crop=Turnip
+item.bs:turnip_seeds=Turnip seeds
+item.bs:turnip=Turnip
 ## Miscellaneous Items & Entities
 item.bs:games=Games
-item.bs:dirt_shovel=Dirt Shovel
-item.bs:graze_the_roof=Graze The Roof
+item.bs:graze_the_roof=none
 item.bs:bach_ar_luo=Bach Ar Luo
+##==============================================
+##tools
+##==============================================
+##dirt-----
+item.bs:dirt_pickaxe=Dirt Pickaxe
+item.bs:dirt_axe=Dirt Axe
+item.bs:dirt_shovel=Dirt Shovel
+item.bs:dirt_hoe=Dirt Hoe
+item.bs:dirt_spear.name=Dirt Spear
+item.bs:dirt_sword=Dirt Sword
 
+##emerald-----
+item.bs:emerald_pickaxe=Emerald Pickaxe
+item.bs:emerald_axe=Emerald Axe
+item.bs:emerald_shovel=Emerald Shovel
+item.bs:emerald_hoe=Emerald Hoe
+item.bs:emerald_spear.name=Emerald Spear
+item.bs:emerald_sword=Emerald Sword
+
+##==============================================
+##dirt
+tile.bs:compact_dirt.name=Compact dirt
+##==============================================
 item.spawn_egg.entity.bs:bouldering_zombie.name=Bouldering Zombie Spawn Egg
 entity.bs:bouldering_zombie.name=Bouldering Zombie
 item.spawn_egg.entity.bs:duck.name=Duck Spawn Egg
+item.bs:duck_egg=Duck Egg
 entity.bs:duck.name=Duck
-
+itemGroup.bs:itemGroup.item.dirt=Dirts
 ## Environment & Materials
 bs.dirt=Dirt
 bs.stone=Stone

@@ -1,12 +1,13 @@
 import * as mc from "@minecraft/server";
 import { EntityComponentTypes, ItemStack, system, world } from "@minecraft/server";
-import type { Dimension, Player } from "@minecraft/server";
+import type { Dimension, Entity, Player } from "@minecraft/server";
 import { Ambience, playerKey } from "./Ambience";
 import { logError } from "./log";
 import type {
   DimensionJson, EntryTrigger, EntryTriggersJson, LoadingJson, StarterLanding, Vec3,
 } from "./types";
-import type { PaleForestTerrain } from "./PaleForestTerrain";
+import type { CustomDimensionGenerator } from "./CustomDimensionGenerator";
+import type { PortalManager } from "./PortalManager";
 
 // ===========================================================================
 // TravelManager — entering/leaving the dimension.
@@ -27,8 +28,9 @@ const SOUND_DELAY_TICKS = 2;
 const TRIGGER_DELAY_TICKS = 5;
 const ENTER_WAIT_CHUNK_TICKS = 200;
 const LEAVE_WAIT_CHUNK_TICKS = 300;
+/** Height the player waits at while the Overworld column loads (never near the world top: the real spot is found on the ground). */
+const LOADING_HEIGHT_Y = 100;
 const FREEZE_EXTRA_SAFETY_TICKS = 300;
-const ENTER_MESSAGE = "§7You step through the pale oak door and arrive in the Pale Forest.";
 const UNSAFE_GROUND = new Set([
   "minecraft:lava", "minecraft:flowing_lava", "minecraft:water", "minecraft:flowing_water",
   "minecraft:magma", "minecraft:fire", "minecraft:soul_fire", "minecraft:cactus",
@@ -40,11 +42,13 @@ interface Slot { hasItem(): boolean; typeId?: string; amount: number; setItem(it
 interface Inventory { container?: { getSlot(i: number): Slot; addItem(item: ItemStack): ItemStack | undefined } }
 
 export interface TravelDeps {
-  terrain: PaleForestTerrain;
+  terrain: CustomDimensionGenerator;
   ambience: Ambience;
   dimension: DimensionJson;
   loading: LoadingJson;
   entry: EntryTriggersJson;
+  /** the portal block: portals of the shrines and the Overworld portal (created when missing) */
+  portals: PortalManager;
   /** resolves the seed and loads the saved shrines (idempotent) */
   ensureReady: () => void;
 }
@@ -59,16 +63,29 @@ export class TravelManager {
    * Property keys fall back to defaults, so an older dimension.json without them can never make the API
    * receive `undefined` ("Invalid type passed to argument [0]. Expected type: string").
    */
+  /** Display name of the dimension (JSON `name`, else derived from the id). */
+  private get label(): string {
+    const n = this.d.dimension.name;
+    if (typeof n === "string" && n !== "") return n;
+    const path = this.d.dimension.id.split(":").pop() ?? this.d.dimension.id;
+    return path.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  /** Ticking-area name prefix, unique per dimension so two dimensions never remove each other's areas. */
+  private get areaPrefix(): string { return this.d.dimension.id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 10) + "_"; }
+  private keyDefaults(id: string): Record<string, string> {
+    return { returnPropertyKey: id + ":return", gameModePropertyKey: id + ":prev_gamemode", shrinesPropertyKey: id + ":shrines" };
+  }
+
   constructor(deps: TravelDeps) {
     this.d = {
       ...deps,
       dimension: Object.assign(
         {},
-        { returnPropertyKey: "paleforest:return", gameModePropertyKey: "paleforest:prev_gamemode", shrinesPropertyKey: "paleforest:shrines" } as Record<string, string>,
+        this.keyDefaults(deps.dimension.id),
         deps.dimension,
       ),
     };
-    const defaults: Record<string, string> = { returnPropertyKey: "paleforest:return", gameModePropertyKey: "paleforest:prev_gamemode", shrinesPropertyKey: "paleforest:shrines" };
+    const defaults = this.keyDefaults(this.d.dimension.id);
     const dim = this.d.dimension as unknown as Record<string, unknown>;
     for (const k of Object.keys(defaults)) {
       if (typeof dim[k] !== "string") dim[k] = defaults[k];
@@ -106,6 +123,7 @@ export class TravelManager {
 
   private applies(t: EntryTrigger, dimId: string): boolean {
     if (!t.enabled) return false;
+    if (t.direction === "both") return this.isOverworld(dimId) || this.isCustom(dimId);
     return t.direction === "enter" ? this.isOverworld(dimId) : this.isCustom(dimId);
   }
 
@@ -222,18 +240,105 @@ export class TravelManager {
   // Travel
   // =========================================================================
 
+  // ---- keeping the destination loaded ------------------------------------------
+  // A teleport into a chunk that is not loaded can silently do nothing (worst for a frozen spectator),
+  // so the destination gets a small ticking area for the duration of the trip, and the teleport is repeated until confirmed.
+
+  private readonly pins = new Map<string, { dim: Dimension; name: string }>();
+
+  private pin(key: string, dim: Dimension, x: number, y: number, z: number): void {
+    try {
+      this.unpin(key);
+      const name = this.areaPrefix + String(key).replace(/[^a-zA-Z0-9]/g, "").slice(-12);
+      dim.runCommand(`tickingarea add circle ${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)} 2 ${name} true`);
+      this.pins.set(key, { dim, name });
+    } catch {}
+  }
+
+  /** Removes a ticking area left behind by an interrupted trip (a crash, a quit during the loading screen). */
+  purgePins(key: string): void {
+    this.unpin(key);
+    const name = this.areaPrefix + String(key).replace(/[^a-zA-Z0-9]/g, "").slice(-12);
+    for (const id of ["minecraft:overworld", this.d.dimension.id]) {
+      try { world.getDimension(id).runCommand(`tickingarea remove ${name}`); } catch {}
+    }
+  }
+
+  /** At world load: nothing of the custom dimension may stay loaded without a player. */
+  releaseAllLoadedAreas(): void {
+    try { world.getDimension(this.d.dimension.id).runCommand("tickingarea remove_all"); } catch {}
+  }
+
+  private unpin(key: string): void {
+    const p = this.pins.get(key);
+    if (!p) return;
+    this.pins.delete(key);
+    try { p.dim.runCommand(`tickingarea remove ${p.name}`); } catch {}
+  }
+
+  /**
+   * Instant trip of a NON-player entity through the portal (Overworld <-> custom dimension, linked by shrine / coordinates).
+   * Nothing is loaded or generated for it: when the other side is not loaded the entity simply stays where it is.
+   */
+  teleportEntity(entity: Entity, toCustom: boolean): boolean {
+    try {
+      const { terrain } = this.d;
+      const l = entity.location;
+      if (toCustom) {
+        const dest = world.getDimension(this.d.dimension.id);
+        const m = terrain.overworldToDimension(l.x, l.z);
+        const shrine = terrain.findShrineNear(m.x, m.z);
+        if (!shrine) return false; // the portal on the other side does not exist yet
+        const at = terrain.planLanding(shrine.x, shrine.z);
+        if (!dest.getBlock({ x: Math.floor(at.x), y: at.groundY, z: Math.floor(at.z) })) return false; // not loaded
+        entity.teleport({ x: at.x, y: at.y, z: at.z }, { dimension: dest, checkForBlocks: false, keepVelocity: false });
+        return true;
+      }
+      const ow = world.getDimension("minecraft:overworld");
+      const m = terrain.dimensionToOverworld(l.x, l.z);
+      const top = ow.getTopmostBlock({ x: m.x, z: m.z });
+      if (!top || top.isAir || top.isLiquid || top.y < -63 || top.y > 300) return false;
+      entity.teleport({ x: m.x + 0.5, y: top.y + 1.01, z: m.z + 0.5 }, { dimension: ow, checkForBlocks: false, keepVelocity: false });
+      return true;
+    } catch { return false; }
+  }
+
+  /** Direct teleport (portal with fixed coordinates): the player is put on the ground when it can be found. */
+  teleportSafely(player: Player, dim: Dimension, at: Vec3): void {
+    let y = Math.max(-63, Math.min(318, at.y));
+    try {
+      const top = dim.getTopmostBlock({ x: Math.floor(at.x), z: Math.floor(at.z) });
+      if (top && !top.isAir && top.y + 1 <= y) y = top.y + 1.01;
+    } catch {}
+    try { player.teleport({ x: at.x, y, z: at.z }, { dimension: dim, checkForBlocks: true, keepVelocity: false }); } catch (err) { logError("teleport", err); }
+  }
+
+  /** Teleports again (at most every `gap` ticks) while the player is not where the trip needs them. */
+  private ensureAt(player: Player, dim: Dimension, at: Vec3, state: { last: number }, gap = 10): boolean {
+    try {
+      const loc = player.location;
+      const arrived = this.dimOf(player) === dim.id && Math.hypot(loc.x - at.x, loc.z - at.z) < 8;
+      if (!arrived && system.currentTick - state.last >= gap) {
+        state.last = system.currentTick;
+        player.teleport(at, { dimension: dim, checkForBlocks: false, keepVelocity: false });
+      }
+      return arrived;
+    } catch { return false; }
+  }
+
   private playSound(player: Player): void {
     try { player.playSound(SOUND_USE[0], { volume: 0.95, pitch: 1.0 }); } catch {}
     system.runTimeout(() => { try { player.playSound(SOUND_USE[1], { volume: 0.85, pitch: 1.0 }); } catch {} }, SOUND_DELAY_TICKS);
   }
 
   /** `trigger` may be omitted (admin command): no sound, no item consumed. */
-  begin(player: Player, direction: "enter" | "exit", trigger?: EntryTrigger): boolean {
+  begin(player: Player, dir: "enter" | "exit" | "both", trigger?: EntryTrigger, doorAt?: Vec3): boolean {
     const key = playerKey(player);
     if (this.traveling.has(key) || this.cooling(key)) return false;
 
     const dimId = this.dimOf(player);
     if (!dimId) return false;
+    const direction: "enter" | "exit" = dir === "both" ? (this.isOverworld(dimId) ? "enter" : "exit") : dir;
     if (direction === "enter" && !this.isOverworld(dimId)) return false;
     if (direction === "exit" && !this.isCustom(dimId)) return false;
 
@@ -256,8 +361,8 @@ export class TravelManager {
 
     system.runTimeout(() => {
       try {
-        if (direction === "enter") this.enter(player, refund);
-        else this.leave(player);
+        if (direction === "enter") this.enter(player, refund, doorAt);
+        else this.leave(player, doorAt);
       } catch (err) {
         this.fail(player, direction, refund, err);
       }
@@ -273,7 +378,8 @@ export class TravelManager {
     this.freeze(player, false);
     this.d.ambience.setHolding(player, false);
     if (direction === "enter") { try { refund?.(); } catch {} }
-    try { player.sendMessage("§cThe journey failed. Please try again."); } catch {}
+    try { if (this.isCustom(this.dimOf(player) ?? "")) player.sendMessage("§cThe journey failed. Please try again."); } catch {}
+    this.d.terrain.endLoadingBoost();
     logError(`travel ${direction} failed`, err);
   }
 
@@ -293,21 +399,24 @@ export class TravelManager {
   // ENTER
   // =========================================================================
 
-  private enter(player: Player, refund?: () => void): void {
+  private enter(player: Player, refund?: () => void, doorAt?: Vec3): void {
     const { terrain, ambience } = this.d;
     this.d.ensureReady();
 
     const key = playerKey(player);
     const dest = world.getDimension(this.d.dimension.id);
     const from = player.location;
+    // the portal block (when one was used) is the reference point, not the player
+    const ref = doorAt ? { x: doorAt.x + 0.5, z: doorAt.z + 0.5 } : { x: from.x, z: from.z };
 
     // Overworld -> dimension (scale) and nearest shrine (or a new one)
-    const target = terrain.overworldToDimension(from.x, from.z);
+    const target = terrain.overworldToDimension(ref.x, ref.z);
     const existing = terrain.findShrineNear(target.x, target.z);
     const shrine = existing ?? target;
     const planned = terrain.planLanding(shrine.x, shrine.z);
 
     this.saveReturn(player, { x: from.x, y: from.y, z: from.z, shrineX: shrine.x, shrineZ: shrine.z });
+    ambience.prepareEntry(); // the dimension's start time is the Overworld's time right now (first entry only)
     terrain.beginLoadingBoost(this.d.loading.maxHoldTicks);
     ambience.setHolding(player, true);
 
@@ -317,14 +426,17 @@ export class TravelManager {
     this.holdMode(player, true);
     this.showLoadingScreen(player);
 
-    // ONE teleport: the player goes straight to the shrine position and is held there
-    player.teleport(
-      { x: planned.x, y: planned.y, z: planned.z },
-      { dimension: dest, checkForBlocks: false, keepVelocity: false },
-    );
+    // the player goes straight to the shrine position; the destination is kept loaded and the teleport repeated until it happened
+    this.pin(key, dest, planned.x, planned.y, planned.z);
+    const at: Vec3 = { x: planned.x, y: planned.y, z: planned.z };
+    const tp = { last: -1000 };
+    this.ensureAt(player, dest, at, tp);
 
     this.waitFor(
-      () => dest.getBlock({ x: Math.floor(planned.x), y: planned.groundY, z: Math.floor(planned.z) }) !== undefined,
+      () => {
+        const here = this.ensureAt(player, dest, at, tp);
+        return here && dest.getBlock({ x: Math.floor(planned.x), y: planned.groundY, z: Math.floor(planned.z) }) !== undefined;
+      },
       () => {
         try {
           if (!this.valid(player)) { this.cleanup(key); return; }
@@ -349,11 +461,13 @@ export class TravelManager {
     const { terrain, ambience } = this.d;
     const key = playerKey(player);
 
+    if (!shrineExists) terrain.reserveShrine(shrine.x, shrine.z); // registered BEFORE the chunk is generated: no tree/lava on the shrine
     terrain.generateAround(dest, shrine.x, shrine.z);
     const landing: StarterLanding = shrineExists
       ? terrain.planLanding(shrine.x, shrine.z)
       : terrain.buildShrine(dest, shrine.x, shrine.z);
     terrain.ensureLandingPad(dest, landing);
+    this.d.portals.ensureShrinePortal(dest, shrine.x, landing.groundY, shrine.z); // the portal block is the way back
     this.saveShrines();
 
     // Only reposition if the player really is misplaced (avoids a second camera jump)
@@ -391,11 +505,11 @@ export class TravelManager {
           return;
         }
         terrain.streamAroundPlayer(player);
-        try { player.onScreenDisplay.setActionBar("§7Generating the Pale Forest..."); } catch {}
+        try { player.onScreenDisplay.setActionBar(`§7Generating ${this.label}...`); } catch {}
 
         if ((waited >= minHold && !terrain.pendingWork) || waited >= maxHold) {
           system.clearRun(id);
-          this.release(player, key, ENTER_MESSAGE);
+          this.release(player, key, `§7You step through the portal and arrive in ${this.label}.`);
         }
       } catch (err) {
         system.clearRun(id);
@@ -447,6 +561,7 @@ export class TravelManager {
   /** Ends the held state: restores the game mode and fades the black screen out. */
   private hideLoadingScreen(player: Player | undefined, key: string, fadeOut: boolean): void {
     this.clearScreenTimer(key);
+    this.unpin(key);
     if (!player || !this.valid(player)) return;
     this.holdMode(player, false);
     if (fadeOut) this.fade(player, 0, 0, this.d.loading.loadingScreen.fadeOutSeconds);
@@ -492,11 +607,13 @@ export class TravelManager {
   }
 
   private cleanup(key: string): void {
+    this.d.terrain.endLoadingBoost();
     this.hideLoadingScreen(undefined, key, false);
     this.traveling.delete(key);
   }
 
   private release(player: Player, key: string, message: string): void {
+    this.d.terrain.endLoadingBoost();
     this.hideLoadingScreen(player, key, true);
     this.freeze(player, false);
     this.d.terrain.shieldPlayer(player, 40); // no damage for 2 s after arriving
@@ -513,10 +630,11 @@ export class TravelManager {
   // LEAVE
   // =========================================================================
 
-  private leave(player: Player): void {
+  private leave(player: Player, doorAt?: Vec3): void {
     const { terrain, ambience } = this.d;
     const key = playerKey(player);
-    const here = player.location;
+    // Reference point: the exit door that was used (second door); without one (item / command) the player's position
+    const here = doorAt ? { x: doorAt.x + 0.5, y: doorAt.y, z: doorAt.z + 0.5 } : player.location;
     const rec = this.loadReturn(player);
 
     // Decide where to return
@@ -525,41 +643,48 @@ export class TravelManager {
     const near = terrain.findShrineNear(here.x, here.z);
     if (rec && near && near.x === rec.shrineX && near.z === rec.shrineZ) {
       tx = rec.x; tz = rec.z; exactY = rec.y;                 // same shrine: exact point of origin
-    } else if (near) {
-      const m = terrain.dimensionToOverworld(near.x, near.z); // different shrine: its coordinates
-      tx = m.x + 0.5; tz = m.z + 0.5;
     } else {
-      const m = terrain.dimensionToOverworld(here.x, here.z); // outside any shrine: where the player is (x / scale)
+      const m = terrain.dimensionToOverworld(here.x, here.z); // other door: its own coordinates (x / scale)
       tx = m.x + 0.5; tz = m.z + 0.5;
     }
 
     terrain.forgetPlayer(key);
-    ambience.onLeave(player);
+    ambience.onLeave(player, true);
     this.freeze(player, true);
     this.holdMode(player, true);
     this.showLoadingScreen(player);
 
     const ow = world.getDimension("minecraft:overworld");
-    const startY = exactY !== undefined ? exactY + 0.1 : 319;
-    player.teleport({ x: tx, y: startY, z: tz }, { dimension: ow, checkForBlocks: false, keepVelocity: false });
+    const startY = exactY !== undefined ? exactY + 0.1 : LOADING_HEIGHT_Y;
+    this.pin(key, ow, tx, startY, tz);
+    const at: Vec3 = { x: tx, y: startY, z: tz };
+    const tp = { last: -1000 };
+    this.ensureAt(player, ow, at, tp);
 
     let found: Vec3 | undefined;
     this.waitFor(
-      () => { found = this.overworldSpot(ow, tx, tz, exactY); return found !== undefined; },
+      () => {
+        if (!this.ensureAt(player, ow, at, tp)) return false;
+        found = this.overworldSpot(ow, tx, tz, exactY);
+        return found !== undefined;
+      },
       (ok) => {
         try {
           if (!this.valid(player)) { this.traveling.delete(key); return; }
-          const spot = ok && found ? found : this.fallbackSpot(rec, tx, tz);
+          let spot = ok && found ? found : this.fallbackSpot(ow, rec, tx, tz);
+          // the Overworld end: use the portal near the arrival point, or create one there
+          spot = this.d.portals.ensureOverworld(ow, spot).spot;
           const loc = player.location;
           if (Math.abs(loc.y - spot.y) > 0.6 || Math.hypot(loc.x - spot.x, loc.z - spot.z) > 1.5) {
             player.teleport(spot, { dimension: ow, checkForBlocks: false, keepVelocity: false });
           }
+          ambience.onLeave(player, true); // fog / music are removed again now that the player is really in the Overworld
           this.hideLoadingScreen(player, key, true);
           this.freeze(player, false);
           ambience.clearNightIfEmpty(key);
           this.traveling.delete(key);
           this.setCooldown(key, 30);
-          player.sendMessage(ok ? "§7The oak door leads you back to the Overworld." : "§eReturned via a safe fallback point (the terrain took too long to load).");
+          player.sendMessage(ok ? "§7The portal leads you back to the Overworld." : "§eReturned via a safe fallback point (the terrain took too long to load).");
         } catch (err) {
           this.fail(player, "exit", undefined, err);
         }
@@ -598,22 +723,30 @@ export class TravelManager {
     for (const [dx, dz] of offsets) {
       try {
         const top = dx === 0 && dz === 0 ? center : ow.getTopmostBlock({ x: bx + dx, z: bz + dz });
-        if (!top || UNSAFE_GROUND.has(top.typeId) || top.isLiquid) continue;
+        if (!top || top.isAir || top.y < -63 || top.y > 300 || UNSAFE_GROUND.has(top.typeId) || top.isLiquid) continue;
         const a1 = ow.getBlock({ x: top.x, y: top.y + 1, z: top.z });
         const a2 = ow.getBlock({ x: top.x, y: top.y + 2, z: top.z });
         if (!a1?.isAir || !a2?.isAir) continue;
         return { x: top.x + 0.5, y: top.y + 1.01, z: top.z + 0.5 };
       } catch {}
     }
-    return center ? { x: bx + 0.5, y: center.y + 1.01, z: bz + 0.5 } : undefined;
+    return center && !center.isAir && center.y >= -63 && center.y <= 300 ? { x: bx + 0.5, y: center.y + 1.01, z: bz + 0.5 } : undefined;
   }
 
-  private fallbackSpot(rec: ReturnRecord | undefined, x: number, z: number): Vec3 {
-    if (rec) return { x: rec.x, y: rec.y + 0.1, z: rec.z };
-    try {
-      const s = world.getDefaultSpawnLocation();
-      return { x: s.x + 0.5, y: s.y + 1, z: s.z + 0.5 };
-    } catch { return { x, y: 100, z }; }
+  /** Last resort: a point on the ground (return point, world spawn or the waiting column); never a point in the air. */
+  private fallbackSpot(ow: Dimension, rec: ReturnRecord | undefined, x: number, z: number): Vec3 {
+    const candidates: Array<{ x: number; z: number; y?: number }> = [];
+    if (rec) candidates.push({ x: rec.x, z: rec.z, y: rec.y });
+    try { const sp = world.getDefaultSpawnLocation(); candidates.push({ x: sp.x + 0.5, z: sp.z + 0.5, y: sp.y + 1 }); } catch {}
+    candidates.push({ x, z });
+    for (const c of candidates) {
+      try {
+        const top = ow.getTopmostBlock({ x: Math.floor(c.x), z: Math.floor(c.z) });
+        if (top && !top.isAir && !top.isLiquid && top.y >= -63 && top.y <= 300) return { x: c.x, y: top.y + 1.01, z: c.z };
+      } catch {}
+    }
+    const c = candidates[0];
+    return { x: c.x, y: Math.max(-60, Math.min(300, c.y ?? LOADING_HEIGHT_Y)), z: c.z };
   }
 
   // =========================================================================
@@ -630,8 +763,9 @@ export class TravelManager {
     if (!dimId) return;
 
     if (this.isOverworld(dimId)) {
-      this.d.ambience.onLeave(player);
+      this.d.ambience.onLeave(player, true);
       this.d.ambience.clearNightIfEmpty(key);
+      this.purgePins(key);
       return;
     }
     if (!this.isCustom(dimId)) return;
@@ -657,6 +791,7 @@ export class TravelManager {
     this.hideLoadingScreen(undefined, playerId, false);
     this.traveling.delete(playerId);
     this.cooldowns.delete(playerId);
+    this.d.portals.forget(playerId);
     this.d.terrain.forgetPlayer(playerId);
   }
 }

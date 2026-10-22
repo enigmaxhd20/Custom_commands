@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_glow_frame_to_glow_ink_sac"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:glow_frame"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:frame"
+      },
+      {
+        "item": "minecraft:glow_ink_sac"
+      }
+    ],
+    "result": {
+      "item": "minecraft:glow_ink_sac",
+      "count": 1
+    }
+  }
+}

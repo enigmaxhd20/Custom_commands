@@ -9,6 +9,10 @@
 	"regolith": {
 		"dataPath": "./packs/data",
 		"filterDefinitions": {
+			"brarchive_pack": {
+				"runWith": "nodejs",
+				"script": "./filters/brarchive_pack.cjs"
+			},
 			"compile_ts": {
 				"runWith": "nodejs",
 				"script": "./filters/compile_ts.cjs"
@@ -20,6 +24,10 @@
 			"gametests": {
 				"url": "github.com/Bedrock-OSS/regolith-filters",
 				"version": "1.8.1"
+			},
+			"generate_contents": {
+				"runWith": "nodejs",
+				"script": "./filters/generate_contents.cjs"
 			},
 			"generate_uncraft_table": {
 				"runWith": "nodejs",
@@ -63,6 +71,25 @@
 					},
 					{
 						"profile": "bundle-scripts"
+					},
+					{
+						"filter": "brarchive_pack",
+						"settings": {
+							"packs": [
+								"RP",
+								"BP"
+							],
+							"dedup": true
+						}
+					},
+					{
+						"filter": "generate_contents",
+						"settings": {
+							"packs": [
+								"RP",
+								"BP"
+							]
+						}
 					},
 					{
 						"filter": "package_mcaddon"
@@ -133,8 +160,8 @@
 							"manifest": "BP/manifest.json",
 							"moduleUUID": "4f7c85f8-855c-4a94-b379-3a28efe52a01",
 							"modules": [
-								"@minecraft/server@2.12.0-beta",
-								"@minecraft/server-ui@2.4.0-beta"
+								"@minecraft/server@2.13.0-beta",
+								"@minecraft/server-ui@2.5.0-beta"
 							],
 							"outfile": "BP/scripts/main.js"
 						}
@@ -163,8 +190,8 @@
 							"manifest": "BP/manifest.json",
 							"moduleUUID": "4f7c85f8-855c-4a94-b379-3a28efe52a01",
 							"modules": [
-								"@minecraft/server@2.12.0-beta",
-								"@minecraft/server-ui@2.4.0-beta"
+								"@minecraft/server@2.13.0-beta",
+								"@minecraft/server-ui@2.5.0-beta"
 							],
 							"outfile": "BP/scripts/main.js",
 							"debugBuild": true

@@ -1,31 +1,44 @@
 import { ItemStack, system, world } from "@minecraft/server";
 import type { Dimension, Player } from "@minecraft/server";
 import { Ambience, playerKey } from "../../class/dimensionBuild/Ambience";
-import { dimensionCfg, entryCfg, fogCfg, mobsCfg, loadingCfg, musicCfg, seedCfg, terrainData, timeCfg } from "./config";
-import { logError } from "../../class/dimensionBuild/log";
-import { PaleForestTerrain } from "../../class/dimensionBuild/PaleForestTerrain";
+import { dimensionCfg, entryCfg, fogCfg, mobsCfg, loadingCfg, musicCfg, portalCfg, seedCfg, terrainData, timeCfg } from "./config";
+import { logError, setLogPrefix } from "../../class/dimensionBuild/log";
+import { CustomDimensionGenerator } from "../../class/dimensionBuild/CustomDimensionGenerator";
 import { TravelManager } from "../../class/dimensionBuild/TravelManager";
+import { PortalManager } from "../../class/dimensionBuild/PortalManager";
+import { forgetPortalPlayer, registerPortalComponent } from "../../class/dimensionBuild/PortalComponent";
 
 // ===========================================================================
-// main.ts — script that USES the PaleForestTerrain class.
+// main.ts — script that USES the CustomDimensionGenerator class.
 // Coordinate scale is defined here, when instantiating the class.
 // ===========================================================================
 
 const COORDINATE_SCALE = 1.2;
+/** Chat / log tag and /scriptevent prefix come from world/dimension.json (name, commandPrefix). */
+const TAG = "[" + (dimensionCfg.name ?? dimensionCfg.id) + "]";
+const CMD = dimensionCfg.commandPrefix ?? dimensionCfg.id.replace(/[^a-zA-Z0-9]/g, "_") + "_";
+setLogPrefix(dimensionCfg.name ?? dimensionCfg.id);
+const g = globalThis as unknown as { __paleForestCopies?: number };
+g.__paleForestCopies = (g.__paleForestCopies ?? 0) + 1;
 const SEED_OVERRIDE_KEY: string = typeof seedCfg.overrideKey === "string" ? seedCfg.overrideKey : "paleforest:seed_override";
 const SEED_AUTO_KEY: string = typeof seedCfg.autoKey === "string" ? seedCfg.autoKey : "paleforest:seed_auto";
 
-const terrain = new PaleForestTerrain({
+const terrain = new CustomDimensionGenerator({
   dimensionId: dimensionCfg.id,
   coordinateScale: COORDINATE_SCALE,
   data: terrainData,
 });
+// messages about the dimension only go to players who are already inside it
+function tellInDimension(text: string): void {
+  try { for (const pl of world.getAllPlayers()) { try { if (pl.dimension.id === dimensionCfg.id) pl.sendMessage(text); } catch {} } } catch {}
+}
+terrain.setWarnHook((msg) => tellInDimension(TAG + " " + msg));
 const ambience = new Ambience(dimensionCfg.id, dimensionCfg, timeCfg, musicCfg, fogCfg);
 // every chunk that finishes its terrain is painted with the biome from fog.json (sky / fog / water colours)
 terrain.setChunkHook((dimension, kx, kz) => ambience.tintChunk(dimension, kx, kz));
 
 const reported = new Set<string>();
-// Each step has its own label: an API error is reported ONCE in chat as "[PaleForest] error in <step>: <message>",
+// Each step has its own label: an API error is reported ONCE in chat as TAG + " error in <step>: <message>",
 // so the failing call can be located (the engine's own line number points into the compiled bundle).
 function reportError(label: string, err: unknown, player?: Player): void {
   logError(label, err);
@@ -33,7 +46,7 @@ function reportError(label: string, err: unknown, player?: Player): void {
   reported.add(label);
   let msg = "";
   try { msg = String((err as { message?: unknown })?.message ?? err); } catch { msg = "unknown"; }
-  try { if (player) player.sendMessage("[PaleForest] error in " + label + ": " + msg); else world.sendMessage("[PaleForest] error in " + label + ": " + msg); } catch {}
+  try { if (player && player.dimension.id === dimensionCfg.id) player.sendMessage(TAG + " error in " + label + ": " + msg); else if (!player) tellInDimension(TAG + " error in " + label + ": " + msg); } catch {}
 }
 
 function step(label: string, player: Player | undefined, fn: () => void): void {
@@ -89,6 +102,9 @@ function resolveSeed(): number {
   return generated;
 }
 
+/** id of the block custom component (the block JSON uses this id as a component key) */
+const PORTAL_COMPONENT_ID = "bs:portal";
+const portals = new PortalManager(portalCfg, dimensionCfg.id);
 let travel: TravelManager;
 let shrinesLoaded = false;
 
@@ -100,7 +116,14 @@ function ensureReady(): void {
 travel = new TravelManager({
   terrain, ambience,
   dimension: dimensionCfg, loading: loadingCfg, entry: entryCfg,
+  portals,
   ensureReady,
+});
+
+// standing inside the portal block starts the trip; the block's position is the reference point
+portals.watch({
+  onUse: (player, at) => step("portal use", player, () => { travel.begin(player, "both", undefined, at); }),
+  busy: (player) => !worldReady || travel.isTraveling(player),
 });
 
 // ---- startup / events ----------------------------------------------------
@@ -117,6 +140,45 @@ function onInitialize(event: unknown): void {
       .dimensionRegistry.registerCustomDimension(dimensionCfg.id);
   } catch (err) { logError("register dimension", err); }
   try { ambience.registerClock(event); } catch (err) { logError("register clock", err); }
+  // the portal block is a custom component: sound, time, destination... are parameters of the block JSON
+  registerPortalComponent(event, PORTAL_COMPONENT_ID, {
+    busy: (player) => !worldReady || travel.isTraveling(player),
+    onEntity: (entity, _block, params) => {
+      const d = params.destination;
+      const target = d?.target ?? dimensionCfg.id;
+      if (target !== dimensionCfg.id) {
+        const origin = d?.origin ?? "minecraft:overworld";
+        const goingBack = entity.dimension.id === target;
+        const l = entity.location;
+        try { entity.teleport(l, { dimension: world.getDimension(goingBack ? origin : target), checkForBlocks: true, keepVelocity: false }); } catch {}
+        return;
+      }
+      travel.teleportEntity(entity, entity.dimension.id !== dimensionCfg.id);
+    },
+    onActivate: (player, block, params) => step("portal use", player, () => {
+      const d = params.destination;
+      if (d && d.mode === "dimensions" && d.target) {
+        const origin = d.origin ?? "minecraft:overworld";
+        const here = player.dimension.id;
+        const goingBack = here === d.target;
+        if (d.target === dimensionCfg.id) {
+          // the custom dimension: full trip (shrine, loading screen, exit portal)
+          travel.begin(player, goingBack ? "exit" : "enter", undefined, { x: block.x, y: block.y, z: block.z });
+        } else {
+          // any other pair of dimensions: same x/z, safe landing
+          const l = player.location;
+          travel.teleportSafely(player, world.getDimension(goingBack ? origin : d.target), { x: l.x, y: l.y, z: l.z });
+        }
+        return;
+      }
+      if (d && d.mode === "coordinates" && d.x !== undefined && d.y !== undefined && d.z !== undefined) {
+        const dim = world.getDimension(d.dimension ?? "minecraft:overworld");
+        travel.teleportSafely(player, dim, { x: d.x, y: d.y, z: d.z });
+        return;
+      }
+      travel.begin(player, "both", undefined, { x: block.x, y: block.y, z: block.z });
+    }),
+  });
 }
 
 type Subscribable = { subscribe(cb: (event: unknown) => void): unknown };
@@ -126,8 +188,15 @@ if (worldInit) worldInit.subscribe(onInitialize);
 else systemStartup?.subscribe(onInitialize);
 
 // world.afterEvents.worldLoad: resolve the seed and load the saved shrines.
+let worldReady = false;
 function onWorldLoad(): void {
+  if (worldReady) return;
   try { ensureReady(); } catch (err) { logError("world load", err); }
+  travel.releaseAllLoadedAreas();
+  worldReady = true;
+  ambience.setReady();
+  // players that were already in the world when it finished loading
+  for (const player of world.getAllPlayers()) step("playerSpawn (loaded)", player, () => travel.onPlayerSpawn(player));
 }
 
 const worldLoad = (world.afterEvents as unknown as { worldLoad?: { subscribe(cb: () => void): unknown } }).worldLoad;
@@ -135,29 +204,34 @@ if (worldLoad) worldLoad.subscribe(onWorldLoad);
 else system.run(onWorldLoad);
 
 world.afterEvents.playerSpawn.subscribe((event) => {
+  if (!worldReady) return; // handled by onWorldLoad
   step("playerSpawn", event.player, () => travel.onPlayerSpawn(event.player));
 });
 
 world.afterEvents.playerLeave.subscribe((event) => {
   step("playerLeave", undefined, () => {
     travel.onPlayerLeaveGame(event.playerId);
+    forgetPortalPlayer(event.playerId);
     ambience.clearNightIfEmpty(event.playerId);
   });
 });
 
 world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
   try {
+    if (!worldReady) return;
     const trigger = travel.matchBlock(event.player, event.block.typeId);
     if (!trigger) return;
     event.cancel = true;
     if (!event.isFirstEvent) return;
     const player = event.player;
-    system.run(() => step("travel begin", player, () => { travel.begin(player, trigger.direction, trigger); }));
+    const doorAt = { x: event.block.location.x, y: event.block.location.y, z: event.block.location.z };
+    system.run(() => step("travel begin", player, () => { travel.begin(player, trigger.direction, trigger, doorAt); }));
   } catch (err) { reportError("interact block", err); }
 });
 
 world.beforeEvents.itemUse.subscribe((event) => {
   try {
+    if (!worldReady) return;
     const item = event.itemStack;
     if (!item) return;
     const trigger = travel.matchItem(event.source, item.typeId);
@@ -174,6 +248,7 @@ const keyCooldowns = new Map<string, number>();
 
 world.afterEvents.entityHitEntity.subscribe((event) => {
   try {
+    if (!worldReady) return;
     const hit = event.hitEntity;
     const attacker = event.damagingEntity;
     if (!hit || !attacker || attacker.typeId !== "minecraft:player") return;
@@ -199,17 +274,17 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
     const player = event.sourceEntity as Player | undefined;
     const isPlayer = player?.typeId === "minecraft:player";
     switch (event.id) {
-      case "paleforest:enter":
-      case "paleforest:exit": {
+      case CMD + "enter":
+      case CMD + "exit": {
         if (!travel.commandsEnabled || !isPlayer || !player) return;
         travel.begin(player, event.id.endsWith("enter") ? "enter" : "exit");
         break;
       }
-      case "paleforest:seed": {
+      case CMD + "seed": {
         const msg = event.message.trim();
         if (msg === "") {
           ensureReady();
-          const text = `[PaleForest] current seed: ${terrain.getSeed()} | scale: ${COORDINATE_SCALE}`;
+          const text = `${TAG} current seed: ${terrain.getSeed()} | scale: ${COORDINATE_SCALE}`;
           if (isPlayer && player) player.sendMessage(text); else world.sendMessage(text);
           return;
         }
@@ -217,33 +292,24 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
         if (s === undefined) return;
         world.setDynamicProperty(SEED_OVERRIDE_KEY, s);
         terrain.setSeed(s);
-        const text = `[PaleForest] seed set: ${s}. Already generated areas do not change.`;
+        const text = `${TAG} seed set: ${s}. Already generated areas do not change.`;
         if (isPlayer && player) player.sendMessage(text); else world.sendMessage(text);
         break;
       }
-      case "paleforest:timeinfo": {
+      case CMD + "timeinfo": {
         const clock = ambience.getClock();
         const text = clock
-          ? `[PaleForest] clock ${timeCfg.clockId}: time=${clock.time} paused=${clock.isPaused}`
-          : "[PaleForest] custom clock unavailable (enable Beta APIs + Creator World Clocks Features)";
+          ? `${TAG} clock ${timeCfg.clockId}: time=${clock.time} paused=${clock.isPaused}`
+          : `${TAG} custom clock unavailable (enable Beta APIs + Creator World Clocks Features)`;
         if (isPlayer && player) player.sendMessage(text); else world.sendMessage(text);
         break;
       }
-      case "paleforest:fx": {
-        // Re-applies night + fog to the caller and reports what each route returned (diagnostics).
-        if (!isPlayer || !player) return;
-        ambience.applyNight();
-        ambience.forceFog(player);
-        const d = ambience.diag;
-        player.sendMessage(`[PaleForest] in dimension: ${ambience.isHere(player)} | time: ${d.time} | day cycle: ${d.cycle} | fog: ${d.fog} | biome: ${d.biome}`);
-        break;
-      }
-      case "paleforest:terrain": {
-        const text = "[PaleForest] " + terrain.describe();
+      case CMD + "terrain": {
+        const text = TAG + " " + terrain.describe();
         if (isPlayer && player) player.sendMessage(text); else world.sendMessage(text);
         break;
       }
-      case "paleforest:unfreeze": {
+      case CMD + "unfreeze": {
         if (isPlayer && player) travel.freeze(player, false);
         break;
       }
@@ -258,17 +324,17 @@ function anyoneInDimension(): boolean { return ambience.anyoneHere() || terrain.
 system.runInterval(() => {
   try {
     for (const [k, t] of keyCooldowns) if (t <= system.currentTick) keyCooldowns.delete(k);
-    if (!terrain.ready || !anyoneInDimension()) return;
+    if (!worldReady || !terrain.ready || !anyoneInDimension()) return;
     terrain.tick();
   } catch (err) {
     logError("tick loop", err);
-    try { if (!reported.has("terrain.tick")) { reported.add("terrain.tick"); world.sendMessage("[PaleForest] error in terrain.tick: " + String((err as { message?: unknown })?.message ?? err)); } } catch {}
+    try { if (!reported.has("terrain.tick")) { reported.add("terrain.tick"); tellInDimension(TAG + " error in terrain.tick: " + String((err as { message?: unknown })?.message ?? err)); } } catch {}
   }
 }, 1);
 
 system.runInterval(() => {
   try {
-    if (!terrain.ready) return;
+    if (!worldReady || !terrain.ready) return;
     for (const player of world.getPlayers()) {
       if (travel.isTraveling(player)) continue;
       step("ambience.sweep", player, () => ambience.sweep(player));
@@ -296,6 +362,7 @@ function groundOk(dim: Dimension, x: number, z: number): number | undefined {
 
 system.runInterval(() => {
   try {
+    if (!worldReady) return;
     const w = mobsCfg.warden;
     for (const player of world.getPlayers()) {
       if (!ambience.isHere(player) || travel.isTraveling(player)) continue;

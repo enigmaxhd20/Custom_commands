@@ -1,0 +1,28 @@
+{
+    "content": [
+        {
+            "path": "blocks/crops/turnip/turnip.json"
+        },
+        {
+            "path": "item_catalog/crafting_item_catalog.json"
+        },
+        {
+            "path": "manifest.json"
+        },
+        {
+            "path": "pack_icon.png"
+        },
+        {
+            "path": "recipes/"
+        },
+        {
+            "path": "recipes/"
+        },
+        {
+            "path": "texts/"
+        },
+        {
+            "path": "texts/"
+        }
+    ]
+}

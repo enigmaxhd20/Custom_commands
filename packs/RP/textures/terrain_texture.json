@@ -36,6 +36,21 @@
     },
     "bs_portal": {
       "textures": "textures/blocks/portal/pale_florest/bs_portal"
-    }
+    },
+    "bs_turnip_stage_0": {
+      "textures": "textures/blocks/crops/turnip/turnip_stage_0"
+    },
+    "bs_turnip_stage_1": {
+      "textures": "textures/blocks/crops/turnip/turnip_stage_1"
+    },
+    "bs_turnip_stage_2": {
+      "textures": "textures/blocks/crops/turnip/turnip_stage_2"
+    },
+     "bs_turnip_stage_3": {
+      "textures": "textures/blocks/crops/turnip/turnip_stage_3"
+     },
+     "bs_compact_dirt": {
+      "textures": "textures/blocks/dirt/compact_dirt/compact_dirt"
+     }
   }
 }

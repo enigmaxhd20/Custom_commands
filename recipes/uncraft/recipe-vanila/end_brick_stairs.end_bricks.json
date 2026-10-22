@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_end_brick_stairs_to_end_bricks"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:end_brick_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:end_bricks"
+      }
+    ],
+    "result": {
+      "item": "minecraft:end_bricks",
+      "count": 1
+    }
+  }
+}

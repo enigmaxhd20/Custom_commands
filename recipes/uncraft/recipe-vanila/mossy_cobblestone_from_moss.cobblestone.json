@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_mossy_cobblestone_from_moss_to_cobblestone"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:mossy_cobblestone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:moss_block"
+      }
+    ],
+    "result": {
+      "item": "minecraft:cobblestone",
+      "count": 1
+    }
+  }
+}

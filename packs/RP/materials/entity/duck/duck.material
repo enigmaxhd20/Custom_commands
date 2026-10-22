@@ -1,0 +1,8 @@
+{
+  "materials": {
+    "version": "1.0.0",
+    "duck:entity_alphatest": {},
+    "duck_legs:duck": {},
+    "duck_cold:duck": {}
+  }
+}

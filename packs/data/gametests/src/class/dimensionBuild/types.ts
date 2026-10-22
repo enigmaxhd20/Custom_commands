@@ -39,6 +39,9 @@ export interface CavesJson {
   branchChance: number; systemChance: number; extraSystemChance: number;
   surfaceSystemChance: number; surfaceOpeningChance: number; ravineChance: number;
   openingLengthMin: number; openingLengthMax: number;
+  /** Deep systems (optional): long worms between the bedrock floor and `deepMaxY`, with no opening to the surface. */
+  deepSystemChance?: number; deepExtraChance?: number; deepMaxY?: number;
+  deepRadiusMin?: number; deepRadiusVariance?: number; deepLengthScale?: number;
   carvable: string[];
 }
 
@@ -60,7 +63,7 @@ export interface BiomeJson {
     };
   };
   trees: Array<{
-    structure: string; slotStart: number; slotStep: number; spawnChance: number; minSpacingSq: number;
+    structure: string; /** optional models: one of them is chosen per tree (fixed shape each) */ variants?: string[]; slotStart: number; slotStep: number; spawnChance: number; minSpacingSq: number;
     /** Spawn chance on mountain terrain (surface above the plains). 0/absent = no trees on mountains. */
     mountainSpawnChance?: number;
     mountainMinSpacingSq?: number;
@@ -82,8 +85,17 @@ export interface TreeJson {
     /** Rules used when the ground is on a mountain (surface above shape.plainsMaxY). */
     mountain?: { groundBlocks: string[]; maxSlope: number; maxY: number };
   };
+  /**
+   * Generation rules (all optional). A tree that breaks a rule is simply not generated, so a tree is never half-built:
+   *  requireFullCanopy - the canopy volume is checked against the terrain before the tree is placed;
+   *  maxCanopyBlockedPercent - % of canopy columns where the ground reaches the leaves that is still accepted (default 0);
+   *  avoidCaveRadius - no cave inside this radius of the trunk (default 1).
+   */
+  rules?: { requireFullCanopy?: boolean; maxCanopyBlockedPercent?: number; avoidCaveRadius?: number };
   trunk: {
     baseHeight: number; heightVariance: number;
+    /** trunk width in blocks: any size from 1 (default 2, a 2x2 trunk) */
+    width?: number;
     shifts: Array<[number, number]>;
     shiftStartFromTop: { min: number; variance: number };
   };
@@ -110,8 +122,7 @@ export interface LavaPoolJson {
 export interface ShrineJson {
   id: string; radius: number; clearHeight: number; teleportBufferY: number;
   reuseDistance: number; treeExclusionRadius: number;
-  blocks: { floor: string; fence: string; door: string; air: string };
-  door: { dx: number; dz: number };
+  blocks: { floor: string; fence: string; air: string };
 }
 
 // ---- world/*.json ----
@@ -120,10 +131,9 @@ export interface GridJson { reverseRows: boolean; rowAxis: "x" | "z" | "view" }
 export interface ThroughputJson {
   tickBudgetMs: number; loadingBudgetMs: number; rowsPerTick: number; loadingRowsPerTick: number; scanIntervalTicks: number;
   defaultRenderChunks: number; minRenderChunks: number; maxRenderChunks: number;
-  terrainMarginChunks: number; maxTerrainChunks: number; detailDelayChunks: number;
+  terrainMarginChunks: number; maxTerrainChunks: number;
   safetyChunks: number; safetyMaxChunks: number; preloadRadiusBlocks: number;
   arriveRadiusBlocks: number; syncBudgetMs: number; retryTicks: number;
-  planBudgetMs: number; planLookahead: number;
   /** Idle building (player standing still): ticks without moving before it starts, and its bigger budgets. Optional. */
   idleDelayTicks?: number; idleBudgetMs?: number; idleRowsPerTick?: number;
 }
@@ -131,6 +141,10 @@ export interface ThroughputJson {
 export interface DimensionJson {
   id: string; shrine: string; fogId: string; fogLayerId: string;
   returnPropertyKey: string; gameModePropertyKey: string; shrinesPropertyKey: string;
+  /** OPTIONAL display name used in chat messages / logs (default: derived from `id`). */
+  name?: string;
+  /** OPTIONAL prefix of the /scriptevent commands, e.g. "paleforest:" -> paleforest:enter (default: "<id with : replaced by _>_"). */
+  commandPrefix?: string;
 }
 
 /** src/dimension/data/world/fog.json — fog layer and biome colour, passed to Ambience by the dimension script. */
@@ -142,10 +156,31 @@ export interface FogJson {
 /** src/dimension/data/world/music.json — passed to Ambience by the dimension script. */
 export interface MusicJson {
   enabled: boolean; trackId: string; loop: boolean; fade: number; volume: number;
+  /** "loop" (default): `trackId`, repeating if `loop`. "playlist": `tracks` one after another. */
+  mode?: "loop" | "playlist"; tracks?: string[]; shuffle?: boolean; playlistRepeats?: number;
   stopDelayTicks: number; primaryDelayTicks: number; fallbackDelayTicks: number;
 }
 
-export interface TimeJson { useWorldClock: boolean; clockId: string; timeTicks: number; fallbackToGlobalTime: boolean }
+export interface TimeJson {
+  /**
+   * OPTIONAL (default true). false = no custom time at all: the dimension simply uses the world's default time and day
+   * cycle (nothing is set, frozen or restored; the clock, cycle and fallback options below are ignored).
+   */
+  customTime?: boolean;
+  useWorldClock: boolean; clockId: string;
+  /**
+   * OPTIONAL fixed start time. When absent (the default) there is no preset time: the first time anybody enters, the
+   * dimension starts from the Overworld's time of that moment and then flows on its own.
+   */
+  timeTicks?: number;
+  fallbackToGlobalTime: boolean;
+  /**
+   * The dimension's OWN day/night cycle, separate from the Overworld: it advances only while somebody is inside,
+   * is saved in the world and never touches the Overworld time (that one is restored when the dimension empties).
+   * `speed` 1 = normal speed. enabled=false keeps the time frozen at the start time.
+   */
+  cycle?: { enabled: boolean; dayLengthTicks?: number; speed?: number; persistKey?: string };
+}
 
 /** src/dimension/data/world/loading.json — the black-screen hold while the player arrives. */
 export interface LoadingJson {
@@ -176,9 +211,31 @@ export interface MobsJson {
 }
 
 export interface EntryTrigger {
-  enabled: boolean; direction: "enter" | "exit"; kind: "block" | "item";
+  enabled: boolean; direction: "enter" | "exit" | "both"; kind: "block" | "item";
   blocks?: string[]; item?: string; consumeItem?: boolean; sneak?: boolean; sound?: boolean;
+
 }
+/** src/dimension/data/world/portal.json — the portal block (see PortalManager). */
+export interface PortalJson {
+  enabled: boolean;
+  /** portal block id */
+  block: string;
+  /** frame block id (nether-portal shape) */
+  frame: string;
+  /** interior size in blocks (a nether portal is 2 x 3) */
+  width: number; height: number;
+  /** ticks the player must stay inside the portal block */
+  stayTicks: number;
+  sound?: string;
+  particle?: string; particlesPerStep?: number;
+  /** camera shake while waiting inside the portal (intensity grows from start to end) */
+  shake: { enabled: boolean; type: "positional" | "rotational"; startIntensity: number; endIntensity: number; intervalTicks: number };
+  /** where the portal of a shrine stands, relative to the shrine centre (first interior column, plane row) */
+  shrine: { dx: number; dz: number };
+  /** Overworld end: an existing portal within the radius is used, otherwise one is created */
+  overworld: { createIfMissing: boolean; searchRadius: number; searchHeight: number };
+}
+
 export interface EntryTriggersJson { enabled: boolean; commandsEnabled: boolean; triggers: EntryTrigger[] }
 
 // ---- aggregated data handed to the class ----

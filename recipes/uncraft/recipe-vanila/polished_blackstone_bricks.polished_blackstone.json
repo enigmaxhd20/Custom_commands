@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_polished_blackstone_bricks_to_polished_blackstone"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:polished_blackstone_bricks"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:polished_blackstone"
+      }
+    ],
+    "result": {
+      "item": "minecraft:polished_blackstone",
+      "count": 1
+    }
+  }
+}

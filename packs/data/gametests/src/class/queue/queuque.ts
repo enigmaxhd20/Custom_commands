@@ -4,15 +4,51 @@ import {
   Player,
   PlayerLeaveAfterEvent,
   PlayerSpawnAfterEvent,
+  RawMessage,
   TitleDisplayOptions,
 } from "@minecraft/server";
 
-/** Value that can be displayed on a panel. */
-export type PanelValue = string | number;
+/** Value or RawMessage structure that can be displayed on a panel. */
+export type PanelValue = string | number | RawMessage | RawMessage[] | (string | RawMessage)[];
 
-/**
- * Priority levels. Higher number = sent first.
- */
+/** Display duration timing configuration (strict numbers for defaults). */
+export interface DisplayTimeOptions {
+  fadeInDuration: number;
+  stayDuration: number;
+  fadeOutDuration: number;
+}
+
+/** Configuration options for queue messages. */
+export interface PanelMessageOptions {
+  subtitle?: PanelValue;
+  fadeInDuration?: number;
+  stayDuration?: number;
+  fadeOutDuration?: number;
+  /**
+   * Keep the message in the rotation after its first send, so it comes back
+   * and never disappears from the HUD. Default: true.
+   * Set false for one-shot toasts.
+   */
+  persist?: boolean;
+  /** Auto-remove the message after N ticks. */
+  timeoutTicks?: number;
+  /**
+   * Block the queue for the full stayDuration after sending this message
+   * (nothing replaces it). Default: false (next message may replace it after `interval`).
+   */
+  exclusive?: boolean;
+}
+
+/** Configuration options for background rotating messages. */
+export interface BackgroundOptions {
+  subtitle?: PanelValue;
+  timeoutTicks?: number;
+  fadeInDuration?: number;
+  stayDuration?: number;
+  fadeOutDuration?: number;
+}
+
+/** Priority levels. Higher number = sent first. */
 export enum Priority {
   LOW = 0,
   NORMAL = 1,
@@ -23,59 +59,92 @@ export enum Priority {
 /** Accepts the enum or any custom number. */
 export type PriorityLevel = Priority | number;
 
-/**
- * A single message that will be sent to the HUD through the title channel.
- */
+/** Normalizes Title / Subtitle values into a RawMessage or string. */
+function normalizeMessageText(text: PanelValue): RawMessage | string {
+  if (typeof text === "number") return String(text);
+  if (Array.isArray(text)) {
+    return { rawtext: text.map((t) => (typeof t === "string" ? { text: t } : t)) } as RawMessage;
+  }
+  return text;
+}
+
+/** Prepends the prefix to a normalized value. */
+function withPrefix(prefix: string, value: RawMessage | string): RawMessage | string {
+  if (typeof value === "string") return `${prefix}${value}`;
+  const prefixObject: RawMessage = { text: prefix };
+  if (Array.isArray(value.rawtext)) return { rawtext: [prefixObject, ...value.rawtext] };
+  return { rawtext: [prefixObject, value] };
+}
+
+/** A single message sent to the HUD through the title channel. */
 export class PanelMessage {
   public readonly prefix: string;
   public readonly createdAt: number;
-  public value: string;
+  public value: RawMessage | string;
+  public subtitle?: RawMessage | string;
+  public options?: PanelMessageOptions;
   public priority: PriorityLevel;
 
   constructor(
     prefix: string,
     value: PanelValue,
-    priority: PriorityLevel = Priority.NORMAL
+    priority: PriorityLevel = Priority.NORMAL,
+    options?: PanelMessageOptions
   ) {
     this.prefix = prefix;
-    this.value = String(value);
+    this.value = normalizeMessageText(value);
+    this.subtitle = options?.subtitle !== undefined ? normalizeMessageText(options.subtitle) : undefined;
+    this.options = options;
     this.priority = priority;
     this.createdAt = system.currentTick;
   }
 
-  /** Final text sent to the UI (prefix + value). */
-  public get text(): string {
-    return `${this.prefix}${this.value}`;
+  /** Final title object/string sent to the UI (prefix + value). */
+  public get text(): RawMessage | string {
+    return withPrefix(this.prefix, this.value);
   }
 }
 
+/** One channel (= one prefix) of a player's HUD. */
+interface Channel {
+  message: PanelMessage;
+  signature: string;
+  sentSignature?: string;
+  dirty: boolean;
+  persist: boolean;
+  expiresAt?: number;
+}
+
 /**
- * Per-player queue with normal priority queue and background low-priority rotation.
+ * Per-player title scheduler.
+ *
+ * The title is a single slot: every setTitle replaces the previous one.
+ * So each prefix is a "channel" holding its latest value, and one tick loop decides what goes out:
+ *  1. changed channels (dirty) go out first, by priority, spaced by `interval` ticks;
+ *  2. when nothing changed, persistent channels are re-sent round-robin every `backgroundInterval`
+ *     ticks, with a stay long enough to cover the gap (no blank frames).
  */
 export class PanelQueue {
   private static readonly queues: Map<string, PanelQueue> = new Map();
   private static started: boolean = false;
 
-  private static readonly titleOptions: TitleDisplayOptions = {
+  /** Default animation timing for title displays. */
+  public static defaultTiming: DisplayTimeOptions = {
     fadeInDuration: 0,
-    stayDuration: 2,
+    stayDuration: 10,
     fadeOutDuration: 0,
   };
 
-  /** Ticks between each send (3 ticks for standard queue). */
-  public static interval: number = 3;
+  /** Minimum ticks between two sends (changed messages). */
+  public static interval: number = 2;
 
-  /** Interval in ticks for rotating background low-priority messages (20 ticks = 1 second). */
+  /** Ticks between rotation sends of persistent channels when nothing changed. */
   public static backgroundInterval: number = 20;
 
-  private readonly pending: Map<string, PanelMessage> = new Map();
-  private readonly sent: Map<string, PanelMessage> = new Map();
-
-  /** Storage for background rotating low-priority messages (prefix -> value) */
-  private readonly backgroundMessages: Map<string, string> = new Map();
-  private backgroundKeysArray: string[] = [];
-  private backgroundIndex: number = 0;
-  private ticksSinceLastBackground: number = 0;
+  private readonly channels: Map<string, Channel> = new Map();
+  private rotationIndex: number = 0;
+  private holdUntil: number = 0;
+  private lastSendTick: number = -Infinity;
 
   private constructor(public readonly player: Player) {}
 
@@ -96,161 +165,192 @@ export class PanelQueue {
     PanelQueue.started = true;
 
     system.runInterval((): void => {
-      for (const player of world.getAllPlayers()) {
-        PanelQueue.queues.get(player.id)?.processTick();
-      }
-    }, 1); // Roda a cada tick para gerenciar o tempo do background com precisão
+      for (const queue of PanelQueue.queues.values()) queue.processTick();
+    }, 1);
 
-    world.afterEvents.playerLeave.subscribe(
-      ({ playerId }: PlayerLeaveAfterEvent): void => {
-        PanelQueue.queues.delete(playerId);
-      }
-    );
+    world.afterEvents.playerLeave.subscribe(({ playerId }: PlayerLeaveAfterEvent): void => {
+      PanelQueue.queues.delete(playerId);
+    });
 
-    world.afterEvents.playerSpawn.subscribe(
-      ({ player, initialSpawn }: PlayerSpawnAfterEvent): void => {
-        if (initialSpawn) PanelQueue.for(player).resendAll();
-      }
-    );
+    world.afterEvents.playerSpawn.subscribe(({ player }: PlayerSpawnAfterEvent): void => {
+      PanelQueue.queues.get(player.id)?.resendAll();
+    });
   }
 
-  /**
-   * Adds a standard message to the queue.
-   */
+  /** Adds or updates a message. Returns null if the value is unchanged. */
   public enqueue(
     prefix: string,
     value: PanelValue,
-    priority: PriorityLevel = Priority.NORMAL
+    priority: PriorityLevel = Priority.NORMAL,
+    options?: PanelMessageOptions
   ): PanelMessage | null {
-    // Se for baixa prioridade e o usuário quiser usar o sistema de fundo rotativo,
-    // você pode usar o método específico enqueueBackground, mas mantemos compatibilidade aqui.
-    const last: PanelMessage | undefined = this.sent.get(prefix);
-    if (last && last.value === String(value)) {
-      this.pending.delete(prefix);
-      return null;
-    }
-
-    const message: PanelMessage = new PanelMessage(prefix, value, priority);
-    this.pending.set(prefix, message);
-    return message;
+    return this.upsert(prefix, value, priority, options, options?.persist ?? true);
   }
 
-  /**
-   * Adiciona ou atualiza um título de longa duração e baixa prioridade que faz rotação a cada 1 segundo.
-   * Exemplo: queue.enqueueBackground("bs:waila,", "titulo_antigo");
-   * Se chamado novamente com o mesmo prefixo, substitui automaticamente por "titulo_novo".
-   */
-  public enqueueBackground(prefix: string, value: PanelValue): void {
-    const stringValue = String(value);
-    const exists = this.backgroundMessages.has(prefix);
-    
-    this.backgroundMessages.set(prefix, stringValue);
-    
-    if (!exists) {
-      this.backgroundKeysArray = Array.from(this.backgroundMessages.keys());
-    }
+  /** Adds or updates a low-priority persistent message. */
+  public enqueueBackground(prefix: string, value: PanelValue, options?: BackgroundOptions): void {
+    this.upsert(prefix, value, Priority.LOW, options, true);
   }
 
-  /** Remove um título de fundo pelo prefixo. */
+  /** Removes a background/persistent message by prefix. */
   public removeBackground(prefix: string): void {
-    this.backgroundMessages.delete(prefix);
-    this.backgroundKeysArray = Array.from(this.backgroundMessages.keys());
-    if (this.backgroundIndex >= this.backgroundKeysArray.length) {
-      this.backgroundIndex = 0;
-    }
+    this.channels.delete(prefix);
+  }
+
+  /** Alias of removeBackground. */
+  public remove(prefix: string): void {
+    this.channels.delete(prefix);
   }
 
   /** Number of messages waiting to be sent. */
   public get pendingCount(): number {
-    return this.pending.size;
+    let count = 0;
+    for (const channel of this.channels.values()) if (channel.dirty) count++;
+    return count;
   }
 
   /** Forces a prefix to be sent again. */
   public invalidate(prefix: string): void {
-    this.sent.delete(prefix);
+    const channel = this.channels.get(prefix);
+    if (!channel) return;
+    channel.sentSignature = undefined;
+    channel.dirty = true;
   }
 
-  /** Discards every pending message. */
+  /** Discards every pending (not yet sent) message. */
   public clear(): void {
-    this.pending.clear();
+    for (const [prefix, channel] of this.channels) {
+      if (!channel.dirty) continue;
+      if (channel.sentSignature === undefined) this.channels.delete(prefix);
+      else channel.dirty = false;
+    }
   }
 
   /** Marks everything as not sent. */
   public resendAll(): void {
-    for (const message of this.sent.values()) {
-      this.pending.set(message.prefix, message);
+    for (const channel of this.channels.values()) {
+      channel.sentSignature = undefined;
+      channel.dirty = true;
     }
-    this.sent.clear();
   }
 
   /** The pending message that will be sent next. */
   public peek(): PanelMessage | null {
-    let best: PanelMessage | null = null;
-    for (const message of this.pending.values()) {
+    return this.nextDirty()?.message ?? null;
+  }
+
+  private upsert(
+    prefix: string,
+    value: PanelValue,
+    priority: PriorityLevel,
+    options: PanelMessageOptions | BackgroundOptions | undefined,
+    persist: boolean
+  ): PanelMessage | null {
+    const message = new PanelMessage(prefix, value, priority, options);
+    const signature = JSON.stringify([message.value, message.subtitle ?? null]);
+    const expiresAt =
+      options?.timeoutTicks !== undefined ? system.currentTick + options.timeoutTicks : undefined;
+
+    const channel = this.channels.get(prefix);
+    if (!channel) {
+      this.channels.set(prefix, { message, signature, dirty: true, persist, expiresAt });
+      return message;
+    }
+
+    channel.persist = persist;
+    if (expiresAt !== undefined) channel.expiresAt = expiresAt;
+
+    if (channel.signature === signature) return null;
+
+    channel.message = message;
+    channel.signature = signature;
+    channel.dirty = signature !== channel.sentSignature;
+    return channel.dirty ? message : null;
+  }
+
+  private nextDirty(): Channel | null {
+    let best: Channel | null = null;
+    for (const channel of this.channels.values()) {
+      if (!channel.dirty) continue;
       if (
         best === null ||
-        message.priority > best.priority ||
-        (message.priority === best.priority && message.createdAt < best.createdAt)
+        channel.message.priority > best.message.priority ||
+        (channel.message.priority === best.message.priority &&
+          channel.message.createdAt < best.message.createdAt)
       ) {
-        best = message;
+        best = channel;
       }
     }
     return best;
   }
 
-  /** Processamento central executado a cada tick. */
+  /** Central tick processor. */
   private processTick(): void {
-    // 1. Se houver mensagens pendentes de prioridade normal/alta, elas têm preferência absoluta
-    const pendingMsg = this.peek();
-    if (pendingMsg !== null) {
-      // Reseta o contador de fundo enquanto houver mensagens normais ativas
-      this.ticksSinceLastBackground = 0;
-      this.flushOne(pendingMsg);
+    const now = system.currentTick;
+    this.expire(now);
+
+    if (now < this.holdUntil) return;
+
+    const next = this.nextDirty();
+    if (next) {
+      this.send(next, now);
       return;
     }
 
-    // 2. Se não há mensagens normais pendentes, gerenciamos a rotação de fundo (baixa prioridade)
-    if (this.backgroundMessages.size === 0) return;
-
-    this.ticksSinceLastBackground++;
-    if (this.ticksSinceLastBackground >= PanelQueue.backgroundInterval) {
-      this.ticksSinceLastBackground = 0;
-      this.rotateBackground();
-    }
+    if (now - this.lastSendTick >= PanelQueue.backgroundInterval) this.rotate(now);
   }
 
-  /** Envia a próxima mensagem da fila normal. */
-  private flushOne(message: PanelMessage): void {
-    this.pending.delete(message.prefix);
-    this.sent.set(message.prefix, message);
-
-    try {
-      this.player.onScreenDisplay.setTitle(message.text, PanelQueue.titleOptions);
-    } catch (error: unknown) {
-      this.sent.delete(message.prefix);
-      this.pending.set(message.prefix, message);
-    }
-  }
-
-  /** Roda para o próximo título de fundo e o exibe. */
-  private rotateBackground(): void {
-    if (this.backgroundKeysArray.length === 0) return;
-
-    if (this.backgroundIndex >= this.backgroundKeysArray.length) {
-      this.backgroundIndex = 0;
-    }
-
-    const prefix = this.backgroundKeysArray[this.backgroundIndex];
-    const value = this.backgroundMessages.get(prefix);
-
-    this.backgroundIndex = (this.backgroundIndex + 1) % this.backgroundKeysArray.length;
-
-    if (value !== undefined) {
-      try {
-        this.player.onScreenDisplay.setTitle(`${prefix}${value}`, PanelQueue.titleOptions);
-      } catch (error) {
-        // Ignora se o player desconectar
+  private expire(now: number): void {
+    for (const [prefix, channel] of this.channels) {
+      if (channel.expiresAt !== undefined && now >= channel.expiresAt) {
+        this.channels.delete(prefix);
       }
     }
+  }
+
+  /** Re-sends the next persistent channel (round-robin). */
+  private rotate(now: number): void {
+    const persistent: Channel[] = [];
+    for (const channel of this.channels.values()) if (channel.persist) persistent.push(channel);
+    if (persistent.length === 0) return;
+
+    if (this.rotationIndex >= persistent.length) this.rotationIndex = 0;
+    const channel = persistent[this.rotationIndex];
+    this.rotationIndex = (this.rotationIndex + 1) % persistent.length;
+
+    this.send(channel, now);
+  }
+
+  /** Sends a channel through the title slot. */
+  private send(channel: Channel, now: number): void {
+    const { message, persist } = channel;
+    const options = message.options;
+    const timing = PanelQueue.defaultTiming;
+
+    let stay = options?.stayDuration ?? timing.stayDuration ?? 10;
+    // Persistent titles must outlive the gap until the next rotation, otherwise the HUD blinks.
+    if (persist) stay = Math.max(stay, PanelQueue.backgroundInterval + PanelQueue.interval);
+
+    const finalOptions: TitleDisplayOptions = {
+      fadeInDuration: options?.fadeInDuration ?? timing.fadeInDuration ?? 0,
+      fadeOutDuration: options?.fadeOutDuration ?? timing.fadeOutDuration ?? 0,
+      stayDuration: stay,
+      ...(message.subtitle !== undefined && { subtitle: message.subtitle }),
+    };
+
+    try {
+      this.player.onScreenDisplay.setTitle(message.text, finalOptions);
+    } catch {
+      // Player not ready/invalid: keep it dirty and retry shortly.
+      this.holdUntil = now + 10;
+      return;
+    }
+
+    channel.dirty = false;
+    channel.sentSignature = channel.signature;
+    this.lastSendTick = now;
+
+    const exclusive = (options as PanelMessageOptions | undefined)?.exclusive === true;
+    this.holdUntil = now + (exclusive ? Math.max(PanelQueue.interval, stay) : PanelQueue.interval);
   }
 }

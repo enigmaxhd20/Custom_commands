@@ -1,0 +1,31 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_mushroom_stew_to_bowl"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:mushroom_stew"
+      }
+    },
+    "unlock": [
+      {
+        "tag": "minecraft:mushrooms_for_stew"
+      },
+      {
+        "item": "minecraft:bowl"
+      }
+    ],
+    "result": {
+      "item": "minecraft:bowl",
+      "count": 1
+    }
+  }
+}

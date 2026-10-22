@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_chiseled_sulfur_to_sulfur_slab"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:chiseled_sulfur"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:sulfur_slab"
+      }
+    ],
+    "result": {
+      "item": "minecraft:sulfur_slab",
+      "count": 2
+    }
+  }
+}

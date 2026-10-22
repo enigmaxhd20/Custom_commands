@@ -1,0 +1,23 @@
+{
+  "resource_pack_name": "music_features",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "disc_press_arm": {
+      "textures": "textures/blocks/disc_press_arm"
+    },
+    "disc_press_base_bottom": {
+      "textures": "textures/blocks/disc_press_base_bottom"
+    },
+    "disc_press_base_side": {
+      "textures": "textures/blocks/disc_press_base_side"
+    },
+    "disc_press_base_top": {
+      "textures": "textures/blocks/disc_press_base_top"
+    },
+    "disc_press_disc": {
+      "textures": "textures/blocks/disc_press_disc"
+    }
+  }
+}

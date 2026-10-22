@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_polished_basalt_to_basalt"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:polished_basalt"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:basalt"
+      }
+    ],
+    "result": {
+      "item": "minecraft:basalt",
+      "count": 1
+    }
+  }
+}

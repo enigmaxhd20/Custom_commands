@@ -1,6 +1,13 @@
 {
+  "customTime": false,
   "useWorldClock": true,
   "clockId": "paleforest:pale_forest",
-  "timeTicks": 18000,
-  "fallbackToGlobalTime": true
+  "fallbackToGlobalTime": true,
+  "cycle": {
+    "enabled": true,
+    "dayLengthTicks": 24000,
+    "speed": 1.0,
+    "persistKey": "paleforest:own_time"
+  },
+  "_doc": "customTime=false: the dimension uses the world's default time and day cycle (everything below is ignored). No preset time: the first time anybody enters, the dimension starts from the Overworld's time of that moment (read before the teleport), then it flows on its own (separate from the Overworld, advances only while someone is inside, saved in the world). Add \"timeTicks\": N only to force a start time. cycle.enabled=false freezes it at the start time."
 }

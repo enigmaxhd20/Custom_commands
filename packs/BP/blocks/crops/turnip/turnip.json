@@ -1,0 +1,194 @@
+{
+    "format_version": "1.26.50",
+    "minecraft:block": {
+        "description": {
+            "identifier": "bs:turnip_crop",
+            "states": {
+                "bs:growth": {
+                    "values": { "min": 0, "max": 7 }
+                }
+            }
+        },
+        "components": {
+            "minecraft:tags": ["minecraft:crop"],
+            "minecraft:collision_box": false,
+            // Trigger growth on random ticks and when interacting with Bone Meal
+            "bs:crop_growth": {
+                "growth_state": "bs:growth",
+                "max_growth": 7,
+                // Require a light level of 9 or above in order to grow on random ticks
+                "min_light_level": 9,
+                // Match the growth speed of vanilla crops
+                "farmland_search_range": 1,
+                "farmland_speed_modifier": 1,
+                "farmland_moisture_speed_modifier": 2,
+                "neighboring_farmland_speed_multiplier": 0.25,
+                "crowding_speed_multiplier": 0.5,
+                // Add 2-5 growth stages at random when a non-creative mode player uses Bone Meal on the crop
+                "growth_on_fertilize": [2, 5]
+            },
+            // Visuals
+            "minecraft:destruction_particles": {
+                "particle_count": 48
+            },
+            "minecraft:geometry": "geometry.bs.napo",
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "bs_turnip_stage_0",
+                    "render_method": "alpha_test_single_sided",
+                    "ambient_occlusion": 0,
+                    "face_dimming": false
+                }
+            },
+            // Break the crop if it isn't placed on farmland
+            "minecraft:placement_filter": {
+                "conditions": [
+                    {
+                        "allowed_faces": ["up"],
+                        "block_filter": ["minecraft:farmland"]
+                    }
+                ]
+            },
+            // Prevent rain from splashing and snow from accumulating on top of the block
+            "minecraft:precipitation_interactions": {
+                "precipitation_behavior": "none"
+            },
+            // Break the crop when water flows into it
+            "minecraft:liquid_detection": {
+                "detection_rules": [
+                    {
+                        "liquid_type": "water",
+                        "on_liquid_touches": "popped"
+                    }
+                ]
+            },
+            // Break the crop when it is pushed by a piston
+            "minecraft:movable": {
+                "movement_type": "popped"
+            },
+            // Prevent blocks such as fences and glass panes from connecting
+            "minecraft:connection_rule": {
+                "accepts_connections_from": "none"
+            },
+            "minecraft:sound": {
+                "sound": "grass"
+            }
+        },
+        "permutations": [
+            {
+                "condition": "q.block_state('bs:growth') < 7",
+                "components": {
+                    // Loot table for when the crop is not fully grown; vanilla crops only drop seeds when young
+                    "minecraft:loot": "loot_tables/blocks/crops/turnip/turnip.json"
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') == 0",
+                "components": {
+                    "minecraft:selection_box": {
+                        "origin": [-8, 0, -8],
+                        "size": [16, 1.6, 16]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') == 1",
+                "components": {
+                    "minecraft:selection_box": {
+                        "origin": [-8, 0, -8],
+                        "size": [16, 3.2, 16]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') >= 2",
+                "components": {
+                    "minecraft:material_instances": {
+                        "*": {
+                            "texture": "bs_turnip_stage_1",
+                            "render_method": "alpha_test_single_sided",
+                            "ambient_occlusion": 0,
+                            "face_dimming": false
+                        }
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') == 2",
+                "components": {
+                    "minecraft:selection_box": {
+                        "origin": [-8, 0, -8],
+                        "size": [16, 4.8, 16]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') == 3",
+                "components": {
+                    "minecraft:selection_box": {
+                        "origin": [-8, 0, -8],
+                        "size": [16, 6.4, 16]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') >= 4",
+                "components": {
+                    "minecraft:material_instances": {
+                        "*": {
+                            "texture": "bs_turnip_stage_2",
+                            "render_method": "alpha_test_single_sided",
+                            "ambient_occlusion": 0,
+                            "face_dimming": false
+                        }
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') == 4",
+                "components": {
+                    "minecraft:selection_box": {
+                        "origin": [-8, 0, -8],
+                        "size": [16, 8, 16]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') == 5",
+                "components": {
+                    "minecraft:selection_box": {
+                        "origin": [-8, 0, -8],
+                        "size": [16, 9.6, 16]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') == 6",
+                "components": {
+                    "minecraft:selection_box": {
+                        "origin": [-8, 0, -8],
+                        "size": [16, 11.2, 16]
+                    }
+                }
+            },
+            {
+                "condition": "q.block_state('bs:growth') == 7",
+                "components": {
+                    "minecraft:material_instances": {
+                        "*": {
+                            "texture": "bs_turnip_stage_3",
+                            "render_method": "alpha_test_single_sided",
+                            "ambient_occlusion": 0,
+                            "face_dimming": false
+                        }
+                    },
+                    "minecraft:selection_box": {
+                        "origin": [-8, 0, -8],
+                        "size": [16, 12.8, 16]
+                    },
+                    "minecraft:loot": "loot_tables/blocks/crops/turnip/turnip_matured.json"
+                }
+            }
+        ]
+    }
+}

@@ -1,5 +1,4 @@
-// mc-disable resourcepack.sounds.missing
-// mc-disable behaviorpack.entity.component.missing
+
 {
   "format_version": "1.26.30",
   "minecraft:entity": {
@@ -246,6 +245,7 @@
         "can_walk": true,
         "can_jump": true
       },*/
+      // mc-disable-next-line behaviorpack.entity.component.missing
       "minecraft:offspring": {
         "offspring_pairs": {
           "bs:bouldering_zombie": "bs:bouldering_zombie"
@@ -611,6 +611,7 @@
           },
           "drop_equipment": true,
           "into": "minecraft:drowned<minecraft:as_baby>",
+          // mc-disable-next-line resourcepack.sounds.missing
           "transformation_sound": "convert_to_drowned"
         }
       },

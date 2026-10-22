@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_cake_to_bucket"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:cake"
+      }
+    },
+    "unlock": [
+      {
+        "tag": "minecraft:egg"
+      }
+    ],
+    "result": {
+      "item": "minecraft:bucket",
+      "count": 3
+    }
+  }
+}

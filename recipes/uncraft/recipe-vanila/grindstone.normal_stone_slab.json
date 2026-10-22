@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_grindstone_to_normal_stone_slab"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:grindstone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:normal_stone_slab"
+      }
+    ],
+    "result": {
+      "item": "minecraft:normal_stone_slab",
+      "count": 1
+    }
+  }
+}

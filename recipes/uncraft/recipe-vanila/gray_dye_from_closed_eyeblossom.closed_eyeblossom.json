@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_gray_dye_from_closed_eyeblossom_to_closed_eyeblossom"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:gray_dye"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:closed_eyeblossom"
+      }
+    ],
+    "result": {
+      "item": "minecraft:closed_eyeblossom",
+      "count": 1
+    }
+  }
+}

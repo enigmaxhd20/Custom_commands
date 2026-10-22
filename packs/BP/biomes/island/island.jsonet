@@ -5,7 +5,7 @@
       "identifier": "bs:island"
     },
     "components": {
-      
+
       "minecraft:climate": {
         "downfall": 0.4,
         "temperature": 0.8,
@@ -13,7 +13,7 @@
           0,
           0.125
         ]
-    
+
        },
        "minecraft:overworld_height": {},
       "minecraft:surface_builder": {

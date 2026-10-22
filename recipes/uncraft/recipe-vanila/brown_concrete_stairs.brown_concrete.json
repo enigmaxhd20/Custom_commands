@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_brown_concrete_stairs_to_brown_concrete"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:brown_concrete_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:brown_concrete"
+      }
+    ],
+    "result": {
+      "item": "minecraft:brown_concrete",
+      "count": 1
+    }
+  }
+}

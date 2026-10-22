@@ -1,2 +1,2 @@
 import "./UI"
-import "./main"
+import './module/copiler'

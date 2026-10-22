@@ -1,0 +1,26 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_dirt_to_acacia_leaves"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:dirt"
+      }
+    },
+    "unlock": {
+      "item": "minecraft:acacia_leaves"
+    },
+    "result": {
+      "item": "minecraft:acacia_leaves",
+      "count": 3
+    }
+  }
+}

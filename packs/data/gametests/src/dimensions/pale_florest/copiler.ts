@@ -1,3 +1,3 @@
-import './config';
-import './main';
-import './data/biomes/pale_forest.json'
+
+import "./main"
+import './config'

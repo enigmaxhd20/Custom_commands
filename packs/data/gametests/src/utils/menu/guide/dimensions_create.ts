@@ -82,7 +82,7 @@ const ComingSoon = async (player:Player) => {
       break
   }
 }
-//creation menu 
+//creation menu
 const CreatDimension = async (player:Player) => {
   let form: any = new ModalFormData()
   form.title("§l§7Maker dimensions")
@@ -128,12 +128,13 @@ const CreatDimension = async (player:Player) => {
   }
 };
 //comand
+/*
 system.beforeEvents.startup.subscribe((event) => {
   event.customCommandRegistry.registerCommand(
     {
       name: "bs:dimensions_create",
       description: "Open the dimension create travel menu",
-      permissionLevel: CommandPermissionLevel.Any,
+      permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: false,
     },
     (origin) => {
@@ -149,3 +150,4 @@ system.beforeEvents.startup.subscribe((event) => {
     }
   );
 });
+*/

@@ -12,10 +12,21 @@
             "volume": 0.45
           }
         },
-        "pitch": [
-          0.8,
-          1.2
-        ],
+        "pitch": [0.8, 1.2],
+        "volume": 1
+      },
+      "bs:duck": {
+        "events": {
+          "ambient": "mob.duck.say",
+          "death": "mob.duck.death",
+          "hurt": "mob.duck.hurt",
+          "step": {
+            "pitch": 1,
+            "sound": "mob.duck.step",
+            "volume": 0.45
+          }
+        },
+        "pitch": [0.8, 1.2],
         "volume": 1
       }
     }

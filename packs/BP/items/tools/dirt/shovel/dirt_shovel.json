@@ -1,0 +1,52 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "bs:dirt_shovel",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:itemGroup.name.shovel"
+      }
+    },
+    "components": {
+      "bs:durability": { "amount": 1, "use_amount": 1, "tag": "shovel" },
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "bs_dirt_shovel",
+      "minecraft:damage": 3,
+      "minecraft:tags": {
+        "tags": ["minecraft:is_shovel", "minecraft:wooden_tier"]
+      },
+      "minecraft:digger": {
+        "use_efficiency": true,
+        "destroy_speeds": [
+          {
+            "speed": 1,
+            "block": {
+              "tags": "query.any_tag('dirt', 'sand','gravel','minecraft:is_shovel_item_destructible')"
+            }
+          }
+        ]
+      },
+      "minecraft:hand_equipped": true,
+      "minecraft:enchantable": {
+        "slot": "shovel",
+        "value": 4
+      },
+      "minecraft:durability": {
+        "max_durability": 50,
+        "damage_chance": {
+          "max": 50,
+          "min": 0
+        }
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": ["minecraft:dirt"],
+            "repair_amount": 3
+          }
+        ]
+      }
+    }
+  }
+}

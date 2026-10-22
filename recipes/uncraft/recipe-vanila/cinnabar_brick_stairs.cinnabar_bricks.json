@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_cinnabar_brick_stairs_to_cinnabar_bricks"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:cinnabar_brick_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:cinnabar_bricks"
+      }
+    ],
+    "result": {
+      "item": "minecraft:cinnabar_bricks",
+      "count": 1
+    }
+  }
+}

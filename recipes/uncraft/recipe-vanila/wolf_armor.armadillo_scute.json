@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_wolf_armor_to_armadillo_scute"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:wolf_armor"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:armadillo_scute"
+      }
+    ],
+    "result": {
+      "item": "minecraft:armadillo_scute",
+      "count": 6
+    }
+  }
+}

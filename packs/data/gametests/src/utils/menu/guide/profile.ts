@@ -21,7 +21,6 @@ import {
   ObservableBoolean,
   ObservableNumber,
 } from '@minecraft/server-ui';
-import { DefaultSettings } from '../../../components/player/default/settings/default_settings.js';
 import { playerStatistics } from '../../../components/player/statistics.js';
 import {
   DynamicDefinitions,
@@ -599,7 +598,7 @@ const AdmSettings = async (player: Player) => {
 
   form
     .toggle({ translate: 'bs.toggle.gamemodeBlocked.AdmSettings' }, gamemodeB, {
-      disabled: !cheats,
+      disabled: !cheats || bls,
       description: {
         translate: 'bs.toggle.gamemodeBlocked.descripitions.AdmSettings',
       },
@@ -800,6 +799,3 @@ let NewData = [
   { id: 'wellcome_show', st: true },
 ];
 
-NewData.forEach((item) => {
-  DefaultSettings.set(item.id, item.st);
-});

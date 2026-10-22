@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_mangrove_boat_to_mangrove_planks"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:mangrove_boat"
+      }
+    },
+    "unlock": {
+      "context": "PlayerInWater"
+    },
+    "result": {
+      "item": "minecraft:mangrove_planks",
+      "count": 5
+    }
+  }
+}

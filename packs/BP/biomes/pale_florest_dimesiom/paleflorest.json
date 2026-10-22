@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:biome": {
+    "description": {
+    "identifier": "bs:pale"
+    },"components": {
+      "minecraft:climate": {
+        "temperature": 0.7,
+        "downfall": 0.8,
+        "snow_accumulation": [
+          0,
+          0.125
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "monster",
+          "bee_habitat",
+          "has_structure_trail_ruins",
+          "animal",
+          "has_structure_pale"
+        ]
+      }
+    }
+  }
+}

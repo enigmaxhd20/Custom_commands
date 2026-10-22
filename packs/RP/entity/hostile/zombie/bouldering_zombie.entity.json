@@ -8,7 +8,7 @@
             "materials": {
                 "default": "zombie"
             },
-  
+
             "textures": {
                 "default": "textures/entity/mob/hostile/zombie/bouldering_zombie",
                 "blink": "textures/entity/mob/hostile/zombie/bouldering_zombie_1",
@@ -20,7 +20,7 @@
                 "baby": "geometry.bs.boldering_zombie.baby"
             },
             "spawn_egg": {
-                "texture": "spawn_egg_zombie"
+                "texture": "bs_boudering_zombie"
             },
             "scripts": {
                 "pre_animation": [
@@ -133,6 +133,7 @@
                 "baby_zombie_attack_bare_hand": "animation.zombie.baby_attack_bare_hand"
             },
             "render_controllers": [
+                // mc-disable-next-line behaviorpack.trading.missing
                 "controller.render.bouldering_zombie"
             ],
             "enable_attachables": true

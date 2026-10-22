@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_waxing_exposed_copper_to_exposed_copper"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:waxed_exposed_copper"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:exposed_copper"
+      }
+    ],
+    "result": {
+      "item": "minecraft:exposed_copper",
+      "count": 1
+    }
+  }
+}

@@ -46,11 +46,11 @@
     {
       "structure": "pale_oak_tree",
       "slotStart": 1,
-      "slotStep": 4,
-      "spawnChance": 0.83,
-      "minSpacingSq": 14,
-      "mountainSpawnChance": 0.4,
-      "mountainMinSpacingSq": 24,
+      "slotStep": 3,
+      "spawnChance": 1,
+      "minSpacingSq": 9,
+      "mountainSpawnChance": 0.6,
+      "mountainMinSpacingSq": 16,
       "densityVariation": 0.55,
       "densityNoiseScale": 0.025
     }

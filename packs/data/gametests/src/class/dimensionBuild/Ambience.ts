@@ -23,15 +23,29 @@ export class Ambience {
   private readonly holding = new Set<string>();
   private legacyGlobalTime = false;
 
+  /** Always a real string, whatever the JSON files contain (an API call with `undefined` throws InvalidArgumentError). */
+  private readonly clockId: string;
+
   constructor(
     private readonly dimId: string,
     private readonly dim: DimensionJson,
     private readonly time: TimeJson,
     private readonly music: MusicJson,
     private readonly fog: FogJson,
-  ) {}
+  ) {
+    this.clockId = typeof time?.clockId === "string" && time.clockId !== "" ? time.clockId : dimId;
+  }
+
+  /** False for a player entity that was removed (left the game / respawning): any call on it would throw InvalidEntityError. */
+  private alive(player: Player): boolean {
+    try {
+      const v = (player as unknown as { isValid?: boolean | (() => boolean) }).isValid;
+      return typeof v === "function" ? v.call(player) : v !== false;
+    } catch { return false; }
+  }
 
   isHere(player: Player): boolean {
+    if (!this.alive(player)) return false;
     try { return player.dimension.id === this.dimId; } catch { return false; }
   }
 
@@ -45,23 +59,23 @@ export class Ambience {
 
   /** Call inside system.beforeEvents.startup. */
   registerClock(event: unknown): void {
-    if (!this.time.useWorldClock) return;
+    if (!this.customTime || !this.time.useWorldClock) return;
     const reg = (event as { worldClockRegistry?: { registerClock(n: string, o?: unknown): void } }).worldClockRegistry;
     if (!reg) return;
     try {
-      reg.registerClock(this.time.clockId, { timeMarkers: [{ name: "paleforest:midnight", time: this.time.timeTicks }] });
+      reg.registerClock(this.clockId, { timeMarkers: [{ name: this.dimId.split(":")[0] + ":midnight", time: 18000 }] });
     } catch {
-      try { reg.registerClock(this.time.clockId); } catch {}
+      try { reg.registerClock(this.clockId); } catch {}
     }
   }
 
   /** This dimension's own clock; never returns minecraft:overworld / minecraft:the_end. */
   getClock(): WorldClockLike | undefined {
-    if (!this.time.useWorldClock) return undefined;
+    if (!this.customTime || !this.time.useWorldClock) return undefined;
     const getters: Array<() => unknown> = [
       () => (world.getDimension(this.dimId) as unknown as { clock?: unknown }).clock,
       () => (world.getDimension(this.dimId) as unknown as { getClock?: () => unknown }).getClock?.(),
-      () => (world as unknown as { getClock?: (n: string) => unknown }).getClock?.(this.time.clockId),
+      () => (world as unknown as { getClock?: (n: string) => unknown }).getClock?.(this.clockId),
     ];
     for (const get of getters) {
       try {
@@ -81,7 +95,7 @@ export class Ambience {
   }
 
   private lastNightTick = -1000;
-  /** Last result of each effect, for /scriptevent paleforest:fx */
+  /** Last result of each effect, for /scriptevent <prefix>fx */
   readonly diag: { time: string; cycle: string; fog: string; biome: string } = { time: "never applied", cycle: "never applied", fog: "never applied", biome: "not used yet" };
 
   private prevTime: number | undefined;
@@ -100,22 +114,95 @@ export class Ambience {
     } catch {}
   }
 
+  // ---- the dimension's own time of day ------------------------------------------
+
+  private ownTime: number | undefined;
+  private ownTick = 0;
+  private ownActive = false;
+  private ownSavedTick = 0;
+  private lastGlobalSet = -1000;
+
+  /** time.customTime (default true): false = the dimension uses the world's own time and nothing is overridden. */
+  private get customTime(): boolean { return (this.time as { customTime?: boolean }).customTime !== false; }
+  private get cycleOn(): boolean { return this.time.cycle?.enabled === true; }
+  private get dayLength(): number { const v = this.time.cycle?.dayLengthTicks; return typeof v === "number" && v > 0 ? v : 24000; }
+  private get persistKey(): string { const v = this.time.cycle?.persistKey; return typeof v === "string" && v !== "" ? v : this.dimId + ":own_time"; }
+
+  /** Start time: saved value, else the forced `timeTicks`, else the Overworld's time of this moment (copied once). */
+  private startTime(): number {
+    try { const saved = world.getDynamicProperty(this.persistKey); if (typeof saved === "number" && Number.isFinite(saved)) return saved; } catch {}
+    if (typeof this.time.timeTicks === "number") return this.time.timeTicks;
+    try {
+      const tod = (world as unknown as { getTimeOfDay?: () => number }).getTimeOfDay?.();
+      if (typeof tod === "number" && Number.isFinite(tod)) return tod;
+    } catch {}
+    return 0;
+  }
+
   /**
-   * The custom dimension shares the Overworld clock, so the night is always applied
-   * to the global time (and the day cycle is frozen). The registered WorldClock is set too,
-   * in case this game version links it to the dimension.
+   * Call BEFORE the player leaves the Overworld: fixes the start time of the dimension from the Overworld's current
+   * time (only the very first time; afterwards the saved own time is used).
+   */
+  prepareEntry(): void {
+    if (!this.customTime) return;
+    try {
+      if (this.ownTime !== undefined) return;
+      const start = this.startTime();
+      this.ownTime = ((start % this.dayLength) + this.dayLength) % this.dayLength;
+      this.saveOwn();
+    } catch (err) { logError("prepare time", err); }
+  }
+
+  /** Current time of the dimension (cycle mode: its own running time, otherwise the fixed start time). */
+  private currentTime(): number {
+    if (this.ownTime === undefined) {
+      const start = this.startTime();
+      this.ownTime = ((start % this.dayLength) + this.dayLength) % this.dayLength;
+    }
+    if (!this.cycleOn) return this.ownTime;
+    return this.ownTime;
+  }
+
+  /** Moves the dimension's own time forward (only while somebody is inside). */
+  private advanceOwn(): void {
+    const now = system.currentTick;
+    if (!this.cycleOn) { this.ownTick = now; this.currentTime(); return; }
+    const t = this.currentTime();
+    if (this.ownActive) {
+      const speed = typeof this.time.cycle?.speed === "number" ? this.time.cycle.speed : 1;
+      this.ownTime = (t + Math.max(0, now - this.ownTick) * speed) % this.dayLength;
+    }
+    this.ownTick = now;
+    this.ownActive = true;
+    if (now - this.ownSavedTick >= 600) this.saveOwn();
+  }
+
+  private saveOwn(): void {
+    this.ownSavedTick = system.currentTick;
+    if (this.ownTime === undefined) return;
+    try { world.setDynamicProperty(this.persistKey, Math.floor(this.ownTime)); } catch {}
+  }
+
+  /**
+   * Applies the dimension's time. The custom dimension may share the Overworld clock, so the global time is driven too
+   * (day cycle frozen while somebody is inside, Overworld time restored afterwards). The registered WorldClock is set
+   * as well, in case this game version links it to the dimension.
    */
   applyNight(): boolean {
     this.lastNightTick = system.currentTick;
+    if (!this.customTime) { this.diag.time = "world time (custom time off) ok"; this.diag.cycle = "world day cycle (custom time off) ok"; return true; }
+    this.advanceOwn();
+    const target = Math.floor(this.currentTime());
     let clockOk = false;
     const clock = this.getClock();
     if (clock) {
-      try { clock.time = this.time.timeTicks; clock.isPaused = true; clockOk = true; } catch {}
+      try { clock.time = target; clock.isPaused = true; clockOk = true; } catch {}
     }
     if (!this.time.fallbackToGlobalTime) return clockOk;
 
     this.snapshotGlobal();
-    const timeOk = this.setGlobalTime(this.time.timeTicks);
+    const timeOk = this.setGlobalTime(target);
+    this.lastGlobalSet = system.currentTick;
     const frozen = this.setDayCycle(false);
     if (frozen) this.legacyGlobalTime = true;
     return clockOk || (timeOk && frozen);
@@ -147,21 +234,36 @@ export class Ambience {
     return ok;
   }
 
-  /** Cheap periodic check (call from a loop): re-applies the night if the time drifted. */
+  private ready = false;
+  /**
+   * Everything that touches a player (fog, music, time, lighting) waits until the world has loaded: the owner calls
+   * this from the world-load event. Before that every player-related method does nothing.
+   */
+  setReady(): void { this.ready = true; }
+  get isReady(): boolean { return this.ready; }
+
+  /** Call from a loop while somebody is inside: advances the dimension's own time and keeps it applied. */
   keepNight(): void {
-    if (!this.anyoneHere() || system.currentTick - this.lastNightTick < 100) return;
+    if (!this.ready || !this.customTime || !this.anyoneHere()) return;
     try {
-      const tod = (world as unknown as { getTimeOfDay?: () => number }).getTimeOfDay?.();
-      if (tod === undefined || Math.abs(tod - this.time.timeTicks) > 400 || !this.legacyGlobalTime) this.applyNight();
-      else this.lastNightTick = system.currentTick;
-    } catch { this.applyNight(); }
+      if (!this.legacyGlobalTime && this.time.fallbackToGlobalTime && system.currentTick - this.lastNightTick >= 100) { this.applyNight(); return; }
+      this.advanceOwn();
+      const target = Math.floor(this.currentTime());
+      const clock = this.getClock();
+      if (clock) { try { clock.time = target; clock.isPaused = true; } catch {} }
+      // the global time is pushed a few times per second (it is the only time the client sees when the clock is not linked)
+      if (this.time.fallbackToGlobalTime && system.currentTick - this.lastGlobalSet >= 8) {
+        this.lastGlobalSet = system.currentTick;
+        this.setGlobalTime(target);
+      }
+    } catch (err) { logError("keep time", err); }
   }
 
-  /** When the last player leaves: unpause the clock and give the Overworld its day cycle (and time) back. */
+  /** When the last player leaves: save the own time and give the Overworld its day cycle (and time) back. */
   clearNightIfEmpty(excludeKey?: string): boolean {
+    if (!this.customTime) return !this.anyoneHere(excludeKey);
     if (this.anyoneHere(excludeKey)) return false;
-    const clock = this.getClock();
-    if (clock) { try { clock.isPaused = false; } catch {} }
+    if (this.ownActive) { this.ownActive = false; this.saveOwn(); }
     if (!this.legacyGlobalTime) return true;
     const ok = this.setDayCycle(this.prevCycle ?? true);
     if (ok) {
@@ -191,6 +293,7 @@ export class Ambience {
   }
 
   private readonly pendingFx = new Set<string>();
+  private statusShown = false;
 
   /**
    * Same scheme as the music: a "pending" mark plus timed attempts. Each attempt applies night + fog
@@ -198,6 +301,7 @@ export class Ambience {
    * and the mark is dropped once the fog was confirmed after the last early attempts.
    */
   refreshLighting(player: Player): void {
+    if (!this.ready) return;
     const k = playerKey(player);
     this.pendingFx.add(k);
     LIGHTING_REFRESH_DELAYS.forEach((delay, i) => {
@@ -210,7 +314,7 @@ export class Ambience {
           this.forceFog(player);
           const last = i === LIGHTING_REFRESH_DELAYS.length - 1;
           if (last) { this.pendingFx.delete(k); this.reportProblems(player); }
-          else if (i >= 2 && this.diag.fog.startsWith("push ok")) this.pendingFx.delete(k);
+          else if (i >= 2 && this.diag.fog.startsWith("push ok")) { this.pendingFx.delete(k); this.reportProblems(player); }
         } catch (err) { logError("refresh lighting", err); }
       }, delay);
     });
@@ -218,18 +322,20 @@ export class Ambience {
 
   /** One chat message when fog or time could not be applied (so the cause is visible in-game). */
   private reportProblems(player: Player): void {
+    if (player.dimension.id !== this.dimId) return; // never talk about the dimension to players who are not in it
     const d = this.diag;
     const fogBad = this.fogEnabled && !d.fog.startsWith("push ok");
     const timeBad = !/ok$/.test(d.time) || !/ok$/.test(d.cycle);
-    if (!fogBad && !timeBad) return;
-    try {
-      player.sendMessage("[PaleForest] effects problem -> time: " + d.time + " | day cycle: " + d.cycle + " | fog: " + d.fog);
-    } catch {}
+    // the first arrival always reports (so a missing fog is never silent); later ones only when something is wrong
+    if (!fogBad && !timeBad && this.statusShown) return;
+    this.statusShown = true;
+    logError("effects", new Error("time: " + d.time + " | day cycle: " + d.cycle + " | fog: " + d.fog)); // console only, no chat
   }
 
   // ---- fog -------------------------------------------------------------------
 
   private runCmd(player: Player, command: string): boolean {
+    if (!this.alive(player)) { this.lastCmdError = "player is not valid"; return false; }
     let error = "";
     try {
       const p = player as unknown as { runCommand?: (c: string) => unknown };
@@ -262,7 +368,7 @@ export class Ambience {
 
   private get layerId(): string {
     const v = this.fog?.layerId ?? this.dim.fogLayerId;
-    return typeof v === "string" && v !== "" ? v : "paleforest_layer";
+    return typeof v === "string" && v !== "" ? v : this.dimId.replace(/[^a-zA-Z0-9]/g, "_") + "_layer";
   }
 
   get fogEnabled(): boolean { return this.fog?.enabled !== false; }
@@ -283,6 +389,7 @@ export class Ambience {
   }
 
   applyFog(player: Player): void {
+    if (!this.ready) return;
     const k = playerKey(player);
     if (!this.fogEnabled || this.fogged.has(k) || !this.isHere(player)) return;
     if (this.pushFog(player)) this.fogged.add(k);
@@ -290,6 +397,7 @@ export class Ambience {
 
   /** Removes and pushes the fog layer again (never stacks). */
   forceFog(player: Player): void {
+    if (!this.ready) return;
     if (!this.fogEnabled || !this.isHere(player)) return;
     const k = playerKey(player);
     this.runCmd(player, `fog @s remove ${this.layerId}`);
@@ -297,9 +405,10 @@ export class Ambience {
     if (this.pushFog(player)) this.fogged.add(k);
   }
 
-  clearFog(player: Player): void {
+  /** Removes the fog layer. `force`: also when this script never pushed it (stale fog from an earlier session / reload). */
+  clearFog(player: Player, force = false): void {
     const k = playerKey(player);
-    if (!this.fogged.has(k)) return;
+    if (!force && !this.fogged.has(k)) return;
     this.runCmd(player, `fog @s remove ${this.layerId}`);
     this.fogged.delete(k);
   }
@@ -322,13 +431,13 @@ export class Ambience {
       let msg = "";
       try { msg = String((err as { message?: unknown })?.message ?? err); } catch { msg = "unknown"; }
       this.diag.biome = "failed, disabled: " + msg;
-      try { world.sendMessage("[PaleForest] biome colour disabled (" + msg + "). Colour then depends on the biome the dimension already uses."); } catch {}
     }
   }
 
   // ---- music -------------------------------------------------------------------
 
   private stopNow(player: Player): void {
+    if (!this.alive(player)) return;
     try { (player as unknown as { stopMusic?: () => void }).stopMusic?.(); } catch {}
     try { (player as unknown as { runCommand?: (c: string) => unknown }).runCommand?.("music stop"); } catch {}
   }
@@ -338,11 +447,32 @@ export class Ambience {
     if (!this.music.enabled || this.playing.has(k) || !this.isHere(player) || this.holding.has(k)) return;
     if (stopBefore) this.stopNow(player);
     try {
-      (player as unknown as { playMusic(id: string, o: unknown): void })
-        .playMusic(this.music.trackId, { loop: this.music.loop, fade: this.music.fade, volume: this.music.volume });
+      const opts = { fade: this.music.fade, volume: this.music.volume };
+      const p = player as unknown as { playMusic(id: string, o: unknown): void; queueMusic?(id: string, o: unknown): void };
+      const list = this.playlist();
+      if (this.music.mode === "playlist" && list.length > 0) {
+        // the first track plays now, the rest is queued (the game has no "track ended" event, so the list is queued several times)
+        p.playMusic(list[0], { ...opts, loop: false });
+        for (let i = 1; i < list.length; i++) { try { p.queueMusic?.(list[i], { ...opts, loop: false }); } catch {} }
+        const repeats = Math.max(1, Math.floor(this.music.playlistRepeats ?? 10));
+        for (let r = 1; r < repeats; r++) {
+          for (const id of this.playlist()) { try { p.queueMusic?.(id, { ...opts, loop: false }); } catch {} }
+        }
+      } else {
+        p.playMusic(String(this.music.trackId), { ...opts, loop: this.music.loop });
+      }
       this.playing.add(k);
       this.pending.delete(k);
-    } catch {}
+    } catch (err) { logError("play music", err); }
+  }
+
+  /** Valid track ids of music.json "tracks" (strings only), shuffled when "shuffle" is on. */
+  private playlist(): string[] {
+    const list = (this.music.tracks ?? []).filter((t): t is string => typeof t === "string" && t !== "");
+    if (this.music.shuffle) {
+      for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    }
+    return list;
   }
 
   clearMusic(player: Player): void {
@@ -354,6 +484,7 @@ export class Ambience {
   }
 
   scheduleMusic(player: Player): void {
+    if (!this.ready) return;
     if (!this.music.enabled) return;
     const k = playerKey(player);
     this.pending.add(k);
@@ -384,15 +515,16 @@ export class Ambience {
     this.scheduleMusic(player);
   }
 
-  onLeave(player: Player): void {
+  onLeave(player: Player, force = false): void {
     this.pendingFx.delete(playerKey(player));
-    this.clearFog(player);
+    this.clearFog(player, force);
     this.clearMusic(player);
     this.holding.delete(playerKey(player));
   }
 
   /** Removes everything if the player is no longer in the dimension (periodic sweep). */
   sweep(player: Player): void {
+    if (!this.ready) return;
     if (!this.isHere(player)) { this.fogTicks.delete(playerKey(player)); this.onLeave(player); return; }
     this.applyFog(player);
     // the client can drop the fog layer silently (respawn, teleport): push it again every 5 seconds

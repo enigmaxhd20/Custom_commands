@@ -1,48 +1,48 @@
 {
   "files.encoding": "utf8",
   "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
   "files.associations": {
     "*.json": "jsonc",
-    "**/*.json": "jsonc",
     "*.jsonet": "jsonc",
-    "*.mcstructure": "json",
-    "*.mcfunction": "mcfunction",
-    "**/*.mcfunction": "mcfunction",
-    "*.lang": "properties",
-    "**/*.lang": "properties",
-    "*.unknown": "plaintext",
     "*.mcmeta": "jsonc",
-    "**/*.mcmeta": "jsonc",
-    "**/textures/**/*.png": "image",
-    "**/textures/**/*.jpg": "image",
-    "**/textures/**/*.jpeg": "image",
-    "**/textures/**/*.webp": "image",
-    "**/textures/**/*.gif": "image"
+    "*.mcfunction": "mcfunction",
+    "*.lang": "properties"
   },
-  "[json]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  "files.exclude": {
+    ".regolith": false,
+    "build": false
   },
-  "[jsonc]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  "search.exclude": {
+    ".regolith": true,
+    "build": true,
+    "**/node_modules": true,
+    "**/bun.lock": true
   },
-  "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  "files.watcherExclude": {
+    "**/.regolith/**": true,
+    "**/build/**": true,
+    "**/node_modules/**": true
   },
+
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.formatOnType": true,
   "editor.quickSuggestions": {
     "strings": true,
-    "comments": true,
+    "comments": false,
     "other": true
   },
+
   "path-intellisense.mappings": {
     "textures/": "${workspaceFolder}/packs/RP/textures/"
   },
   "path-intellisense.autoSlashAfterDirectory": true,
   "path-intellisense.autoTriggerNextSuggestion": true,
+
   "json.schemaDownload.enable": true,
   "json.schemas": [
     {
@@ -62,18 +62,19 @@
       "url": "https://bedrock-studio.github.io/bedrock-json-schemas/actor_resource_definition.json"
     },
     {
-      "fileMatch": ["**/attachables/**/*.json"],
-      "url": "./.vscode/attachables.schema.json"
-    },
-    {
       "fileMatch": ["packs/RP/**/*.render_controllers.json"],
       "url": "https://bedrock-studio.github.io/bedrock-json-schemas/render_controller.json"
     },
     {
-      "fileMatch": ["**/models/**/*.json"],
+      "fileMatch": ["packs/RP/attachables/**/*.json"],
+      "url": "./.vscode/attachables.schema.json"
+    },
+    {
+      "fileMatch": ["packs/RP/models/**/*.json"],
       "url": "./.vscode/model_entity.schema.json"
     }
   ],
+
   "workbench.editor.enablePreviewFromCodeNavigation": true,
   "workbench.editor.enablePreviewFromQuickOpen": true
 }

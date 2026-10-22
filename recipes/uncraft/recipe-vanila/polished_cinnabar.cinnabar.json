@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_polished_cinnabar_to_cinnabar"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:polished_cinnabar"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:cinnabar"
+      }
+    ],
+    "result": {
+      "item": "minecraft:cinnabar",
+      "count": 1
+    }
+  }
+}

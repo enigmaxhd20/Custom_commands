@@ -1,6 +1,6 @@
 {
   "cellSize": 32,
-  "margin": 40,
+  "margin": 48,
   "minStepLength": 11,
   "maxStepLength": 24,
   "branchChance": 0.18,
@@ -11,5 +11,23 @@
   "ravineChance": 0.24,
   "openingLengthMin": 5,
   "openingLengthMax": 10,
-  "carvable": ["stone", "coalOre", "ironOre", "copperOre", "glowstone", "dirt", "grass", "paleMoss", "paleCarpet", "closedEyeblossom", "openEyeblossom"]
+  "deepSystemChance": 0.4,
+  "deepExtraChance": 0.25,
+  "deepMaxY": 54,
+  "deepRadiusMin": 2.2,
+  "deepRadiusVariance": 1.6,
+  "deepLengthScale": 1.35,
+  "carvable": [
+    "stone",
+    "coalOre",
+    "ironOre",
+    "copperOre",
+    "glowstone",
+    "dirt",
+    "grass",
+    "paleMoss",
+    "paleCarpet",
+    "closedEyeblossom",
+    "openEyeblossom"
+  ]
 }

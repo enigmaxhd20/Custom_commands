@@ -1,0 +1,26 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_campfire_from_charcoal_stripped_dark_oak_log_to_stick"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:campfire"
+      }
+    },
+    "unlock": {
+      "item": "minecraft:stick"
+    },
+    "result": {
+      "item": "minecraft:stick",
+      "count": 3
+    }
+  }
+}

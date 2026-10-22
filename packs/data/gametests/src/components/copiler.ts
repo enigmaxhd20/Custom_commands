@@ -9,3 +9,5 @@ import './water/copiler';
 import './generation/copiler';
 import './world/copiler';
 import './settings/copiler';
+import './tools/copiler';
+import './items/copiler';

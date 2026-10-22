@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_purple_candle_to_candle"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:purple_candle"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:candle"
+      },
+      {
+        "item": "minecraft:dye",
+        "data": 5
+      }
+    ],
+    "result": {
+      "item": "minecraft:candle",
+      "count": 1
+    }
+  }
+}

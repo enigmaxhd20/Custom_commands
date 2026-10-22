@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_polished_deepslate_stairs_to_polished_deepslate"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:polished_deepslate_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:polished_deepslate"
+      }
+    ],
+    "result": {
+      "item": "minecraft:polished_deepslate",
+      "count": 1
+    }
+  }
+}

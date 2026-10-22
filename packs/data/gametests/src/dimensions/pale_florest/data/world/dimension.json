@@ -1,7 +1,9 @@
 {
   "id": "paleforest:pale_forest",
+  "name": "Pale Forest",
+  "commandPrefix": "paleforest:",
   "shrine": "starter_shrine",
-  "fogId": "paleforest:pale_forest_fog",
+  "fogId": "bs:pale_forest_fog",
   "fogLayerId": "paleforest_layer",
   "returnPropertyKey": "paleforest:return",
   "shrinesPropertyKey": "paleforest:shrines",

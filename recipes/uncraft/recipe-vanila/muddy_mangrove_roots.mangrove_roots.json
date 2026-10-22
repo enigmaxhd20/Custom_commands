@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_muddy_mangrove_roots_to_mangrove_roots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:muddy_mangrove_roots"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:mangrove_roots"
+      }
+    ],
+    "result": {
+      "item": "minecraft:mangrove_roots",
+      "count": 1
+    }
+  }
+}

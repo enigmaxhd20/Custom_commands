@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_black_candle_from_ink_sac_to_dye"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:black_candle"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:candle"
+      },
+      {
+        "item": "minecraft:dye",
+        "data": 0
+      }
+    ],
+    "result": {
+      "item": "minecraft:dye",
+      "count": 1
+    }
+  }
+}

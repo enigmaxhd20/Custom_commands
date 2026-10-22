@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_scaffolding_to_bamboo"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:scaffolding"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:bamboo"
+      }
+    ],
+    "result": {
+      "item": "minecraft:bamboo",
+      "count": 1
+    }
+  }
+}

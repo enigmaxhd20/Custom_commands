@@ -8,13 +8,19 @@
     "version": "0.0.5"
   },
   "metadata": {
-    "authors": ["Enigmax"],
+    "authors": [
+      "Enigmax"
+    ],
     "license": "creatives commons",
     "product_type": "addon",
     "url": "https://flygames.flyerserver.uk/hub",
     "generated_with": {
-      "bridge": ["2.7.54"],
-      "dash": ["0.11.7"]
+      "bridge": [
+        "2.7.54"
+      ],
+      "dash": [
+        "0.11.7"
+      ]
     }
   },
   "modules": [
@@ -35,14 +41,6 @@
     {
       "uuid": "dd4ae9c8-0499-4197-ace9-0b986c95f7f3",
       "version": "0.0.5"
-    },
-    {
-      "module_name": "@minecraft/server",
-      "version": "2.12.0-beta"
-    },
-    {
-      "module_name": "@minecraft/server-ui",
-      "version": "2.4.0-beta"
     }
   ]
 }

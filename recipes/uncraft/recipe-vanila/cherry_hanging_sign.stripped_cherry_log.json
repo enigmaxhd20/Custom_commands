@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_cherry_hanging_sign_to_stripped_cherry_log"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:cherry_hanging_sign"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:stripped_cherry_log"
+      }
+    ],
+    "result": {
+      "item": "minecraft:stripped_cherry_log",
+      "count": 1
+    }
+  }
+}

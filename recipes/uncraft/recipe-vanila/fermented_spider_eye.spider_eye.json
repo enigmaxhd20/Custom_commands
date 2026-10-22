@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_fermented_spider_eye_to_spider_eye"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:fermented_spider_eye"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:spider_eye"
+      }
+    ],
+    "result": {
+      "item": "minecraft:spider_eye",
+      "count": 1
+    }
+  }
+}

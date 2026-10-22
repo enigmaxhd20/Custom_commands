@@ -1,0 +1,18 @@
+[
+  "textures/blocks/disc_press_arm",
+  "textures/blocks/disc_press_base_bottom",
+  "textures/blocks/disc_press_base_side",
+  "textures/blocks/disc_press_base_top",
+  "textures/blocks/disc_press_disc",
+  "textures/items/blank_disc",
+  "textures/items/track_disc",
+  "textures/items/track_disc_dyed",
+  "textures/items/pmp_closed_white",
+  "textures/items/pmp_closed_dyed",
+  "textures/items/pmp_open_front",
+  "textures/items/pmp_open_back",
+  "textures/ui/disc_press_block_empty",
+  "textures/ui/disc_press_disc_empty",
+  "textures/ui/disc_press_dye_empty",
+  "textures/ui/disc_press_track_art"
+]

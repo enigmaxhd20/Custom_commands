@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_poplar_wood_from_stripped_log_to_stripped_poplar_log"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:stripped_poplar_wood"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:stripped_poplar_log"
+      }
+    ],
+    "result": {
+      "item": "minecraft:stripped_poplar_log",
+      "count": 1
+    }
+  }
+}

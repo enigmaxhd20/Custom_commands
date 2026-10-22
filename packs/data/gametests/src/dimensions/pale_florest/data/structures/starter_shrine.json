@@ -4,7 +4,10 @@
   "clearHeight": 7,
   "teleportBufferY": 1.01,
   "reuseDistance": 24,
-  "treeExclusionRadius": 8,
-  "blocks": { "floor": "paleOakPlanks", "fence": "paleOakFence", "door": "woodenDoor", "air": "air" },
-  "door": { "dx": 0, "dz": -1 }
+  "treeExclusionRadius": 5,
+  "blocks": {
+    "floor": "paleOakPlanks",
+    "fence": "paleOakFence",
+    "air": "air"
+  }
 }

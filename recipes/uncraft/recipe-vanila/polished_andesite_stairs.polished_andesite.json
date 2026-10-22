@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_polished_andesite_stairs_to_polished_andesite"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:polished_andesite_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:polished_andesite"
+      }
+    ],
+    "result": {
+      "item": "minecraft:polished_andesite",
+      "count": 1
+    }
+  }
+}

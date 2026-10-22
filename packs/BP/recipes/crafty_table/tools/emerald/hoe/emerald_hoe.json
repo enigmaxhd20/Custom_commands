@@ -1,0 +1,27 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "bs:emerald_hoe_crafty"
+    },
+    "tags": ["crafting_table"],
+    "key": {
+      "d": {
+        "item": "minecraft:emerald"
+      },
+      "s": {
+        "item": "minecraft:stick"
+      }
+    },
+    "pattern": ["dd", "s","s"],
+    "unlock": [
+      {
+        "item": "minecraft:emerald"
+      }
+    ],
+    "result": {
+      "count": 1,
+      "item": "bs:emerald_hoe"
+    }
+  }
+}

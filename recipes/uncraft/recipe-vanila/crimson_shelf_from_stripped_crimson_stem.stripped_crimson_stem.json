@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_crimson_shelf_from_stripped_crimson_stem_to_stripped_crimson_stem"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:crimson_shelf"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:stripped_crimson_stem"
+      }
+    ],
+    "result": {
+      "item": "minecraft:stripped_crimson_stem",
+      "count": 1
+    }
+  }
+}

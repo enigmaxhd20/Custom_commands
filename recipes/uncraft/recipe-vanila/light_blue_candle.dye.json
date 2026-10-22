@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_light_blue_candle_to_dye"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:light_blue_candle"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:candle"
+      },
+      {
+        "item": "minecraft:dye",
+        "data": 12
+      }
+    ],
+    "result": {
+      "item": "minecraft:dye",
+      "count": 1
+    }
+  }
+}

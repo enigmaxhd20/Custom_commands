@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_activator_rail_to_iron_ingot"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:activator_rail"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:rail"
+      }
+    ],
+    "result": {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  }
+}

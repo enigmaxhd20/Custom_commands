@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_purpur_block_to_chorus_fruit_popped"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:purpur_block"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:chorus_fruit_popped"
+      }
+    ],
+    "result": {
+      "item": "minecraft:chorus_fruit_popped",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_prismarine_stairs_dark_to_dark_prismarine"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:dark_prismarine_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:dark_prismarine"
+      }
+    ],
+    "result": {
+      "item": "minecraft:dark_prismarine",
+      "count": 1
+    }
+  }
+}

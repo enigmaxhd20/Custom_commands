@@ -1,5 +1,5 @@
 // Loads the dimension JSON files (one file per subject, in ./data) and hands them to main.ts,
-// which passes the information on to the classes. The classes (../classes) do NOT import JSON.
+// which passes the information on to the classes. The classes (../../class/dimensionBuild) do NOT import JSON.
 // To add a biome/structure: create the .json in ./data, import it here and add it to the list.
 
 import palette from "./data/blocks/palette.json";
@@ -25,16 +25,17 @@ import loading from "./data/world/loading.json";
 import seed from "./data/world/seed.json";
 import mobs from "./data/world/mobs.json";
 import entryTriggers from "./data/world/entry_triggers.json";
+import portal from "./data/world/portal.json";
 
 import type {
   BiomeJson, DimensionJson, EntryTriggersJson, GridJson, LavaPoolJson, MobsJson, MountainsJson,
   OresJson, PaletteJson, MusicJson, LoadingJson, SeedJson, ShapeJson, ShrineJson, TerrainData, ThroughputJson,
-  TimeJson, TreeJson, CavesJson, FogJson,
+  TimeJson, TreeJson, CavesJson, FogJson, PortalJson,
 } from "../../class/dimensionBuild/types";
 
 const cast = <T>(value: unknown): T => value as T;
 
-const trees: TreeJson[]       = [cast<TreeJson>(paleOakTree)];
+const trees: TreeJson[]       = [paleOakTree].map((t) => cast<TreeJson>(t));
 const lavaPools: LavaPoolJson[] = [cast<LavaPoolJson>(lavaPool)];
 const shrines: ShrineJson[]   = [cast<ShrineJson>(starterShrine)];
 const biomes: BiomeJson[]     = [cast<BiomeJson>(paleForestBiome)];
@@ -67,3 +68,4 @@ export const seedCfg: SeedJson = cast(seed);
 export const mobsCfg: MobsJson = cast(mobs);
 export const entryCfg: EntryTriggersJson = cast(entryTriggers);
 export const fogCfg = cast<FogJson>(fog);
+export const portalCfg = cast<PortalJson>(portal);

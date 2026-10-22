@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_poplar_door_to_poplar_planks"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:poplar_door"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:poplar_planks"
+      }
+    ],
+    "result": {
+      "item": "minecraft:poplar_planks",
+      "count": 2
+    }
+  }
+}

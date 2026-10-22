@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:client_biome": {
+    "description": {
+      "identifier": "bs:pale"
+    },
+    "components": {
+      "minecraft:sky_color": {
+        "sky_color": "#9aa0a6"
+      },
+      "minecraft:fog_appearance": {
+        "fog_identifier": "bs:pale_forest_fog"
+      },
+      "minecraft:water_appearance": {
+        "surface_color": "#93c2f0"
+      },
+      "minecraft:ambient_sounds": {
+        "loop": "music.game.paleforest.ominous_song"
+      },
+      "minecraft:foliage_appearance": {
+        "color": "#9aa0a6"
+      }
+    }
+  }
+}

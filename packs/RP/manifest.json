@@ -6,7 +6,7 @@
 		"uuid": "dd4ae9c8-0499-4197-ace9-0b986c95f7f3",
 		"version": "0.0.5",
 		"min_engine_version": "1.26.10",
-		"pack_scope": "world"
+		"pack_scope": "any"
 	},
 	"metadata": {
 		"authors": [

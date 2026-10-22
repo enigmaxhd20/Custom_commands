@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_birch_shelf_from_stripped_birch_log_to_stripped_birch_log"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:birch_shelf"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:stripped_birch_log"
+      }
+    ],
+    "result": {
+      "item": "minecraft:stripped_birch_log",
+      "count": 1
+    }
+  }
+}

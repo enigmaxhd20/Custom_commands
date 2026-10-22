@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_chest_minecart_to_chest"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:chest_minecart"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:minecart"
+      }
+    ],
+    "result": {
+      "item": "minecraft:chest",
+      "count": 1
+    }
+  }
+}

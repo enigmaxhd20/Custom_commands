@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_creaking_heart_to_resin_block"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:creaking_heart"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:pale_oak_log"
+      },
+      {
+        "item": "minecraft:resin_block"
+      }
+    ],
+    "result": {
+      "item": "minecraft:resin_block",
+      "count": 1
+    }
+  }
+}

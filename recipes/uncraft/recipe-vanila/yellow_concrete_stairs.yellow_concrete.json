@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "minecraft:uncraft_yellow_concrete_stairs_to_yellow_concrete"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "#"
+    ],
+    "key": {
+      "#": {
+        "item": "minecraft:yellow_concrete_stairs"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:yellow_concrete"
+      }
+    ],
+    "result": {
+      "item": "minecraft:yellow_concrete",
+      "count": 1
+    }
+  }
+}
