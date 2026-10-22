@@ -9,9 +9,10 @@
 //     animations, attachables, render_controllers, particles, fogs, block_culling,
 //     lighting, ui): fully archived, and the loose files are removed.
 //     (ui/_global_variables.json stays loose; see "keepFiles".)
-//  2. PATH-ADDRESSED folders (functions, loot_tables, structures, texts, textures, sounds,
+//  2. PATH-ADDRESSED folders (loot_tables, texts, textures, sounds,
 //     font, materials): archived fully too (pathAddressedMode "full", default) or, with
 //     "stub", the real files stay loose and the archive only holds empty name stubs.
+//     "functions" (.mcfunction) and "structures" are never archived and stay loose.
 //  3. Each directory becomes one .brarchive mirroring the tree:
 //       items/a.json         -> __brarchive/items.brarchive
 //       items/armas/b.json   -> __brarchive/items/armas.brarchive
@@ -72,7 +73,6 @@ const registry = settings.registry ?? [
   "dimensions",
   "trading",
   "spawn_rules",
-  "shapes",
   // RP resources
   "animation_controllers",
   "animations",
@@ -93,15 +93,13 @@ const keepFiles = settings.keepFiles ?? ["ui/_global_variables.json"];
 //                     so nothing that was archived is exported.
 //   "stub"          : original BEPack behavior, real files stay loose with empty stubs.
 const pathMode = settings.pathAddressedMode === "stub" ? "stub" : "full";
+// "functions" (.mcfunction) and "structures" are NOT archived: they stay loose.
 const pathAddressed = settings.pathAddressed ?? [
-  "functions",
   "loot_tables",
-  "structures",
   "texts",
   "textures",
   "sounds",
-  "font",
-  "materials",
+  "font"
 ];
 
 const indexFile = path.resolve(".brarchive_index.json");
