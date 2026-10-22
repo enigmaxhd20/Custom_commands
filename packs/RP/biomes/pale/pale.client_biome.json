@@ -15,9 +15,11 @@
         "surface_color": "#93c2f0"
       },
       "minecraft:ambient_sounds": {
-        "loop": "music.game.paleforest.ominous_song"
+        "loop": "ambient.paleforest.ominous_song.loop"
       },
       "minecraft:foliage_appearance": {
+        "color": "#9aa0a6"
+      },"minecraft:grass_appearance": {
         "color": "#9aa0a6"
       }
     }

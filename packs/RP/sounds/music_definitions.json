@@ -1,8 +1,7 @@
 {
-  "paleforest": {
-    "event_name": "music.game.paleforest.ominous_song",
-    "min_delay": 0,
-    "max_delay": 1
+  "bs:pale": {
+    "event_name": "ambient.paleforest.ominous_song.loop",
+    "max_delay": 180,
+    "min_delay": 60
   }
-  
 }

@@ -137,6 +137,12 @@
       "path": "items/foods/crops/napo/turnip_food.json"
     },
     {
+      "path": "items/foods/duck/duck_cooked.json"
+    },
+    {
+      "path": "items/foods/duck/duck_raw.json"
+    },
+    {
       "path": "items/projectiles/eggs/duck/duck_egg.json"
     },
     {
@@ -243,6 +249,9 @@
     },
     {
       "path": "recipes/crafty_table/tools/emerald/sword/dirt_sword.json"
+    },
+    {
+      "path": "recipes/fornace/foods/duck/duck_cooked.json"
     },
     {
       "path": "scripts/main.js"

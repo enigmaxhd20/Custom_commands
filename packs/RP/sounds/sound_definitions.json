@@ -1,22 +1,31 @@
 {
   "format_version": "1.26.50",
   "sound_definitions": {
-    "music.game.paleforest.ominous_song": {
-      "category": "music",
-      "sounds": [
-        {
-          "name": "sounds/game/music/pale_music/ominous_song",
-          "stream": true,
-          "volume": 1.0
-        }
-      ]
-    },
+     "ambient.paleforest.ominous_song.loop" : {
+         "category" : "ambient",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "allow_concurrent_streaming" : false,
+               "is3D" : false,
+               "name" : "sounds/game/music/pale_music/ominous_song",
+               "stream" : true,
+               "volume" : 4.0
+            }
+         ]
+      },
+
     "mob.duck.hurt": {
       "__use_legacy_max_distance": "true",
       "category": "neutral",
       "max_distance": null,
       "min_distance": null,
-      "sounds": ["sounds/mob/peaciful/duck/duck_hurt_0", "sounds/mob/peaciful/duck/duck_hurt_1","sounds/mob/peaciful/duck/duck_hurt_2"],
+      "sounds": [
+        "sounds/entity/mobs/peaciful/duck/duck_hurt_0",
+        "sounds/entity/mobs/peaciful/duck/duck_hurt_1",
+        "sounds/entity/mobs/peaciful/duck/duck_hurt_2"
+      ],
       "subtitle": "subtitles.entity.duck.hurt"
     },
     "mob.duck.death": {
@@ -24,7 +33,9 @@
       "category": "neutral",
       "max_distance": null,
       "min_distance": null,
-      "sounds": ["sounds/mob/peaciful/duck/duck_default_death_0"],
+      "sounds": ["sounds/entity/mobs/peaciful/duck/duck_dieth_0",
+      "sounds/entity/mobs/peaciful/duck/duck_dieth_1"
+    ],
       "subtitle": "subtitles.entity.duck.death"
     },
     "mob.duck.plop": {
@@ -32,7 +43,7 @@
       "category": "neutral",
       "max_distance": null,
       "min_distance": null,
-      "sounds": ["sounds/mob/peaciful/duck/plop"],
+      "sounds": ["sounds/entity/mobs/peaciful/duck/plop"],
       "subtitle": "subtitles.block.duck.plop"
     },
     "mob.duck.say": {
@@ -41,14 +52,15 @@
       "max_distance": null,
       "min_distance": null,
       "sounds": [
-       "sounds/mob/chicken/say1",
-            "sounds/mob/chicken/say2",
+        "sounds/entity/mobs/peaciful/duck/duck_say_1",
+        "sounds/entity/mobs/peaciful/duck/duck_say_2",
+        "sounds/entity/mobs/peaciful/duck/duck_say_3",
         {
           "load_on_low_memory": true,
-          "name": "sounds/mob/chicken/say3"
+          "name": "sounds/entity/mobs/peaciful/duck/duck_say_3"
         }
       ],
-      "subtitle": "subtitles.entity.duck.ambient"
+      "subtitle": "subtitles.entity.baby.duck.ambient"
     },
     "mob.duck.step": {
       "__use_legacy_max_distance": "true",
@@ -57,19 +69,75 @@
       "min_distance": null,
       "sounds": [
         {
-          "name": "sounds/mob/peaciful/duck/duck_default_0",
+          "name": "sounds/mob/chicken/step1",
           "volume": 0.1
         },
         {
-          "name": "sounds/mob/peaciful/duck/duck_default_1",
+          "name": "sounds/mob/chicken/step2",
+          "volume": 0.1
+        }
+      ],
+      "subtitle": "subtitles.block.generic.footsteps"
+    },
+     "mob.baby.duck.hurt": {
+      "__use_legacy_max_distance": "true",
+      "category": "neutral",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        "sounds/entity/mobs/peaciful/duck/baby/duck_baby_hurt_0",
+        "sounds/entity/mobs/peaciful/duck/baby/duck_baby_hurt_1",
+        "sounds/entity/mobs/peaciful/duck/baby/duck_baby_hurt_3"
+      ],
+      "subtitle": "subtitles.entity.duck.hurt"
+    },
+    "mob.baby.duck.death": {
+      "__use_legacy_max_distance": "true",
+      "category": "neutral",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": ["sounds/entity/mobs/peaciful/duck/baby/duck_baby_dieth_0",
+      "sounds/entity/mobs/peaciful/duck/baby/duck_baby_dieth_0"
+    ],
+      "subtitle": "subtitles.entity.baby.duck.death"
+    },
+    "mob.baby.duck.plop": {
+      "__use_legacy_max_distance": "true",
+      "category": "neutral",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": ["sounds/entity/mobs/peaciful/duck/plop"],
+      "subtitle": "subtitles.block.duck.plop"
+    },
+    "mob.baby.duck.say": {
+      "__use_legacy_max_distance": "true",
+      "category": "neutral",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_0",
+        "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_2",
+        "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_3",
+        "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_4",
+        {
+          "load_on_low_memory": true,
+          "name": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_2"
+        }
+      ],
+      "subtitle": "subtitles.entity.baby.duck.ambient"
+    },
+    "mob.baby.duck.step": {
+      "__use_legacy_max_distance": "true",
+      "category": "neutral",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        {
+          "name": "sounds/mob/chicken/step1",
           "volume": 0.1
         },
         {
-          "name": "sounds/mob/peaciful/duck/duck_default_3",
-          "volume": 0.1
-        },
-        {
-          "name": "sounds/mob/peaciful/duck/duck_default_4",
+          "name": "sounds/mob/chicken/step2",
           "volume": 0.1
         }
       ],
@@ -78,7 +146,7 @@
   },
   "minecraft:server_sound_definitions": [
     {
-      "sound_event_name": "music.game.paleforest.ominous_song",
+      "sound_event_name": "ambient.paleforest.ominous_song.loop",
       "duration_info": { "mode": "game_time", "seconds": 180.0 }
     }
   ]

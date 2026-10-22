@@ -16,18 +16,86 @@
         "volume": 1
       },
       "bs:duck": {
+        "__molang_version": 13,
         "events": {
           "ambient": "mob.duck.say",
           "death": "mob.duck.death",
           "hurt": "mob.duck.hurt",
+          "plop": "mob.duck.plop",
           "step": {
-            "pitch": 1,
+            "pitch": 1.0,
             "sound": "mob.duck.step",
-            "volume": 0.45
+            "volume": 0.25
           }
         },
-        "pitch": [0.8, 1.2],
-        "volume": 1
+        "pitch": [0.8, 1.6],
+        "variants": {
+          "key": "query.is_baby ? 'baby' : query.property('minecraft:sound_variant')",
+          "map": {
+            "baby": {
+              "events": {
+                "ambient": {
+                  "pitch": 1.0,
+                  "sound": "mob.baby.duck.say",
+                  "volume": 0.8
+                },
+                "ambient.baby": {
+                  "pitch": 1.0,
+                  "sound": "mob.baby.duck.say",
+                  "volume": 0.8
+                },
+                "death": {
+                  "pitch": 1.0,
+                  "sound": "mob.baby.duck.death",
+                  "volume": 0.8
+                },
+                "hurt": {
+                  "pitch": 1.0,
+                  "sound": "mob.baby.duck.hurt",
+                  "volume": 0.8
+                },
+                "step": {
+                  "pitch": 1.0,
+                  "sound": "mob.baby.duck.step",
+                  "volume": 0.8
+                }
+              },
+              "pitch": 1.0,
+              "volume": 1.0
+            },
+            "default": {
+              "events": {
+                "ambient": { "sound": "mob.duck.say", "volume": 0.8 },
+                "death": {
+                  "pitch": 0.9,
+                  "sound": "mob.duck.death",
+                  "volume": 0.5
+                },
+                "hurt": { "sound": "mob.duck.hurt" },
+                "plop": "mob.duck.plop",
+                "step": {
+                  "pitch": 1.0,
+                  "sound": "mob.duck.step",
+                  "volume": 0.1
+                }
+              },
+              "pitch": 1.0,
+              "volume": 1.0
+            },
+            "picky": {
+              "events": {
+                "ambient": "mob.duck.say",
+                "death": "mob.duck.death",
+                "hurt": "mob.duck.hurt",
+                "plop": "mob.duck.plop",
+                "step": "mob.duck.step"
+              },
+              "pitch": 1.0,
+              "volume": 1.0
+            }
+          }
+        },
+        "volume": 1.0
       }
     }
   },

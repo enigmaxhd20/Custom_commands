@@ -179,7 +179,7 @@
       "minecraft:spawn_egg_interaction": {},
       "minecraft:is_hidden_when_invisible": {},
       "minecraft:type_family": {
-        "family": ["chicken", "mob"]
+        "family": ["duck", "mob"]
       },
       "minecraft:breathable": {
         "total_supply": 15,

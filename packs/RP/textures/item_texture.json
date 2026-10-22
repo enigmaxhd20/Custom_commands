@@ -65,6 +65,13 @@
     },
     "bs_spawn_egg_duck": {
       "textures": "textures/items/spawn_eggs/duck/spawn_egg_duck"
+    },
+    "bs_duck_raw": {
+      "textures": "textures/items/foods/duck/duck_raw"
+    },
+
+    "bs_duck_cooked": {
+      "textures": "textures/items/foods/duck/duck_cooked"
     }
   }
 }

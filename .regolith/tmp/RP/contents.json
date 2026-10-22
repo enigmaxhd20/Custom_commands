@@ -107,49 +107,70 @@
       "path": "sounds.json"
     },
     {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_dieth_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_duck_hit_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_hurt_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_hurt_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_hurt_2.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_hurt_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_2.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_say_4.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_dieth_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_dieth_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_hurt_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_hurt_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_hurt_2.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_hurt_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_say_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_say_2.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_say_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/duck_say_4.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/duck/plop.fsb"
+    },
+    {
       "path": "sounds/game/music/pale_music/ominous_song.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_ambience.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_ambience_1.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_ambience_2.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_default_0.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_default_1.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_default_2.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_default_3.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_default_4.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_default_damage_0.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_default_death_0.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_hurt_0.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_hurt_1.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/duck_hurt_2.ogg"
-    },
-    {
-      "path": "sounds/mob/peaciful/duck/plop.fsb"
     },
     {
       "path": "sounds/music_definitions.json"
@@ -579,6 +600,12 @@
     },
     {
       "path": "textures/items/foods/crops/turnip/turnip_mers.tga"
+    },
+    {
+      "path": "textures/items/foods/duck/duck_cooked.png"
+    },
+    {
+      "path": "textures/items/foods/duck/duck_raw.png"
     },
     {
       "path": "textures/items/records/bach_ar_luo/bach_ar_luo.png"
