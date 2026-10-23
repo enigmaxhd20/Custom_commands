@@ -44,7 +44,6 @@
           }
         ]
       },
-      "minecraft:use_animation": "spear",
       "minecraft:enchantable": {
         "slot": "melee_spear",
         "value": 2
@@ -52,12 +51,15 @@
       "minecraft:hand_equipped": {
         "value": true
       },
+       "minecraft:use_animation": "spear",
       "minecraft:use_modifiers": {
         "use_duration": 72000,
-        "emit_vibrations": false,
+        "emit_vibrations": true,
         "start_sound": "item.wood_spear.use",
-        "movement_modifier": 1.0
+        "movement_modifier": 1.0,
+        "start_using": "always"
       },
+
       "minecraft:cooldown": {
         "category": "spear",
         // Should match "swing_duration"'s "value".

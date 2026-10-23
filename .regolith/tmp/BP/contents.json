@@ -203,7 +203,7 @@
       "path": "loot_tables/empty.json"
     },
     {
-      "path": "loot_tables/entity/duck/duck.json"
+      "path": "loot_tables/entity/peaciful/duck/duck.json"
     },
     {
       "path": "manifest.json"

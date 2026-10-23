@@ -240,7 +240,7 @@ item.bs:dirt_pickaxe=Dirt Pickaxe
 item.bs:dirt_axe=Dirt Axe
 item.bs:dirt_shovel=Dirt Shovel
 item.bs:dirt_hoe=Dirt Hoe
-item.bs:dirt_spear.name=Dirt Spear
+item.dirt_spear.name=Dirt Spear
 item.bs:dirt_sword=Dirt Sword
 
 ## Emerald Set
@@ -248,7 +248,7 @@ item.bs:emerald_pickaxe=Emerald Pickaxe
 item.bs:emerald_axe=Emerald Axe
 item.bs:emerald_shovel=Emerald Shovel
 item.bs:emerald_hoe=Emerald Hoe
-item.bs:emerald_spear.name=Emerald Spear
+item.emerald_spear.name=Emerald Spear
 item.bs:emerald_sword=Emerald Sword
 
 ## =============================================================================

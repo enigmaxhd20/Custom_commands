@@ -58,9 +58,10 @@
       },
       "minecraft:use_modifiers": {
         "use_duration": 72000,
-        "emit_vibrations": false,
+        "emit_vibrations": true,
         "start_sound": "item.iron_spear.use",
-        "movement_modifier": 1.0
+        "movement_modifier": 1.0,
+        "start_using": "always"
       },
       "minecraft:cooldown": {
         "category": "spear",
