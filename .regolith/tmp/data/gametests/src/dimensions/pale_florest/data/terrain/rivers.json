@@ -1,0 +1,15 @@
+{
+  "_doc": "Rivers: winding channels where a warped noise is close to 0.5. They carve the plains (never the mountains) down to a river bed and fill it with water up to waterLevel. frequency = river spacing (smaller = wider apart), halfWidth = channel width in noise units (about 2-3 blocks per 0.01), bankWidth = how far the banks slope, depth = deepest bed under the water level. Rivers never start under a shrine: new shrines are moved to dry ground.",
+  "enabled": true,
+  "waterBlock": "minecraft:water",
+  "bedBlock": "minecraft:gravel",
+  "waterLevel": 66,
+  "depth": 3,
+  "frequency": 0.0042,
+  "seed": 701,
+  "halfWidth": 0.045,
+  "bankWidth": 2.6,
+  "warp": { "scale": 0.011, "seed": 719, "amplitude": 0.09 },
+  "mountainFadeFrom": 5,
+  "mountainFadeTo": 12
+}

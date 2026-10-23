@@ -91,7 +91,7 @@ const LAYOUT_BLOCKS = [
   "minecraft:brown_concrete", "minecraft:green_concrete", "minecraft:red_concrete", "minecraft:black_concrete",
 ];
 /** Bump when the CODE that shapes trees changes. */
-const LAYOUT_CODE_REV = 8;
+const LAYOUT_CODE_REV = 9;
 /** A chunk whose trees wait for loaded neighbours is looked at again after this many ticks. */
 const TREE_WAIT_TICKS = 20;
 /** Written next to the chunk marker when the terrain is built but the trees are not placed yet. */
@@ -180,6 +180,7 @@ export class CustomDimensionGenerator {
   private readonly beds = new Map<number, { top: Uint8Array; bits: Uint8Array }>();
   private readonly caveSystems = new Map<number, CaveSystem>();
   private readonly caveMaps = new Map<number, CaveMap>();
+  private readonly dryHeights = new Map<number, Int16Array>();
   private readonly treeSpotCache = new Map<number, TreeSpot[]>();
   private readonly siteCache = new Map<number, TreeSpot[]>();
   private readonly lavaSpotCache = new Map<number, LavaSpot[]>();
@@ -227,7 +228,7 @@ export class CustomDimensionGenerator {
     this.airId = this.id(this.d.shape.blocks.air);
     this.stoneId = this.id(this.d.shape.blocks.stone);
     {
-      const text = LAYOUT_CODE_REV + JSON.stringify(this.d.trees) + JSON.stringify(this.d.biomes.map((b) => b.trees));
+      const text = LAYOUT_CODE_REV + JSON.stringify(this.d.rivers) + JSON.stringify(this.d.trees) + JSON.stringify(this.d.biomes.map((b) => b.trees));
       let hsh = 5381;
       for (let i = 0; i < text.length; i++) hsh = ((hsh * 33) ^ text.charCodeAt(i)) >>> 0;
       this.layoutBlock = LAYOUT_BLOCKS[hsh % LAYOUT_BLOCKS.length];
@@ -262,7 +263,7 @@ export class CustomDimensionGenerator {
   setSeed(seed: number): void {
     this.seed = seed | 0;
     this.noise.setSeed(this.seed);
-    this.heights.clear(); this.lhGrid = undefined;
+    this.heights.clear(); this.dryHeights.clear(); this.lhGrid = undefined;
     this.beds.clear();
     this.caveSystems.clear();
     this.caveMaps.clear();
@@ -677,13 +678,57 @@ export class CustomDimensionGenerator {
       }
     }
 
+    const dry = new Int16Array(CH * CH);
     for (let i = 0; i < CH * CH; i++) {
       const plains = this.clamp(s.baseY + Math.round(sum[i]), s.plainsMinY, s.plainsMaxY);
-      out[i] = Math.min(this.maxSurfaceY, plains + (mh ? Math.round(mh[i]) : 0));
+      dry[i] = Math.min(this.maxSurfaceY, plains + (mh ? Math.round(mh[i]) : 0));
+      out[i] = this.riverHeight(ox + (i >> 4), oz + (i & 15), dry[i]);
     }
     this.trim(this.heights, MAX_HEIGHT_CACHE);
     this.heights.set(key, out);
+    this.trim(this.dryHeights, MAX_HEIGHT_CACHE);
+    this.dryHeights.set(key, dry);
     return out;
+  }
+
+  /** Surface height of a column after the river carved it (`h` = the height without rivers). Pure function of (x, z, h). */
+  private riverHeight(x: number, z: number, h: number): number {
+    const R = this.d.rivers;
+    if (!R.enabled) return h;
+    const t = this.riverT(x, z);
+    if (t >= R.bankWidth) return h;
+    const rise = h - R.waterLevel;
+    const fade = 1 - this.smoothstep(R.mountainFadeFrom, R.mountainFadeTo, rise); // 1 on low ground, 0 on mountains
+    if (fade <= 0) return h;
+    let target: number;
+    if (t <= 1) target = R.waterLevel - 1 - Math.round(R.depth * (1 - t * t));
+    else target = Math.round(h + (R.waterLevel - 1 - h) * (1 - this.smoothstep(1, R.bankWidth, t)));
+    const lowered = Math.min(h, target);
+    return Math.max(this.floorY + 8, Math.round(h + (lowered - h) * fade));
+  }
+
+  /** Distance from the river centre line in units of the channel half width (< 1 = inside the channel). */
+  private riverT(x: number, z: number): number {
+    const R = this.d.rivers, W = R.warp;
+    const wx = (this.noise.valueNoise(x * W.scale, z * W.scale, W.seed) * 2 - 1) * W.amplitude / R.frequency;
+    const wz = (this.noise.valueNoise(x * W.scale + 91.7, z * W.scale - 47.3, W.seed + 1) * 2 - 1) * W.amplitude / R.frequency;
+    const n = this.noise.valueNoise((x + wx) * R.frequency, (z + wz) * R.frequency, R.seed);
+    return Math.abs(n * 2 - 1) / R.halfWidth;
+  }
+
+  /** A point on dry ground at or near (x, z): new shrines are never built inside a river. Deterministic. */
+  dryPoint(x: number, z: number): Vec2 {
+    x = Math.floor(x); z = Math.floor(z);
+    if (!this.d.rivers.enabled) return { x, z };
+    const wet = (px: number, pz: number): boolean => this.topYAt(px, pz) < this.d.rivers.waterLevel + 1 || this.riverT(px, pz) < this.d.rivers.bankWidth * 0.8;
+    if (!wet(x, z)) return { x, z };
+    for (let r = 4; r <= 160; r += 4) {
+      for (let a = 0; a < 16; a++) {
+        const px = x + Math.round(Math.cos((a / 16) * Math.PI * 2) * r), pz = z + Math.round(Math.sin((a / 16) * Math.PI * 2) * r);
+        if (!wet(px, pz) && !wet(px + 3, pz) && !wet(px - 3, pz) && !wet(px, pz + 3) && !wet(px, pz - 3)) return { x: px, z: pz };
+      }
+    }
+    return { x, z };
   }
 
   /** Random bedrock layers above the floor: `top` = highest layer present (0 = none), `bits` = which layers (bit n = layer n+1). */
@@ -1213,6 +1258,7 @@ export class CustomDimensionGenerator {
     const s = this.d.shape;
     const { ox, oz, h } = ctx;
     const dirt = s.dirtThickness;
+    const rivers = this.d.rivers, bedId = this.id(rivers.bedBlock);
     let ok = true;
 
     const tops = new Int32Array(CH), topIdx = new Int32Array(CH), rock = new Uint8Array(CH);
@@ -1221,7 +1267,7 @@ export class CustomDimensionGenerator {
     for (let j = 0; j < CH; j++) {
       const x = this.rx(rp, ox, row, j), z = this.rz(rp, oz, row, j);
       const t = h[this.colOf(rp, row, j)];
-      const id = this.surfaceBlockFor(this.biomeAt(x, z), x, z, t);
+      const id = rivers.enabled && t < rivers.waterLevel ? bedId : this.surfaceBlockFor(this.biomeAt(x, z), x, z, t);
       tops[j] = t; topIds.push(id); topIdx[j] = this.layerIndex(id); rock[j] = this.rockIds.has(id) ? 1 : 0;
       if (t < minTop) minTop = t;
       if (t > maxTop) maxTop = t;
@@ -1252,6 +1298,20 @@ export class CustomDimensionGenerator {
     }
     mg.finish(maxTop + 1);
     ok = this.emitBoxes(dimension, rp, ox, oz, row) && ok;
+
+    // rivers: water above the river bed, up to the water level (neighbouring columns of the same depth are one fill)
+    if (rivers.enabled && minTop < rivers.waterLevel) {
+      const water = this.id(rivers.waterBlock);
+      let start = -1;
+      for (let j = 0; j <= CH; j++) {
+        const wet = j < CH && tops[j] < rivers.waterLevel;
+        if (start >= 0 && (!wet || tops[j] !== tops[start])) {
+          ok = this.fillSeg(dimension, rp, ox, oz, row, start, j - 1, tops[start] + 1, rivers.waterLevel, water) && ok;
+          start = -1;
+        }
+        if (start < 0 && wet) start = j;
+      }
+    }
 
     // random bedrock layers: equal runs of neighbouring layers are one box
     mg.reset();
@@ -1747,6 +1807,13 @@ export class CustomDimensionGenerator {
     let lo = Infinity;
     for (let i = 0; i < ctx.h.length; i++) if (ctx.h[i] < lo) lo = ctx.h[i];
     let ok = true;
+    // columns a river lowered: the old ground above the new surface goes away
+    const dry = this.dryHeights.get(this.ckey(ctx.kx, ctx.kz));
+    if (dry) {
+      for (let i = 0; i < ctx.h.length; i++) {
+        if (dry[i] > ctx.h[i]) ok = this.fillBox(dimension, ctx.ox + (i >> 4), ctx.h[i] + 1, ctx.oz + (i & 15), ctx.ox + (i >> 4), dry[i] + 1, ctx.oz + (i & 15), this.airId) && ok;
+      }
+    }
     const top = this.maxSurfaceY + 45;
     for (let y = Math.max(this.carveFloorY, lo - 2); y <= top; y += 120) {
       ok = this.fillBox(dimension, ctx.ox, y, ctx.oz, ctx.ox + CH - 1, Math.min(top, y + 119), ctx.oz + CH - 1, this.airId, opts) && ok;

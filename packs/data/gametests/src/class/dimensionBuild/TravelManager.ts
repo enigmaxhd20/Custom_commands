@@ -412,7 +412,7 @@ export class TravelManager {
     // Overworld -> dimension (scale) and nearest shrine (or a new one)
     const target = terrain.overworldToDimension(ref.x, ref.z);
     const existing = terrain.findShrineNear(target.x, target.z);
-    const shrine = existing ?? target;
+    const shrine = existing ?? terrain.dryPoint(target.x, target.z); // never inside a river
     const planned = terrain.planLanding(shrine.x, shrine.z);
 
     this.saveReturn(player, { x: from.x, y: from.y, z: from.z, shrineX: shrine.x, shrineZ: shrine.z });

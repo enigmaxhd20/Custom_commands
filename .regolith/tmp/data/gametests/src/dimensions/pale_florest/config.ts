@@ -7,6 +7,7 @@ import ores from "./data/blocks/ores.json";
 
 import shape from "./data/terrain/shape.json";
 import mountains from "./data/terrain/mountains.json";
+import rivers from "./data/terrain/rivers.json";
 import caves from "./data/terrain/caves.json";
 
 import paleForestBiome from "./data/biomes/pale_forest.json";
@@ -28,7 +29,7 @@ import entryTriggers from "./data/world/entry_triggers.json";
 import portal from "./data/world/portal.json";
 
 import type {
-  BiomeJson, DimensionJson, EntryTriggersJson, GridJson, LavaPoolJson, MobsJson, MountainsJson,
+  BiomeJson, DimensionJson, EntryTriggersJson, GridJson, LavaPoolJson, MobsJson, MountainsJson, RiversJson,
   OresJson, PaletteJson, MusicJson, LoadingJson, SeedJson, ShapeJson, ShrineJson, TerrainData, ThroughputJson,
   TimeJson, TreeJson, CavesJson, FogJson, PortalJson,
 } from "../../class/dimensionBuild/types";
@@ -51,6 +52,7 @@ export const terrainData: TerrainData = {
   ores: cast<OresJson>(ores),
   shape: cast<ShapeJson>(shape),
   mountains: cast<MountainsJson>(mountains),
+  rivers: cast<RiversJson>(rivers),
   caves: cast<CavesJson>(caves),
   biomes,
   trees: byId(trees),

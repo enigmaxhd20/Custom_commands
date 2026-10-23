@@ -157,19 +157,16 @@
     },
 
     "components": {
-      // Ajustado para flutuação sólida no topo do bloco de água
+      // FLUTUAÇÃO NA ÁGUA (modelo do strider, trocando lava por água).
+      // CALIBRAÇÃO DA ALTURA: ajuste "base_buoyancy".
+      //   - pato muito afundado  -> aumente (ex.: 1.0 -> 1.1)
+      //   - pato muito alto/"voando" -> diminua (ex.: 1.0 -> 0.9)
+      // Faça mudanças de 0.05 a 0.1 por teste.
       "minecraft:buoyant": {
-        "base_buoyancy": 1.0,
         "apply_gravity": true,
-        "buoyancy": 1.0,
-        "big_wave_probability": 0.0,
-        "big_wave_speed": 0,
-        "drag_down_on_buoyancy_removed": 0,
-        "liquid_blocks": [
-          "minecraft:water",
-          "minecraft:flowing_water"
-        ],
-        "simulate_waves": false
+        "base_buoyancy": 1.0,
+        "drag_down_on_buoyancy_removed": 0.0,
+        "liquid_blocks": ["minecraft:water", "minecraft:flowing_water"]
       },
       "minecraft:ambient_sound_interval": {
         "event_name": "ambient",
@@ -205,8 +202,8 @@
       },
       "minecraft:nameable": {},
       "minecraft:health": {
-        "value": 4,
-        "max": 4
+        "value": 6,
+        "max": 6
       },
       "minecraft:hurt_on_condition": {
         "damage_conditions": [
@@ -243,12 +240,10 @@
         "search_height": 8,
         "speed_multiplier": 1.2
       },
-
-      // NAVEGAÇÃO CORRIGIDA: permite andar por cima e por dentro da água sem afundar
       "minecraft:navigation.walk": {
         "can_path_over_water": true,
-        "can_walk_in_water": true,
-        "can_swim": false,
+        "can_sink": false,
+        "can_swim": true,
         "avoid_damage_blocks": true,
         "using_door_annotation": true
       },
@@ -257,9 +252,6 @@
       "minecraft:can_climb": {},
       "minecraft:despawn": {
         "despawn_from_distance": {}
-      },
-      "minecraft:behavior.float": {
-        "priority": 0
       },
       "minecraft:behavior.panic": {
         "priority": 1,

@@ -126,6 +126,9 @@ portals.watch({
   busy: (player) => !worldReady || travel.isTraveling(player),
 });
 
+// a broken frame block breaks the portal (player or explosion)
+portals.watchBreaks();
+
 // ---- startup / events ----------------------------------------------------
 
 // Registration (custom dimension + dimension clock) runs once, in world.beforeEvents.worldInitialize.

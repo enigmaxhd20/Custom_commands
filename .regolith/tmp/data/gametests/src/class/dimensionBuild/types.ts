@@ -33,6 +33,15 @@ export interface MountainsJson {
   clearCenter: Vec2; clearInner: number; clearOuter: number; extraHeadroom: number;
 }
 
+// ---- terrain/rivers.json ----
+export interface RiversJson {
+  enabled: boolean; waterBlock: string; bedBlock: string; waterLevel: number; depth: number;
+  frequency: number; seed: number; halfWidth: number; bankWidth: number;
+  warp: { scale: number; seed: number; amplitude: number };
+  /** the rivers fade out where the ground is this many blocks above the water level (from) ... fully gone (to) */
+  mountainFadeFrom: number; mountainFadeTo: number;
+}
+
 // ---- terrain/caves.json ----
 export interface CavesJson {
   cellSize: number; margin: number; minStepLength: number; maxStepLength: number;
@@ -78,37 +87,22 @@ export interface BiomeJson {
 // ---- structures/*.json ----
 export interface TreeJson {
   id: string;
-  blocks: { log: string; leaves: string; heart: string; hangingMoss: string; clearOnTrunkBase: string[] };
-  states: { log: Record<string, string | number | boolean>; leaves: Record<string, string | number | boolean> };
-  placement: {
-    groundBlocks: string[]; maxSlope: number;
-    /** Rules used when the ground is on a mountain (surface above shape.plainsMaxY). */
-    mountain?: { groundBlocks: string[]; maxSlope: number; maxY: number };
-  };
   /**
-   * Generation rules (all optional). A tree that breaks a rule is simply not generated, so a tree is never half-built:
-   *  requireFullCanopy - the canopy volume is checked against the terrain before the tree is placed;
-   *  maxCanopyBlockedPercent - % of canopy columns where the ground reaches the leaves that is still accepted (default 0);
-   *  avoidCaveRadius - no cave inside this radius of the trunk (default 1).
+   * The tree is built by the GAME: `Dimension.placeFeature(feature, ...)`. `fallbackFeatures` are tried in order when the
+   * name is not known to the game (the first one that works is remembered).
    */
-  rules?: { requireFullCanopy?: boolean; maxCanopyBlockedPercent?: number; avoidCaveRadius?: number };
-  trunk: {
-    baseHeight: number; heightVariance: number;
-    /** trunk width in blocks: any size from 1 (default 2, a 2x2 trunk) */
-    width?: number;
-    shifts: Array<[number, number]>;
-    shiftStartFromTop: { min: number; variance: number };
+  feature: string;
+  fallbackFeatures?: string[];
+  /** Blocks of the tree, only used to remove the trees of an older layout from a chunk that is rebuilt. */
+  blocks: { log: string; leaves: string; heart: string; hangingMoss: string };
+  placement: {
+    /** surface blocks a tree may grow on */
+    groundBlocks: string[];
+    /** when the ground is on a mountain (surface above shape.plainsMaxY); without this key no tree grows there */
+    mountain?: { groundBlocks: string[]; maxY: number };
   };
-  spire: { chance: number; minHeight: number; heightVariance: number };
-  creakingHeart: { chance: number; minLevelAboveGround: number; offsetFromTop: number };
-  canopy: {
-    cornerSkipChance: number; edgeSkipChance: number;
-    layers: Array<{ radius: number; yOffset: number; corners: boolean }>;
-  };
-  hangingMoss: {
-    radius: number; minEdge: number; innerMaxEdge: number;
-    innerSkip: number; outerSkip: number; maxLength: number; scanBelow: number; scanAbove: number;
-  };
+  /** how far (blocks) the game's tree can reach from the trunk spot: neighbouring terrain within this reach is built first (default 8) */
+  reachBlocks?: number;
 }
 
 export interface LavaPoolJson {
@@ -244,6 +238,7 @@ export interface TerrainData {
   ores: OresJson;
   shape: ShapeJson;
   mountains: MountainsJson;
+  rivers: RiversJson;
   caves: CavesJson;
   biomes: BiomeJson[];
   trees: Record<string, TreeJson>;
