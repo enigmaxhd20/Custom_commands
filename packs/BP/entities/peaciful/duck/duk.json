@@ -1,5 +1,5 @@
 {
-  "format_version": "1.26.50",
+  "format_version": "1.26.60",
   "minecraft:entity": {
     "description": {
       "identifier": "bs:duck",
@@ -23,11 +23,61 @@
     },
 
     "component_groups": {
+      // ON LAND: walks and jumps. The environment_sensor (in components) swaps this group with bs:swimming.
+      // Removed while in water, so the duck can no longer walk or jump there.
+      // jump_power: the game default is 0.42. Adjust in steps of 0.05.
+      "bs:on_land": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": true,
+          "can_sink": false,
+          "can_swim": false,
+          "can_walk": true,
+          "avoid_damage_blocks": true,
+          "using_door_annotation": true
+        },
+        "minecraft:jump.static": {
+          "jump_power": 0.6
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 1.0
+        }
+      },
+
+      // IN WATER: swim only (no walking, no jumping, no random_stroll).
+      // If the duck stays still in the water, set can_walk to true.
+      "bs:swimming": {
+        "minecraft:navigation.walk": {
+          "can_path_over_water": true,
+          "can_sink": false,
+          "can_swim": true,
+          "can_walk": false,
+          "avoid_damage_blocks": true,
+          "using_door_annotation": true
+        },
+        "minecraft:behavior.random_swim": {
+          "priority": 6,
+          "speed_multiplier": 1.0,
+          "interval": 60,
+          "xz_dist": 10,
+          "y_dist": 1,
+          "avoid_surface": false
+        }
+      },
+
       "bs:duck_baby": {
         "minecraft:is_baby": {},
         "minecraft:scale": {
           "value": 0.5
         },
+        /*
+        "minecraft:behavior.rise_to_liquid_level": {
+          "priority": 0,
+          "liquid_y_offset": 0.01,
+          "rise_delta": 0.01,
+          "sink_delta": 0.01
+        },
+        */
         "minecraft:ageable": {
           "duration": 1200,
           "feed_items": [
@@ -64,7 +114,7 @@
           "unleash_on_removal": false
         },
         "minecraft:breedable": {
-          "require_tame": false,
+          "require_tame": true,
           "breeds_with": {
             "bs:duck": {}
           },
@@ -85,9 +135,11 @@
         "minecraft:rideable": {
           "seat_count": 1,
           "family_types": ["baby_undead"],
-          "seats": {
-            "position": [0.0, 0.48, 0.0]
-          }
+          "seats": [
+            {
+              "position": [0.0, 0.48, 0.0]
+            }
+          ]
         },
         "minecraft:spawn_entity": {
           "entities": [
@@ -157,17 +209,13 @@
     },
 
     "components": {
-      // FLUTUAÇÃO NA ÁGUA (modelo do strider, trocando lava por água).
-      // CALIBRAÇÃO DA ALTURA: ajuste "base_buoyancy".
-      //   - pato muito afundado  -> aumente (ex.: 1.0 -> 1.1)
-      //   - pato muito alto/"voando" -> diminua (ex.: 1.0 -> 0.9)
-      // Faça mudanças de 0.05 a 0.1 por teste.
-      "minecraft:buoyant": {
-        "apply_gravity": true,
-        "base_buoyancy": 1.0,
-        "drag_down_on_buoyancy_removed": 0.0,
-        "liquid_blocks": ["minecraft:water", "minecraft:flowing_water"]
-      },
+      // WATER FLOAT (disabled): strider-style rise_to_liquid_level. The boat's buoyant below is used instead.
+     /* "minecraft:behavior.rise_to_liquid_level": {
+        "priority": 0,
+        "liquid_y_offset": 0.01,
+        "rise_delta": 0.01,
+        "sink_delta": 0.01
+      },*/
       "minecraft:ambient_sound_interval": {
         "event_name": "ambient",
         "event_names": [
@@ -198,7 +246,7 @@
       },
       "minecraft:collision_box": {
         "width": 0.6,
-        "height": 0.8
+        "height": 1
       },
       "minecraft:nameable": {},
       "minecraft:health": {
@@ -222,6 +270,13 @@
       "minecraft:movement": {
         "value": 0.25
       },
+      // SWIM SPEED: water equivalent of the strider's lava_movement.
+      "minecraft:underwater_movement": {
+        "value": 0.25
+      },
+      "minecraft:water_movement": {
+        "drag_factor": 0.4
+      },
       "minecraft:damage_sensor": {
         "triggers": {
           "cause": "fall",
@@ -235,20 +290,53 @@
         "mass": 0.5
       },
       "minecraft:behavior.move_to_water": {
-        "priority": 3,
+        "priority": 6,
         "search_range": 32,
         "search_height": 8,
         "speed_multiplier": 1.2
       },
-      "minecraft:navigation.walk": {
-        "can_path_over_water": true,
-        "can_sink": false,
-        "can_swim": true,
-        "avoid_damage_blocks": true,
-        "using_door_annotation": true
+      // FLOAT: the vanilla boat's buoyant (1.26.30), but without waves.
+      // "waves" makes random big waves push the entity up (they look like jumps).
+      // If it feels too rigid, try "bobbing".
+      "minecraft:buoyant": {
+        "apply_gravity": true,
+        "base_buoyancy": 1.0,
+        // Lets the duck leave the water onto the shore without jumping (jumping is off in water).
+        "can_auto_step_from_liquid": true,
+        "liquid_blocks": [
+          "minecraft:water",
+          "minecraft:flowing_water"
+        ],
+        "movement_type": "none"
       },
+      // Navigation lives in the bs:on_land / bs:swimming groups (swapped by the environment_sensor below).
+      // Amphibious movement removed: it makes the mob walk on the bottom of the water.
+      // A mob can only have ONE movement control component.
       "minecraft:movement.basic": {},
-      "minecraft:jump.static": {},
+      // Switches between walking on land (bs:on_land) and swimming in water (bs:swimming).
+      // If the duck never jumps on land, replace "in_water" with "in_contact_with_water" in both filters.
+      "minecraft:environment_sensor": {
+        "triggers": [
+          {
+            "filters": {
+              "test": "in_water",
+              "subject": "self",
+              "operator": "==",
+              "value": true
+            },
+            "event": "bs:enter_water"
+          },
+          {
+            "filters": {
+              "test": "in_water",
+              "subject": "self",
+              "operator": "==",
+              "value": false
+            },
+            "event": "bs:exit_water"
+          }
+        ]
+      },
       "minecraft:can_climb": {},
       "minecraft:despawn": {
         "despawn_from_distance": {}
@@ -275,10 +363,7 @@
           "torchflower_seeds"
         ]
       },
-      "minecraft:behavior.random_stroll": {
-        "priority": 6,
-        "speed_multiplier": 1.0
-      },
+      // random_stroll now lives in the bs:on_land group (land only).
       "minecraft:behavior.look_at_player": {
         "priority": 7,
         "look_distance": 6.0,
@@ -287,7 +372,8 @@
       "minecraft:behavior.random_look_around": {
         "priority": 8
       },
-      "minecraft:physics": {},
+      "minecraft:physics": {
+      },
       "minecraft:pushable_by_entity": {},
       "minecraft:pushable_by_block": {},
       "minecraft:conditional_bandwidth_optimization": {},
@@ -298,8 +384,31 @@
     },
 
     "events": {
+      "bs:enter_water": {
+        "remove": {
+          "component_groups": ["bs:on_land"]
+        },
+        "add": {
+          "component_groups": ["bs:swimming"]
+        }
+      },
+      "bs:exit_water": {
+        "remove": {
+          "component_groups": ["bs:swimming"]
+        },
+        "add": {
+          "component_groups": ["bs:on_land"]
+        }
+      },
+
       "minecraft:entity_spawned": {
         "sequence": [
+          {
+            // Navigation comes from bs:on_land, so add it from the first tick (the sensor swaps it in water).
+            "add": {
+              "component_groups": ["bs:on_land"]
+            }
+          },
           {
             "randomize": [
               {
@@ -342,7 +451,7 @@
       "minecraft:entity_born": {
         "remove": {},
         "add": {
-          "component_groups": ["bs:duck_baby"]
+          "component_groups": ["bs:duck_baby", "bs:on_land"]
         },
         "trigger": "minecraft:randomize_sound_variant"
       },
