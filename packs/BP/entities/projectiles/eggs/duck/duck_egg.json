@@ -2,7 +2,8 @@
   "format_version": "1.26.50",
   "minecraft:entity": {
     "description": {
-      "identifier": "bs:duck_egg",
+      "identifier": "bs:duck_egg_projectile",
+      "runtime_identifier": "minecraft:snowball",
       "properties": {
         "minecraft:climate_variant": {
           "client_sync": true,
@@ -36,6 +37,7 @@
       "minecraft:physics": {},
       "minecraft:projectile": {
         "angle_offset": 0.0,
+        "shoot_sound": "random.bow",
         "on_hit": {
           "impact_damage": {
             "apply_knockback_to_blocking_targets": true,

@@ -266,6 +266,9 @@
       "path": "spawn_rules/mobs/hostile/bouldering_zombie.spawn.json"
     },
     {
+      "path": "spawn_rules/mobs/peaciful/duck/duck.json"
+    },
+    {
       "path": "structures/Untitled-1.json"
     },
     {

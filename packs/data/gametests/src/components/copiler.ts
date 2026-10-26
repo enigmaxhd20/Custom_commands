@@ -11,3 +11,4 @@ import './world/copiler';
 import './settings/copiler';
 import './tools/copiler';
 import './items/copiler';
+import './lingth/copiler';

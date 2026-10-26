@@ -118,8 +118,8 @@ bs.slider.floating-point.quick_settings=Decimal Digits Precision
 ## =============================================================================
 ## CHAT & ANNOUNCEMENTS
 ## =============================================================================
-bs.sendMessage.player.deathCount=Player %1$s died in %2$s%3$s
-bs.sendMessage.player.Spawn=Player %1$s spawned in %2$s%3$s
+bs.sendMessage.player.deathCount=%1$s died in %2$s%3$s
+bs.sendMessage.player.Spawn=%1$s spawned in %2$s%3$s
 
 ## =============================================================================
 ## WAILA SETTINGS

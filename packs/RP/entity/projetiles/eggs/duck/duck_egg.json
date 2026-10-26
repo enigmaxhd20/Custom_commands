@@ -2,7 +2,7 @@
   "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "bs:duck_egg",
+      "identifier": "bs:duck_egg_projectile",
       "materials": {
         "default": "egg"
       },
