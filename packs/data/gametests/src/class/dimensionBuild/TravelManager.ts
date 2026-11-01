@@ -29,6 +29,8 @@ const TRIGGER_DELAY_TICKS = 5;
 const ENTER_WAIT_CHUNK_TICKS = 200;
 const LEAVE_WAIT_CHUNK_TICKS = 300;
 /** Height the player waits at while the Overworld column loads (never near the world top: the real spot is found on the ground). */
+/** Most entities that can wait for one destination at the same time. */
+const FERRY_MAX_WAITERS = 4000;
 const LOADING_HEIGHT_Y = 100;
 const FREEZE_EXTRA_SAFETY_TICKS = 300;
 const UNSAFE_GROUND = new Set([
@@ -36,6 +38,12 @@ const UNSAFE_GROUND = new Set([
   "minecraft:magma", "minecraft:fire", "minecraft:soul_fire", "minecraft:cactus",
   "minecraft:sweet_berry_bush", "minecraft:powder_snow", "minecraft:campfire", "minecraft:soul_campfire",
 ]);
+
+interface FerryPrep { dim: Dimension; pin: Vec3; loaded: () => boolean; finish: () => Vec3 }
+interface FerryDest {
+  key: string; state: "preparing" | "ready" | "failed"; waiters: Entity[]; lastUse: number;
+  pin: string | undefined; to: Vec3 | undefined; dim: Dimension | undefined;
+}
 
 interface ReturnRecord { x: number; y: number; z: number; shrineX: number; shrineZ: number }
 interface Slot { hasItem(): boolean; typeId?: string; amount: number; setItem(item?: ItemStack): void }
@@ -282,25 +290,137 @@ export class TravelManager {
    */
   teleportEntity(entity: Entity, toCustom: boolean): boolean {
     try {
+      const id = String(entity.id);
+      if (this.ferried.has(id)) return false; // already waiting for its trip
       const { terrain } = this.d;
       const l = entity.location;
+      let dest: FerryDest;
       if (toCustom) {
-        const dest = world.getDimension(this.d.dimension.id);
         const m = terrain.overworldToDimension(l.x, l.z);
-        const shrine = terrain.findShrineNear(m.x, m.z);
-        if (!shrine) return false; // the portal on the other side does not exist yet
-        const at = terrain.planLanding(shrine.x, shrine.z);
-        if (!dest.getBlock({ x: Math.floor(at.x), y: at.groundY, z: Math.floor(at.z) })) return false; // not loaded
-        entity.teleport({ x: at.x, y: at.y, z: at.z }, { dimension: dest, checkForBlocks: false, keepVelocity: false });
-        return true;
+        const existing = terrain.findShrineNear(m.x, m.z);
+        const shrine = existing ?? terrain.dryPoint(m.x, m.z);
+        dest = this.ferryDest("c:" + shrine.x + "," + shrine.z, () => this.prepareCustomDest(shrine, !!existing));
+      } else {
+        const m = terrain.dimensionToOverworld(l.x, l.z);
+        dest = this.ferryDest("o:" + Math.floor(m.x / 8) + "," + Math.floor(m.z / 8), () => this.prepareOverworldDest(m));
       }
-      const ow = world.getDimension("minecraft:overworld");
-      const m = terrain.dimensionToOverworld(l.x, l.z);
-      const top = ow.getTopmostBlock({ x: m.x, z: m.z });
-      if (!top || top.isAir || top.isLiquid || top.y < -63 || top.y > 300) return false;
-      entity.teleport({ x: m.x + 0.5, y: top.y + 1.01, z: m.z + 0.5 }, { dimension: ow, checkForBlocks: false, keepVelocity: false });
+      if (dest.state === "failed") return false;
+      if (dest.waiters.length >= FERRY_MAX_WAITERS) return false;
+      this.ferried.add(id);
+      dest.waiters.push(entity);
+      dest.lastUse = system.currentTick;
+      this.startFerry();
       return true;
-    } catch { return false; }
+    } catch (err) { logError("entity portal", err); return false; }
+  }
+
+  // ---- entity ferry: many entities share ONE prepared destination and are sent a few per tick ----
+  private readonly ferried = new Set<string>();
+  private readonly ferryDests = new Map<string, FerryDest>();
+  private ferryTimer: number | undefined;
+  private ferryPins = 0;
+
+  private ferryDest(key: string, prepare: () => FerryPrep): FerryDest {
+    let d = this.ferryDests.get(key);
+    if (d && d.state === "failed" && system.currentTick - d.lastUse > 100) { this.ferryDests.delete(key); d = undefined; }
+    if (d) return d;
+    d = { key, state: "preparing", waiters: [], lastUse: system.currentTick, pin: undefined, to: undefined, dim: undefined };
+    this.ferryDests.set(key, d);
+    const dd = d, lim = this.d.portals.entityLimits;
+    let prep: FerryPrep;
+    try { prep = prepare(); } catch (err) { logError("entity destination", err); dd.state = "failed"; return dd; }
+    dd.dim = prep.dim;
+    dd.pin = this.pinForEntity(prep.dim, prep.pin.x, prep.pin.y, prep.pin.z);
+    this.waitFor(
+      () => prep.loaded(),
+      (ok) => {
+        try {
+          if (!ok) { dd.state = "failed"; return; }
+          dd.to = prep.finish();
+          dd.state = "ready";
+        } catch (err) { logError("entity destination", err); dd.state = "failed"; }
+      },
+      lim.waitTicks, 2,
+    );
+    return dd;
+  }
+
+  private prepareCustomDest(shrine: { x: number; z: number }, existing: boolean): FerryPrep {
+    const { terrain, portals } = this.d;
+    this.d.ensureReady();
+    const dest = world.getDimension(this.d.dimension.id);
+    const planned = terrain.planLanding(shrine.x, shrine.z);
+    return {
+      dim: dest, pin: { x: planned.x, y: planned.y, z: planned.z },
+      loaded: () => dest.getBlock({ x: Math.floor(planned.x), y: planned.groundY, z: Math.floor(planned.z) }) !== undefined,
+      finish: () => {
+        if (!existing) terrain.reserveShrine(shrine.x, shrine.z);
+        terrain.generateAround(dest, shrine.x, shrine.z);
+        const landing = existing ? terrain.planLanding(shrine.x, shrine.z) : terrain.buildShrine(dest, shrine.x, shrine.z);
+        terrain.ensureLandingPad(dest, landing);
+        portals.ensureShrinePortal(dest, shrine.x, landing.groundY, shrine.z);
+        this.saveShrines();
+        return portals.standInside(dest, { x: landing.x, y: landing.groundY, z: landing.z }) ?? { x: landing.x, y: landing.y, z: landing.z };
+      },
+    };
+  }
+
+  private prepareOverworldDest(m: { x: number; z: number }): FerryPrep {
+    const ow = world.getDimension("minecraft:overworld");
+    let found: Vec3 | undefined;
+    return {
+      dim: ow, pin: { x: m.x, y: LOADING_HEIGHT_Y, z: m.z },
+      loaded: () => { found = this.overworldSpot(ow, m.x, m.z); return found !== undefined; },
+      finish: () => this.d.portals.ensureOverworld(ow, found as Vec3).spot, // the Overworld portal (created when there is none)
+    };
+  }
+
+  private startFerry(): void {
+    if (this.ferryTimer !== undefined) return;
+    this.ferryTimer = system.runInterval(() => {
+      try { this.ferryStep(); } catch (err) { logError("entity ferry", err); }
+    }, 1);
+  }
+
+  private ferryStep(): void {
+    const now = system.currentTick, lim = this.d.portals.entityLimits;
+    let budget = lim.maxPerTick;
+    for (const [key, d] of this.ferryDests) {
+      if (d.state === "ready" && d.to && d.dim) {
+        while (budget > 0 && d.waiters.length > 0) {
+          const e = d.waiters.shift() as Entity;
+          budget--;
+          const id = String(e.id);
+          this.ferried.delete(id);
+          try {
+            if (!e.isValid) continue;
+            const to = { x: d.to.x + (Math.random() - 0.5) * 0.6, y: d.to.y, z: d.to.z + (Math.random() - 0.5) * 0.6 }; // spread: no stacking
+            e.teleport(to, { dimension: d.dim, checkForBlocks: false, keepVelocity: false });
+            this.d.portals.lockArrival(e);
+            d.lastUse = now;
+          } catch {}
+        }
+      } else if (d.state === "failed") {
+        for (const e of d.waiters) this.ferried.delete(String(e.id));
+        d.waiters.length = 0;
+      }
+      // a destination nobody has used for a while is released (its loaded area is removed)
+      if (d.waiters.length === 0 && d.state !== "preparing" && now - d.lastUse > lim.keepTicks) {
+        if (d.pin && d.dim) { try { d.dim.runCommand(`tickingarea remove ${d.pin}`); } catch {} }
+        this.ferryDests.delete(key);
+      }
+    }
+    if (this.ferryDests.size === 0 && this.ferryTimer !== undefined) { system.clearRun(this.ferryTimer); this.ferryTimer = undefined; }
+  }
+
+  /** A loaded area for an entity destination (removed with the destination). Returns its name. */
+  private pinForEntity(dim: Dimension, x: number, y: number, z: number): string | undefined {
+    const name = "pf_entity_" + (this.ferryPins++ % 6);
+    try {
+      try { dim.runCommand(`tickingarea remove ${name}`); } catch {}
+      dim.runCommand(`tickingarea add circle ${Math.floor(x)} ${Math.floor(Math.max(-60, Math.min(300, y)))} ${Math.floor(z)} 2 ${name} true`);
+      return name;
+    } catch (err) { logError("entity pin", err); return undefined; }
   }
 
   /** Direct teleport (portal with fixed coordinates): the player is put on the ground when it can be found. */
@@ -473,14 +593,13 @@ export class TravelManager {
     // Only reposition if the player really is misplaced (avoids a second camera jump)
     try {
       const loc = player.location;
+      // the player comes out INSIDE the portal block (and stays there without being sent back)
+      const inside = this.d.portals.standInside(dest, { x: landing.x, y: landing.groundY, z: landing.z });
+      const to = inside ?? { x: landing.x, y: landing.y, z: landing.z };
       const misplaced = this.dimOf(player) !== this.d.dimension.id ||
-        Math.hypot(loc.x - landing.x, loc.z - landing.z) > 3 || loc.y < landing.groundY - 1.5;
-      if (misplaced) {
-        player.teleport(
-          { x: landing.x, y: landing.y, z: landing.z },
-          { dimension: dest, checkForBlocks: false, keepVelocity: false },
-        );
-      }
+        Math.hypot(loc.x - to.x, loc.z - to.z) > 1.2 || Math.abs(loc.y - to.y) > 1.5;
+      if (misplaced) player.teleport(to, { dimension: dest, checkForBlocks: false, keepVelocity: false });
+      this.d.portals.lockArrival(player);
     } catch {}
 
     ambience.onEnter(player);
@@ -564,7 +683,7 @@ export class TravelManager {
     this.unpin(key);
     if (!player || !this.valid(player)) return;
     this.holdMode(player, false);
-    if (fadeOut) this.fade(player, 0, 0, this.d.loading.loadingScreen.fadeOutSeconds);
+    if (fadeOut && this.d.loading.loadingScreen.fade) this.fade(player, 0, 0, this.d.loading.loadingScreen.fadeOutSeconds);
   }
 
   // =========================================================================
@@ -616,7 +735,6 @@ export class TravelManager {
     this.d.terrain.endLoadingBoost();
     this.hideLoadingScreen(player, key, true);
     this.freeze(player, false);
-    this.d.terrain.shieldPlayer(player, 40); // no damage for 2 s after arriving
     this.d.ambience.setHolding(player, false);
     this.d.ambience.refreshLighting(player);
     this.d.ambience.scheduleMusic(player);
@@ -678,6 +796,7 @@ export class TravelManager {
           if (Math.abs(loc.y - spot.y) > 0.6 || Math.hypot(loc.x - spot.x, loc.z - spot.z) > 1.5) {
             player.teleport(spot, { dimension: ow, checkForBlocks: false, keepVelocity: false });
           }
+          this.d.portals.lockArrival(player); // the player stands inside the Overworld portal: no new trip until they step out
           ambience.onLeave(player, true); // fog / music are removed again now that the player is really in the Overworld
           this.hideLoadingScreen(player, key, true);
           this.freeze(player, false);

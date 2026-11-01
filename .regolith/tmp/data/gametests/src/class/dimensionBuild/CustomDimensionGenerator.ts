@@ -91,7 +91,7 @@ const LAYOUT_BLOCKS = [
   "minecraft:brown_concrete", "minecraft:green_concrete", "minecraft:red_concrete", "minecraft:black_concrete",
 ];
 /** Bump when the CODE that shapes trees changes. */
-const LAYOUT_CODE_REV = 9;
+const LAYOUT_CODE_REV = 10;
 /** A chunk whose trees wait for loaded neighbours is looked at again after this many ticks. */
 const TREE_WAIT_TICKS = 20;
 /** Written next to the chunk marker when the terrain is built but the trees are not placed yet. */
@@ -495,14 +495,6 @@ export class CustomDimensionGenerator {
   // Damage shield (no teleporting of players: a player inside a block is left where they are)
   // =========================================================================
 
-  /**
-   * Damage immunity for a short time (arrival, falling):
-   * Resistance V blocks all damage except void/kill, Slow Falling cancels fall damage.
-   */
-  shieldPlayer(player: Player, ticks = 100): void {
-    try { player.addEffect("resistance", ticks, { amplifier: 4, showParticles: false }); } catch {}
-    try { player.addEffect("slow_falling", ticks, { amplifier: 0, showParticles: false }); } catch {}
-  }
 
   // =========================================================================
   // Public: queries
@@ -703,17 +695,38 @@ export class CustomDimensionGenerator {
     let target: number;
     if (t <= 1) target = R.waterLevel - 1 - Math.round(R.depth * (1 - t * t));
     else target = Math.round(h + (R.waterLevel - 1 - h) * (1 - this.smoothstep(1, R.bankWidth, t)));
-    const lowered = Math.min(h, target);
-    return Math.max(this.floorY + 8, Math.round(h + (lowered - h) * fade));
+    let result = Math.min(h, target);
+    // islands: patches of the channel where the ground comes up above the water (never at the channel edge)
+    const I = R.islands;
+    if (I.enabled && t < 1) {
+      const v = this.noise.valueNoise(x * I.scale, z * I.scale, I.seed);
+      const lift = ((v - I.threshold) / (1 - I.threshold)) * this.smoothstep(1, 0.6, t);
+      if (lift > 0) result = Math.max(result, R.waterLevel - 2 + Math.round(lift * (I.height + 3)));
+    }
+    return Math.max(this.floorY + 8, Math.round(h + (result - h) * fade));
   }
 
   /** Distance from the river centre line in units of the channel half width (< 1 = inside the channel). */
   private riverT(x: number, z: number): number {
-    const R = this.d.rivers, W = R.warp;
+    const R = this.d.rivers, W = R.warp, V = R.widthVariation;
     const wx = (this.noise.valueNoise(x * W.scale, z * W.scale, W.seed) * 2 - 1) * W.amplitude / R.frequency;
     const wz = (this.noise.valueNoise(x * W.scale + 91.7, z * W.scale - 47.3, W.seed + 1) * 2 - 1) * W.amplitude / R.frequency;
     const n = this.noise.valueNoise((x + wx) * R.frequency, (z + wz) * R.frequency, R.seed);
-    return Math.abs(n * 2 - 1) / R.halfWidth;
+    const width = R.halfWidth * (1 + (this.noise.valueNoise(x * V.scale, z * V.scale, V.seed) * 2 - 1) * V.amount);
+    return Math.abs(n * 2 - 1) / width;
+  }
+
+  /** True when a river (channel or bank) is within `r` blocks of (x, z). Samples the centre and a ring. */
+  private riverNear(x: number, z: number, r: number): boolean {
+    const R = this.d.rivers;
+    if (!R.enabled) return false;
+    const lim = R.bankWidth + 0.8;
+    if (this.riverT(x, z) < lim) return true;
+    for (let a = 0; a < 12; a++) {
+      const ang = (a / 12) * Math.PI * 2;
+      if (this.riverT(x + Math.cos(ang) * r, z + Math.sin(ang) * r) < lim || this.riverT(x + Math.cos(ang) * r * 0.5, z + Math.sin(ang) * r * 0.5) < lim) return true;
+    }
+    return false;
   }
 
   /** A point on dry ground at or near (x, z): new shrines are never built inside a river. Deterministic. */
@@ -1038,6 +1051,7 @@ export class CustomDimensionGenerator {
     }
 
     // merge the spans of every column (overlapping or touching spans become one) and cut them at the surface
+    const riverOn = this.d.rivers.enabled;
     for (let col = 0; col < CH * CH; col++) {
       const list = cm.spans[col];
       if (!list) continue;
@@ -1048,7 +1062,9 @@ export class CustomDimensionGenerator {
         while (k >= 0 && list[2 * k] > lo) { list[2 * k + 2] = list[2 * k]; list[2 * k + 3] = list[2 * k + 1]; k--; }
         list[2 * k + 2] = lo; list[2 * k + 3] = hi;
       }
-      const cut = h[col] + 1;
+      let cut = h[col] + 1;
+      // never a cave in or beside a river: the bed stays sealed (no holes in the water)
+      if (riverOn && this.riverT(ox + (col >> 4), oz + (col & 15)) < this.d.rivers.bankWidth + 0.5) cut = Math.min(cut, h[col] - 4);
       const merged: number[] = [];
       let curLo = list[0], curHi = list[1];
       for (let i = 1; i < n; i++) {
@@ -1481,6 +1497,7 @@ export class CustomDimensionGenerator {
     const radius = P.radius.min + Math.floor(this.noise.hash2(cx, cz, seed + 1) * P.radius.variance);
     const stoneRadius = radius + P.stonePad, outerRadius = radius + P.outerPad;
     const reach = Math.ceil(outerRadius);
+    if (this.riverNear(cx, cz, reach + 2)) return undefined; // lava never touches a river
     let minY = Infinity, maxY = -Infinity;
     for (let dx = -reach; dx <= reach; dx++) {
       for (let dz = -reach; dz <= reach; dz++) {
@@ -1727,6 +1744,69 @@ export class CustomDimensionGenerator {
     return this.treeReach;
   }
   private treeReach = -1;
+  /** Resolves a block permutation (states), or undefined when the game does not accept them. */
+  private resolvePerm(typeId: string, states?: Record<string, string | number | boolean>): BlockPermutation | undefined {
+    try { return BlockPermutation.resolve(typeId, states); } catch { return undefined; }
+  }
+
+  private setPerm(dimension: Dimension, x: number, y: number, z: number, typeId: string, states?: Record<string, string | number | boolean>): boolean {
+    try {
+      const b = dimension.getBlock({ x, y, z });
+      if (!b) return false;
+      const perm = states ? this.resolvePerm(typeId, states) : undefined;
+      if (perm) b.setPermutation(perm); else b.setType(typeId);
+      return true;
+    } catch { return false; }
+  }
+
+  /**
+   * Details after the game placed a tree: a creaking heart inside the trunk (the heart spawns the Creaking of the Pale
+   * Garden) and pale hanging moss under the leaves. Positions only depend on the spot, the blocks are read from the tree.
+   */
+  private decorateTree(dimension: Dimension, spot: TreeSpot, T: TreeJson): void {
+    const D = T.details;
+    if (!D) return;
+    const logId = this.id(T.blocks.log), leafId = this.id(T.blocks.leaves), mossId = this.id(T.blocks.hangingMoss), heartId = this.id(T.blocks.heart);
+    const base = this.topYAt(spot.x, spot.z) + 1;
+    const at = (x: number, y: number, z: number): string | undefined => this.blockTypeId(dimension, { x, y, z });
+    const hs = (n: number): number => this.noise.hash3(spot.x, spot.z, n, 1301);
+
+    const H = D.heart;
+    if (H && hs(1) < H.chance) {
+      // a trunk cell with logs above and below (the heart must be enclosed by logs); an existing heart is enough
+      const cand: Vec3[] = [];
+      let has = false;
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        for (let y = base + H.minHeight; y <= base + H.maxHeight; y++) {
+          const t = at(spot.x + dx, y, spot.z + dz);
+          if (t === heartId) has = true;
+          if (t === logId && at(spot.x + dx, y - 1, spot.z + dz) === logId && at(spot.x + dx, y + 1, spot.z + dz) === logId) cand.push({ x: spot.x + dx, y, z: spot.z + dz });
+        }
+      }
+      if (!has && cand.length > 0) {
+        const c = cand[Math.floor(hs(2) * cand.length) % cand.length];
+        this.setPerm(dimension, c.x, c.y, c.z, heartId, H.states);
+      }
+    }
+
+    const M = D.moss;
+    if (M) {
+      for (let i = 0; i < M.columns; i++) {
+        const x = spot.x + Math.round((hs(10 + i) * 2 - 1) * M.radius), z = spot.z + Math.round((hs(40 + i) * 2 - 1) * M.radius);
+        // the lowest leaf of the column that has air under it
+        let leafY = -1;
+        for (let y = base + M.minHeight; y <= base + M.maxHeight; y++) {
+          if (at(x, y, z) === leafId && at(x, y - 1, z) === this.airId) { leafY = y; break; }
+        }
+        if (leafY < 0) continue;
+        const len = M.minLength + Math.floor(hs(70 + i) * (M.maxLength - M.minLength + 1));
+        let n = 0;
+        while (n < len && at(x, leafY - 1 - n, z) === this.airId) n++;
+        for (let k = 0; k < n; k++) this.setPerm(dimension, x, leafY - 1 - k, z, mossId, { tip: k === n - 1 });
+      }
+    }
+  }
+
   /** Feature ids that worked / failed (the game decides which names exist). */
   private featureOk = new Map<string, string>();
   private readonly featureBad = new Set<string>();
@@ -1735,19 +1815,25 @@ export class CustomDimensionGenerator {
    * Places the tree of a spot with the GAME's own feature (`Dimension.placeFeature`): the game builds the whole tree.
    * "ok" = placed or nothing more to try; "wait" = a chunk it needs is not loaded yet.
    */
-  private placeTree(dimension: Dimension, spot: TreeSpot): "ok" | "wait" {
+  private placeTree(dimension: Dimension, spot: TreeSpot): "placed" | "none" | "wait" {
     const T = this.d.trees[spot.structure];
-    if (!T) return "ok";
+    if (!T) return "none";
     const loc = { x: spot.x, y: this.topYAt(spot.x, spot.z) + 1, z: spot.z };
+    // a tree that is already there (the chunk is being finished again) is not placed twice
+    const logId = this.id(T.blocks.log);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      if (this.blockTypeId(dimension, { x: loc.x + dx, y: loc.y, z: loc.z + dz }) === logId) return "none";
+    }
     const known = this.featureOk.get(T.id);
     const list = known ? [known] : [T.feature, ...(T.fallbackFeatures ?? [])];
     let lastErr = "";
     for (const name of list) {
       if (this.featureBad.has(name)) continue;
       try {
-        (dimension as unknown as { placeFeature(n: string, l: Vec3, t?: boolean): boolean }).placeFeature(name, loc, false);
+        const placed = (dimension as unknown as { placeFeature(n: string, l: Vec3, t?: boolean): boolean }).placeFeature(name, loc, false);
         this.featureOk.set(T.id, name);
-        return "ok";
+        if (placed !== false) this.decorateTree(dimension, spot, T);
+        return placed === false ? "none" : "placed";
       } catch (err) {
         let msg = "";
         try { msg = String((err as { message?: unknown })?.message ?? err); } catch { msg = "unknown"; }
@@ -1757,7 +1843,7 @@ export class CustomDimensionGenerator {
       }
     }
     if (!known) this.warnOnce("feature:" + T.id, `no tree feature of "${T.id}" could be placed (${lastErr}); set "feature" / "fallbackFeatures" in the tree JSON to a feature id that exists in your game`);
-    return "ok";
+    return "none";
   }
 
   // =========================================================================

@@ -126,8 +126,8 @@ portals.watch({
   busy: (player) => !worldReady || travel.isTraveling(player),
 });
 
-// a broken frame block breaks the portal (player or explosion)
-portals.watchBreaks();
+// frame events: a broken frame breaks the portal; flint and steel lights a complete frame
+portals.watchWorld();
 
 // ---- startup / events ----------------------------------------------------
 

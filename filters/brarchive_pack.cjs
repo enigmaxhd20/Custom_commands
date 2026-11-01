@@ -73,6 +73,7 @@ const registry = settings.registry ?? [
   "dimensions",
   "trading",
   "spawn_rules",
+  "shapes",
   // RP resources
   "animation_controllers",
   "animations",

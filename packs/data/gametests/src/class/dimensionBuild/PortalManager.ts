@@ -1,7 +1,7 @@
 import { BlockPermutation, BlockVolume, system, world } from "@minecraft/server";
 import type { Dimension, Player } from "@minecraft/server";
 import { logError } from "./log";
-import { portalComponentActive } from "./PortalComponent";
+import { isCreative, lockPortalArrival, portalComponentActive } from "./PortalComponent";
 import type { PortalJson, Vec3 } from "./types";
 
 // ===========================================================================
@@ -62,57 +62,239 @@ export class PortalManager {
   }
 
   // =========================================================================
-  // Breaking the frame breaks the portal
+  // Frame events: breaking the frame breaks the portal, flint and steel lights it
+  //   Event driven and cheap: nothing runs unless a block of the FRAME type is removed / moved / clicked.
   // =========================================================================
 
-  /** Subscribes to the events that remove blocks (a player breaking one, an explosion). Call once. */
-  watchBreaks(): void {
-    if (this.breaksWatched || !this.enabled) return;
-    this.breaksWatched = true;
-    type Ev = { block?: { dimension: Dimension; location: Vec3 }; dimension?: Dimension };
-    const hook = (source: unknown, name: string): void => {
-      const e = (source as Record<string, { subscribe?: (cb: (ev: Ev) => void) => unknown } | undefined>)[name];
-      if (!e || typeof e.subscribe !== "function") return;
-      e.subscribe((ev) => {
-        try {
-          const block = ev.block;
-          if (!block) return;
-          const dim = block.dimension ?? ev.dimension;
-          if (!dim || !this.inScope(dim.id)) return;
-          const l = block.location;
-          system.run(() => { try { this.collapseNear(dim, l.x, l.y, l.z); } catch (err) { logError("portal collapse", err); } });
-        } catch (err) { logError("portal break event", err); }
-      });
-    };
-    hook(world.afterEvents, "playerBreakBlock");
-    hook(world.afterEvents, "blockExplode");
+  // ---- portal blocks placed by a player are never removed by the structure checks ----
+  private placed: Set<string> | undefined;
+  private saveTimer: number | undefined;
+  private static readonly PLACED_KEY = "paleforest:player_portal_blocks";
+  private static readonly PLACED_MAX = 1000;
+
+  private placedSet(): Set<string> {
+    if (this.placed) return this.placed;
+    this.placed = new Set<string>();
+    try {
+      const raw = world.getDynamicProperty(PortalManager.PLACED_KEY);
+      if (typeof raw === "string") for (const k of JSON.parse(raw) as string[]) this.placed.add(k);
+    } catch {}
+    return this.placed;
   }
-  private breaksWatched = false;
+  private pkey(dim: Dimension, x: number, y: number, z: number): string { return dim.id + "|" + Math.floor(x) + "," + Math.floor(y) + "," + Math.floor(z); }
+  private isPlayerPlaced(dim: Dimension, x: number, y: number, z: number): boolean { return this.placedSet().has(this.pkey(dim, x, y, z)); }
+  private markPlaced(dim: Dimension, x: number, y: number, z: number, on: boolean): void {
+    const set = this.placedSet(), k = this.pkey(dim, x, y, z);
+    if (on) { set.delete(k); set.add(k); while (set.size > PortalManager.PLACED_MAX) set.delete(set.values().next().value as string); }
+    else if (!set.delete(k)) return;
+    if (this.saveTimer !== undefined) return;
+    this.saveTimer = system.runTimeout(() => {
+      this.saveTimer = undefined;
+      try { world.setDynamicProperty(PortalManager.PLACED_KEY, JSON.stringify([...this.placedSet()])); } catch {}
+    }, 40);
+  }
+
+  /** Subscribes to the world events (once): frame removed by a player / explosion / piston, flint and steel on a frame. */
+  watchWorld(): void {
+    if (this.eventsWatched || !this.enabled) return;
+    this.eventsWatched = true;
+    const frame = this.cfg.frame;
+    const sub = (source: unknown, name: string, cb: (ev: Record<string, unknown>) => void): void => {
+      const e = (source as Record<string, { subscribe?: (f: (ev: Record<string, unknown>) => void) => unknown } | undefined>)[name];
+      if (e && typeof e.subscribe === "function") e.subscribe((ev) => { try { cb(ev); } catch (err) { logError("portal " + name, err); } });
+    };
+    type B = { dimension: Dimension; location: Vec3 };
+    const check = (block: B | undefined, permKey: string, ev: Record<string, unknown>): void => {
+      if (!block) return;
+      const perm = ev[permKey] as { type?: { id?: string } } | undefined;
+      if (perm?.type?.id !== frame) return; // only a removed FRAME block can break a portal
+      const dim = block.dimension;
+      if (!dim || !this.inScope(dim.id)) return;
+      const l = block.location;
+      system.run(() => this.collapseNear(dim, l.x, l.y, l.z));
+    };
+    // a portal block put down by a player stays: it is never removed by the checks
+    sub(world.afterEvents, "playerPlaceBlock", (ev) => {
+      const block = ev.block as (B & { typeId: string }) | undefined;
+      if (block && block.typeId === this.cfg.block) this.markPlaced(block.dimension, block.location.x, block.location.y, block.location.z, true);
+    });
+    // a portal block that is removed takes the rest of its portal with it (like the Nether)
+    const portalGone = (block: B | undefined, permKey: string, ev: Record<string, unknown>): void => {
+      if (!block) return;
+      const perm = ev[permKey] as { type?: { id?: string } } | undefined;
+      if (perm?.type?.id !== this.cfg.block) return;
+      const dim = block.dimension;
+      if (!dim || !this.inScope(dim.id)) return;
+      const l = block.location;
+      this.markPlaced(dim, l.x, l.y, l.z, false);
+      system.run(() => this.breakNeighbourPortals(dim, l.x, l.y, l.z));
+    };
+    sub(world.afterEvents, "playerBreakBlock", (ev) => portalGone(ev.block as B | undefined, "brokenBlockPermutation", ev));
+    sub(world.afterEvents, "blockExplode", (ev) => portalGone(ev.block as B | undefined, "explodedBlockPermutation", ev));
+    sub(world.afterEvents, "playerBreakBlock", (ev) => check(ev.block as B | undefined, "brokenBlockPermutation", ev));
+    sub(world.afterEvents, "blockExplode", (ev) => check(ev.block as B | undefined, "explodedBlockPermutation", ev));
+    sub(world.afterEvents, "pistonActivate", (ev) => {
+      const piston = ev.piston as { getAttachedBlocks?: () => B[]; block?: B } | undefined;
+      let list: B[] = [];
+      try { list = piston?.getAttachedBlocks?.() ?? []; } catch {}
+      const moved = list.filter((b) => { try { return (b as unknown as { typeId: string }).typeId === frame; } catch { return false; } });
+      if (moved.length === 0) return; // no frame block moves: nothing to do
+      const dim = piston?.block?.dimension;
+      if (!dim || !this.inScope(dim.id)) return;
+      // a moved frame block left the cell next to it (one step away): check around the old and the new cell
+      system.runTimeout(() => {
+        for (const b of moved) {
+          for (const [dx, dy, dz] of [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+            try { this.collapseNear(dim, b.location.x + dx, b.location.y + dy, b.location.z + dz); } catch {}
+          }
+        }
+      }, 2);
+    });
+    // flint and steel on a frame block lights a complete frame
+    const item = this.cfg.ignite?.item ?? "minecraft:flint_and_steel";
+    if (this.cfg.ignite?.enabled !== false) {
+      sub(world.beforeEvents, "playerInteractWithBlock", (ev) => {
+        const block = ev.block as (B & { typeId: string }) | undefined;
+        const stack = ev.itemStack as { typeId?: string } | undefined;
+        if (!block || stack?.typeId !== item || block.typeId !== frame || ev.isFirstEvent === false) return;
+        if (!this.inScope(block.dimension.id)) return;
+        const found = this.findFrameFor(block.dimension, block.location);
+        if (!found) return; // not a complete frame: the flint and steel behaves as usual
+        ev.cancel = true;
+        const dim = block.dimension, player = ev.player as Player;
+        system.run(() => this.light(dim, found, player));
+      });
+    }
+  }
+  private eventsWatched = false;
+
+  /** Old name, kept so existing callers still work. */
+  watchBreaks(): void { this.watchWorld(); }
 
   private typeAt(dim: Dimension, x: number, y: number, z: number): string | undefined | null {
     if (y < WORLD_MIN_Y || y > WORLD_MAX_Y) return undefined;
     try { const b = dim.getBlock({ x, y, z }); return b ? b.typeId : null; } catch { return null; } // null = not loaded
   }
 
-  /** Portal blocks next to a removed block: every portal that lost a frame block disappears. */
-  collapseNear(dim: Dimension, x: number, y: number, z: number): void {
+  /** The cells a portal frame of the given interior needs: columns left / right, bottom / top row (corners are not needed). */
+  private frameCells(i: { alongX: boolean; a: number; y: number; p: number; w: number; h: number }): Vec3[] {
+    const out: Vec3[] = [];
+    const at = (a: number, y: number): Vec3 => (i.alongX ? { x: a, y, z: i.p } : { x: i.p, y, z: a });
+    for (let y = i.y; y < i.y + i.h; y++) out.push(at(i.a - 1, y), at(i.a + i.w, y));
+    for (let a = i.a; a < i.a + i.w; a++) out.push(at(a, i.y - 1), at(a, i.y + i.h));
+    return out;
+  }
+
+  /** Portal sizes: only a minimum (like the Nether, which also has a large maximum). */
+  private get sizeLimits(): { minW: number; minH: number; maxW: number; maxH: number } {
+    const c = this.cfg;
+    return { minW: Math.max(1, c.minWidth ?? c.width), minH: Math.max(2, c.minHeight ?? c.height), maxW: Math.max(1, c.maxWidth ?? 32), maxH: Math.max(2, c.maxHeight ?? 32) };
+  }
+
+  /**
+   * A complete frame of any size >= the minimum around free space, with `at` as one of its frame blocks. The inside is found by filling
+   * the free cells next to `at` inside the plane; it must be a full rectangle surrounded by frame blocks (corners are not needed).
+   */
+  private findFrameFor(dim: Dimension, at: Vec3): { alongX: boolean; a: number; y: number; p: number; w: number; h: number } | undefined {
+    const L = this.sizeLimits;
+    const maxCells = L.maxW * L.maxH;
+    for (const alongX of [true, false]) {
+      const p = alongX ? at.z : at.x, a = alongX ? at.x : at.z;
+      const starts: Array<[number, number]> = [[a + 1, at.y], [a - 1, at.y], [a, at.y + 1], [a, at.y - 1]];
+      for (const [sa, sy] of starts) {
+        if (this.typeAt(dim, alongX ? sa : p, sy, alongX ? p : sa) !== "minecraft:air") continue;
+        const seen = new Set<string>([sa + "," + sy]), queue: Array<[number, number]> = [[sa, sy]];
+        let a0 = sa, a1 = sa, y0 = sy, y1 = sy, ok = true;
+        while (queue.length > 0 && ok) {
+          const [ca, cy] = queue.pop() as [number, number];
+          for (const [da, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const na = ca + da, ny = cy + dy, k = na + "," + ny;
+            if (seen.has(k)) continue;
+            if (this.typeAt(dim, alongX ? na : p, ny, alongX ? p : na) !== "minecraft:air") continue;
+            seen.add(k);
+            if (seen.size > maxCells) { ok = false; break; }
+            a0 = Math.min(a0, na); a1 = Math.max(a1, na); y0 = Math.min(y0, ny); y1 = Math.max(y1, ny);
+            if (a1 - a0 + 1 > L.maxW || y1 - y0 + 1 > L.maxH) { ok = false; break; }
+            queue.push([na, ny]);
+          }
+        }
+        const w = a1 - a0 + 1, h = y1 - y0 + 1;
+        if (!ok || seen.size !== w * h || w < L.minW || h < L.minH) continue;
+        const cand = { alongX, a: a0, y: y0, p, w, h };
+        const cells = this.frameCells(cand);
+        if (!cells.some((c) => c.x === at.x && c.y === at.y && c.z === at.z)) continue;
+        if (cells.every((c) => this.typeAt(dim, c.x, c.y, c.z) === this.cfg.frame)) return cand;
+      }
+    }
+    return undefined;
+  }
+
+  private light(dim: Dimension, f: { alongX: boolean; a: number; y: number; p: number; w: number; h: number }, player: Player): void {
+    let perm: BlockPermutation | undefined;
+    for (const states of [{ "minecraft:cardinal_direction": f.alongX ? "north" : "east" }, {}] as Array<Record<string, string>>) {
+      try { perm = BlockPermutation.resolve(this.cfg.block, states); break; } catch {}
+    }
+    for (let k = 0; k < f.w; k++) {
+      const a = f.a + k;
+      this.fill(dim, f.alongX ? a : f.p, f.y, f.alongX ? f.p : a, f.alongX ? a : f.p, f.y + f.h - 1, f.alongX ? f.p : a, perm ?? this.cfg.block);
+    }
+    try { dim.playSound(this.cfg.ignite?.sound ?? "fire.ignite", { x: f.alongX ? f.a + f.w / 2 : f.p + 0.5, y: f.y + 1, z: f.alongX ? f.p + 0.5 : f.a + f.w / 2 }); } catch {}
+    // the flint and steel loses one use
+    try {
+      const inv = (player as unknown as { getComponent(id: string): { container?: { getItem(i: number): { getComponent(id: string): { damage: number; maxDurability?: number } | undefined } | undefined; setItem(i: number, it: unknown): void } } | undefined }).getComponent("minecraft:inventory");
+      const slot = (player as unknown as { selectedSlotIndex: number }).selectedSlotIndex;
+      const it = inv?.container?.getItem(slot);
+      const dur = it?.getComponent("minecraft:durability");
+      if (it && dur) {
+        dur.damage += 1;
+        inv?.container?.setItem(slot, dur.maxDurability !== undefined && dur.damage >= dur.maxDurability ? undefined : it);
+      }
+    } catch {}
+  }
+
+  /** Portal blocks that touch the cell (x, y, z): their whole portals are removed. */
+  breakNeighbourPortals(dim: Dimension, x: number, y: number, z: number): void {
     const seen = new Set<string>();
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+    for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
       const cx = Math.floor(x) + dx, cy = Math.floor(y) + dy, cz = Math.floor(z) + dz;
       if (seen.has(cx + "," + cy + "," + cz) || this.typeAt(dim, cx, cy, cz) !== this.cfg.block) continue;
-      const cells = this.portalCluster(dim, cx, cy, cz);
+      const cells = this.portalCluster(dim, cx, cy, cz, this.portalPlane(dim, cx, cy, cz));
       for (const c of cells) seen.add(c.x + "," + c.y + "," + c.z);
-      if (!this.frameIntact(dim, cells)) this.breakPortal(dim, cells);
+      this.breakPortal(dim, cells);
     }
   }
 
-  /** Connected portal blocks (6 neighbours), at most 256. */
-  private portalCluster(dim: Dimension, x: number, y: number, z: number): Vec3[] {
+  /** Portals next to a removed frame block: each one whose frame is now incomplete disappears (only that portal). */
+  collapseNear(dim: Dimension, x: number, y: number, z: number): void {
+    const seen = new Set<string>();
+    for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      const cx = Math.floor(x) + dx, cy = Math.floor(y) + dy, cz = Math.floor(z) + dz;
+      if (seen.has(cx + "," + cy + "," + cz) || this.typeAt(dim, cx, cy, cz) !== this.cfg.block) continue;
+      const plane = this.portalPlane(dim, cx, cy, cz);
+      const cells = this.portalCluster(dim, cx, cy, cz, plane);
+      for (const c of cells) seen.add(c.x + "," + c.y + "," + c.z);
+      if (!this.frameIntact(dim, cells, plane)) this.breakPortal(dim, cells);
+    }
+  }
+
+  /** "x" = the portal plane runs along X (constant z), "z" = along Z (constant x). */
+  private portalPlane(dim: Dimension, x: number, y: number, z: number): "x" | "z" {
+    const is = (px: number, pz: number, t: string): boolean => this.typeAt(dim, px, y, pz) === t;
+    if (is(x + 1, z, this.cfg.block) || is(x - 1, z, this.cfg.block)) return "x";
+    if (is(x, z + 1, this.cfg.block) || is(x, z - 1, this.cfg.block)) return "z";
+    if (is(x + 1, z, this.cfg.frame) || is(x - 1, z, this.cfg.frame)) return "x";
+    if (is(x, z + 1, this.cfg.frame) || is(x, z - 1, this.cfg.frame)) return "z";
+    return "x";
+  }
+
+  /** Portal blocks connected IN THE PORTAL'S OWN PLANE (sides, up, down): a portal standing in front of or behind it is never part of it. */
+  private portalCluster(dim: Dimension, x: number, y: number, z: number, plane: "x" | "z"): Vec3[] {
     const out: Vec3[] = [], seen = new Set<string>([x + "," + y + "," + z]), queue: Vec3[] = [{ x, y, z }];
+    const dirs = plane === "x" ? [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]] : [[0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0]];
     while (queue.length > 0 && out.length < 256) {
       const c = queue.pop() as Vec3;
       out.push(c);
-      for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      for (const [dx, dy, dz] of dirs) {
         const n = { x: c.x + dx, y: c.y + dy, z: c.z + dz }, k = n.x + "," + n.y + "," + n.z;
         if (seen.has(k) || this.typeAt(dim, n.x, n.y, n.z) !== this.cfg.block) continue;
         seen.add(k); queue.push(n);
@@ -121,22 +303,14 @@ export class PortalManager {
     return out;
   }
 
-  /** The frame of the portal made of `cells`: left / right columns, bottom / top rows (corners are not needed). Unloaded cells count as intact. */
-  private frameIntact(dim: Dimension, cells: Vec3[]): boolean {
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-    for (const c of cells) {
-      x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z);
-    }
-    const alongX = z0 === z1; // the portal plane is a row of constant z (as build() makes it); otherwise constant x
-    const need: Vec3[] = [];
-    for (let y = y0; y <= y1; y++) {
-      if (alongX) { need.push({ x: x0 - 1, y, z: z0 }, { x: x1 + 1, y, z: z0 }); }
-      else { need.push({ x: x0, y, z: z0 - 1 }, { x: x0, y, z: z1 + 1 }); }
-    }
-    if (alongX) for (let x = x0; x <= x1; x++) need.push({ x, y: y0 - 1, z: z0 }, { x, y: y1 + 1, z: z0 });
-    else for (let z = z0; z <= z1; z++) need.push({ x: x0, y: y0 - 1, z }, { x: x0, y: y1 + 1, z });
-    for (const n of need) {
-      const t = this.typeAt(dim, n.x, n.y, n.z);
+  /** The frame of the portal made of `cells`. Unloaded cells count as intact. */
+  private frameIntact(dim: Dimension, cells: Vec3[], plane: "x" | "z"): boolean {
+    let a0 = Infinity, a1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const alongX = plane === "x";
+    for (const c of cells) { const a = alongX ? c.x : c.z; a0 = Math.min(a0, a); a1 = Math.max(a1, a); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); }
+    const p = alongX ? cells[0].z : cells[0].x;
+    for (const c of this.frameCells({ alongX, a: a0, y: y0, p, w: a1 - a0 + 1, h: y1 - y0 + 1 })) {
+      const t = this.typeAt(dim, c.x, c.y, c.z);
       if (t === null || t === undefined) continue;
       if (t !== this.cfg.frame) return false;
     }
@@ -144,10 +318,12 @@ export class PortalManager {
   }
 
   private breakPortal(dim: Dimension, cells: Vec3[]): void {
+    cells = cells.filter((c) => !this.isPlayerPlaced(dim, c.x, c.y, c.z)); // blocks placed by a player stay
+    if (cells.length === 0) return;
     for (const c of cells) {
       try { dim.setBlockType({ x: c.x, y: c.y, z: c.z }, "minecraft:air"); } catch (err) { logError("portal break", err); }
     }
-    try { dim.playSound("random.glass", { x: cells[0].x + 0.5, y: cells[0].y + 0.5, z: cells[0].z + 0.5 }); } catch {}
+    try { dim.playSound(this.cfg.ignite?.breakSound ?? "random.glass", { x: cells[0].x + 0.5, y: cells[0].y + 0.5, z: cells[0].z + 0.5 }); } catch {}
   }
 
   /** Forgets a player that left the game. */
@@ -186,7 +362,7 @@ export class PortalManager {
         const before = this.stay.get(key) ?? 0;
         const stay = before + PortalManager.STEP;
         this.stay.set(key, stay);
-        const need = Math.max(PortalManager.STEP, this.cfg.stayTicks);
+        const need = isCreative(player) ? PortalManager.STEP : Math.max(PortalManager.STEP, this.cfg.stayTicks); // creative: at once
         if (before === 0) this.playSound(player);
         this.particles(player);
         this.shake(player, key, Math.min(1, stay / need));
@@ -323,6 +499,34 @@ export class PortalManager {
     return unloaded ? { kind: "unloaded" } : { kind: "none" };
   }
 
+  /** Limits of the entity ferry (portal.json -> entities). */
+  get entityLimits(): { maxPerTick: number; waitTicks: number; keepTicks: number } {
+    const e = this.cfg.entities ?? {};
+    return { maxPerTick: Math.max(1, e.maxPerTick ?? 12), waitTicks: Math.max(20, e.waitTicks ?? 200), keepTicks: Math.max(20, e.keepTicks ?? 200) };
+  }
+
+  /** Marks a player / entity that just came out of a portal: it is not sent again until it has left the portal block. */
+  lockArrival(target: { id: string | number }): void {
+    const id = String(target.id);
+    this.lock.add(id); // the position watcher
+    lockPortalArrival(id); // the block component
+  }
+
+  /** The middle of the bottom row of the portal that is near `near` (the place to stand INSIDE it), or undefined. */
+  standInside(dim: Dimension, near: Vec3): Vec3 | undefined {
+    const bx = Math.floor(near.x), by = Math.floor(near.y), bz = Math.floor(near.z);
+    for (let dy = -1; dy <= 4; dy++) for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+      const x = bx + dx, y = by + dy, z = bz + dz;
+      if (this.typeAt(dim, x, y, z) !== this.cfg.block) continue;
+      const cells = this.portalCluster(dim, x, y, z, this.portalPlane(dim, x, y, z));
+      const y0 = Math.min(...cells.map((c) => c.y));
+      const row = cells.filter((c) => c.y === y0);
+      const cx = row.reduce((n, c) => n + c.x, 0) / row.length + 0.5, cz = row.reduce((n, c) => n + c.z, 0) / row.length + 0.5;
+      return { x: cx, y: y0 + 0.05, z: cz };
+    }
+    return undefined;
+  }
+
   /** A free cell in front of (or behind) the portal block, along the normal of its plane. */
   private standingSpot(dim: Dimension, at: Vec3): Vec3 | undefined {
     let state: unknown;
@@ -352,7 +556,7 @@ export class PortalManager {
     try {
       if (!this.enabled) return { spot, created: false };
       const res = this.findNear(dim, spot.x, spot.y, spot.z);
-      if (res.kind === "found") return { spot: this.standingSpot(dim, res.at) ?? spot, created: false };
+      if (res.kind === "found") return { spot: this.standInside(dim, res.at) ?? this.standingSpot(dim, res.at) ?? spot, created: false };
       // "unloaded" (part of the search area is not loaded) still builds: the player is standing here, so this spot is loaded
       if (!this.cfg.overworld.createIfMissing) return { spot, created: false };
 
@@ -360,7 +564,7 @@ export class PortalManager {
       const bx = Math.floor(spot.x), bz = Math.floor(spot.z), groundY = Math.floor(spot.y) - 1;
       if (groundY < WORLD_MIN_Y || groundY + this.cfg.height + 3 > WORLD_MAX_Y) return { spot, created: false };
       if (!this.build(dim, bx, groundY, bz, true)) return { spot, created: false };
-      return { spot: { x: bx + w / 2, y: groundY + 1.05, z: bz + 1.5 }, created: true };
+      return { spot: this.standInside(dim, { x: bx, y: groundY + 1, z: bz }) ?? { x: bx + w / 2, y: groundY + 1.05, z: bz + 1.5 }, created: true };
     } catch (err) {
       logError("overworld portal", err);
       return { spot, created: false };

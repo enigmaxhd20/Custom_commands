@@ -1,0 +1,23 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.duck.flap": {
+      "initial_state": "grounded",
+      "states": {
+        "grounded": {
+          "transitions": [
+            { "flapping": "!query.is_on_ground && !query.is_in_water" }
+          ],
+          "blend_transition": 0.1
+        },
+        "flapping": {
+          "animations": ["flap"],
+          "transitions": [
+            { "grounded": "query.is_on_ground || query.is_in_water" }
+          ],
+          "blend_transition": 0.1
+        }
+      }
+    }
+  }
+}

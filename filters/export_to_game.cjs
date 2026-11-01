@@ -4,37 +4,14 @@ const path = require('path');
 const cwdBP = path.resolve(process.cwd(), 'BP');
 const cwdRP = path.resolve(process.cwd(), 'RP');
 
+const projectConfig = JSON.parse(
+  fs
+    .readFileSync(path.resolve(__dirname, '..', 'config.json'), 'utf8')
+    .replace(/^\uFEFF/, ''),
+);
 const projectRoot = path.resolve(__dirname, '..', '..');
 const projectWT = path.join(projectRoot, 'WT');
 const projectSP = path.join(projectRoot, 'SP');
-
-const manifest = JSON.parse(
-  fs
-    .readFileSync(path.join(cwdBP, 'manifest.json'), 'utf8')
-    .replace(/^\uFEFF/, ''),
-);
-
-function readLangValue(rawKey, langDirs) {
-  for (const dir of langDirs) {
-    const langPath = path.join(dir, 'texts', 'en_US.lang');
-    if (!fs.existsSync(langPath)) continue;
-    const lines = fs
-      .readFileSync(langPath, 'utf8')
-      .replace(/^\uFEFF/, '')
-      .split(/\r?\n/);
-    for (const line of lines) {
-      const eq = line.indexOf('=');
-      if (eq === -1) continue;
-      const key = line.slice(0, eq).trim();
-      if (key === rawKey)
-        return line
-          .slice(eq + 1)
-          .split('#')[0]
-          .trim();
-    }
-  }
-  return rawKey;
-}
 
 function sanitizeName(name) {
   return (
@@ -47,17 +24,11 @@ function sanitizeName(name) {
   );
 }
 
-function resolvePackName(rawName, langDirs) {
-  if (typeof rawName !== 'string') return 'addon';
-  const isTranslationKey =
-    /^[a-z0-9_]+\.[a-z0-9_.]+$/i.test(rawName) && !rawName.includes(' ');
-  const resolved = isTranslationKey
-    ? readLangValue(rawName, langDirs)
-    : rawName;
-  return sanitizeName(resolved);
+if (typeof projectConfig.name !== 'string' || !projectConfig.name.trim()) {
+  throw new Error('export_to_game: project name is missing from config.json');
 }
 
-const packName = resolvePackName(manifest.header.name, [cwdRP, cwdBP]);
+const projectName = sanitizeName(projectConfig.name);
 
 const appdata = process.env.APPDATA;
 const localAppData = process.env.LOCALAPPDATA;
@@ -107,8 +78,16 @@ for (const root of candidates) {
   if (!fs.existsSync(root)) continue;
   found++;
 
-  const bpOut = path.join(root, 'development_behavior_packs', `${packName}_bp`);
-  const rpOut = path.join(root, 'development_resource_packs', `${packName}_rp`);
+  const bpOut = path.join(
+    root,
+    'development_behavior_packs',
+    `${projectName}_bp`,
+  );
+  const rpOut = path.join(
+    root,
+    'development_resource_packs',
+    `${projectName}_rp`,
+  );
   fs.rmSync(bpOut, { recursive: true, force: true });
   fs.rmSync(rpOut, { recursive: true, force: true });
   fs.cpSync(cwdBP, bpOut, { recursive: true });
@@ -116,7 +95,11 @@ for (const root of candidates) {
   console.log(`export_to_game: copied BP/RP to ${root}`);
 
   if (fs.existsSync(projectSP)) {
-    const spOut = path.join(root, 'development_skin_packs', `${packName}_sp`);
+    const spOut = path.join(
+      root,
+      'development_skin_packs',
+      `${projectName}_sp`,
+    );
     fs.rmSync(spOut, { recursive: true, force: true });
     fs.cpSync(projectSP, spOut, { recursive: true });
     console.log(
@@ -128,7 +111,7 @@ for (const root of candidates) {
     const wtOut = path.join(
       root,
       'development_world_templates',
-      `${packName}_wt`,
+      `${projectName}_wt`,
     );
     fs.rmSync(wtOut, { recursive: true, force: true });
     fs.cpSync(projectWT, wtOut, { recursive: true });

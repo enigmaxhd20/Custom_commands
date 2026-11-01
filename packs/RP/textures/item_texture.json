@@ -72,6 +72,10 @@
 
     "bs_duck_cooked": {
       "textures": "textures/items/foods/duck/duck_cooked"
+    },
+    //=================================================================
+    "bs_spawn_egg_capybara": {
+      "textures": "textures/items/spawn_eggs/capybara/spawn_egg_capybara"
     }
   }
 }

@@ -40,8 +40,10 @@ export interface PortalDestination {
 }
 
 export interface PortalComponentParams {
-  /** ticks the player must stay inside the block before it activates (default 80) */
+  /** ticks a SURVIVAL player must stay inside the block before it activates (default 80); creative players go at once */
   stay_ticks?: number;
+  /** creative players are teleported instantly (default true) */
+  creative_instant?: boolean;
   /** sound id played when the player enters the block (and again on activation when `activation_sound` is set) */
   sound?: string;
   sound_volume?: number;
@@ -59,6 +61,8 @@ export interface PortalComponentParams {
   activate_on_interact?: boolean;
   shake?: { type?: "positional" | "rotational"; start_intensity?: number; end_intensity?: number; interval_ticks?: number };
   destination?: PortalDestination;
+  /** the same fields can also be written directly in the component (flat), without the `destination` object */
+  mode?: PortalDestination["mode"]; origin?: string; target?: string; dimension?: string; x?: number; y?: number; z?: number;
   /** other entities (mobs, items, minecarts...) that touch the portal are teleported instantly, without waiting (default true) */
   teleport_entities?: boolean;
   /** ticks an entity ignores portals after being teleported (default 40) */
@@ -74,6 +78,15 @@ export interface PortalComponentHandlers {
   onEntity?(entity: Entity, block: Block, params: PortalComponentParams): void;
 }
 
+/** True for a player in creative mode. */
+export function isCreative(player: Player): boolean {
+  try {
+    const p = player as unknown as { getGameMode?: () => string; gameMode?: string };
+    const m = typeof p.getGameMode === "function" ? p.getGameMode() : p.gameMode;
+    return String(m).toLowerCase() === "creative";
+  } catch { return false; }
+}
+
 interface Stay { ticks: number; lastTick: number; lastShake: number; announced: boolean }
 
 const DEFAULT_STAY_TICKS = 80;
@@ -82,6 +95,18 @@ const DEFAULT_COOLDOWN_TICKS = 40;
 const FORGET_AFTER_TICKS = 12;
 /** Largest time step credited at once (a block that ticks rarely must not skip the whole wait). */
 const MAX_STEP_TICKS = 8;
+
+/**
+ * Arrival lock: whoever comes out of a portal (player or entity) stands INSIDE the portal block and is not sent again until
+ * they have left it. `seen` = last tick the portal block saw them (-1 = not seen yet).
+ */
+const arrivalLocks = new Map<string, { since: number; seen: number }>();
+const LOCK_UNSEEN_TIMEOUT = 1200;
+
+/** Locks a player / entity (by id) that has just arrived through a portal. */
+export function lockPortalArrival(id: string): void {
+  arrivalLocks.set(String(id), { since: system.currentTick, seen: -1 });
+}
 
 const entityCooldown = new Map<string, number>();
 const stays = new Map<string, Stay>();
@@ -100,7 +125,13 @@ function stopShake(player: Player, st: Stay | undefined): void {
   try { player.runCommand("camerashake stop @s"); } catch {}
 }
 
+let lastDrop = -1;
 function dropStale(now: number): void {
+  if (lastDrop === now) return; // once per tick, however many portal blocks tick
+  lastDrop = now;
+  for (const [id, l] of arrivalLocks) {
+    if ((l.seen >= 0 && now - l.seen > FORGET_AFTER_TICKS) || (l.seen < 0 && now - l.since > LOCK_UNSEEN_TIMEOUT)) arrivalLocks.delete(id);
+  }
   for (const [key, st] of stays) {
     if (now - st.lastTick <= FORGET_AFTER_TICKS) continue;
     stays.delete(key);
@@ -164,6 +195,13 @@ function playSound(player: Player, id: string | undefined, params: PortalCompone
   try { player.playSound(id, { volume: params.sound_volume ?? 0.6, pitch: params.sound_pitch ?? 1 }); } catch {}
 }
 
+/** Parameters of the block JSON; a flat destination (mode / origin / target...) becomes `destination`. */
+function normalizeParams(raw: unknown): PortalComponentParams {
+  const p = (raw ?? {}) as PortalComponentParams;
+  if (p.destination || (p.mode === undefined && p.target === undefined && p.dimension === undefined)) return p;
+  return { ...p, destination: { mode: p.mode, origin: p.origin, target: p.target, dimension: p.dimension, x: p.x, y: p.y, z: p.z } };
+}
+
 interface TickEvent { block: Block; dimension?: Dimension; params?: unknown }
 interface InteractEvent { block: Block; player?: Player; params?: unknown }
 
@@ -179,9 +217,11 @@ function entitiesTouching(block: Block, params: PortalComponentParams, handlers:
       const inside = l.x >= block.x - 0.3 && l.x <= block.x + 1.3 && l.z >= block.z - 0.3 && l.z <= block.z + 1.3 && l.y >= block.y - 0.5 && l.y <= block.y + 2;
       if (!inside) continue;
       const id = String(entity.id);
+      const lock = arrivalLocks.get(id);
+      if (lock) { lock.seen = now; continue; } // just arrived: it must leave the portal before it can be sent again
       if ((entityCooldown.get(id) ?? 0) > now) continue;
       entityCooldown.set(id, now + Math.max(0, params.entity_cooldown_ticks ?? 40));
-      if (entityCooldown.size > 512) for (const [k, t] of entityCooldown) if (t <= now) entityCooldown.delete(k);
+      if (entityCooldown.size > 4096) for (const [k, t] of entityCooldown) if (t <= now) entityCooldown.delete(k);
       handlers.onEntity?.(entity, block, params);
     } catch (err) { logError("portal entity", err); }
   }
@@ -190,13 +230,15 @@ function entitiesTouching(block: Block, params: PortalComponentParams, handlers:
 function tickBlock(e: TickEvent, handlers: PortalComponentHandlers): void {
   const now = system.currentTick;
   seenAt = now;
-  const params = (e.params ?? {}) as PortalComponentParams;
+  const params = normalizeParams(e.params);
   dropStale(now);
   if (handlers.onEntity && params.teleport_entities !== false) entitiesTouching(e.block, params, handlers, now);
 
   for (const player of playersIn(e.block)) {
     const key = playerKey(player);
     if (handlers.busy(player)) continue;
+    const lock = arrivalLocks.get(key);
+    if (lock) { lock.seen = now; continue; } // arrived through a portal: no new trip until the player steps out of it
     if ((cooldownUntil.get(key) ?? 0) > now) continue;
 
     let st = stays.get(key);
@@ -207,7 +249,9 @@ function tickBlock(e: TickEvent, handlers: PortalComponentHandlers): void {
     st.ticks += step;
 
     if (!st.announced) { st.announced = true; playSound(player, params.sound, params); }
-    const need = Math.max(1, params.stay_ticks ?? DEFAULT_STAY_TICKS);
+    const creative = params.creative_instant !== false && isCreative(player);
+    const need = creative ? 1 : Math.max(1, params.stay_ticks ?? DEFAULT_STAY_TICKS);
+    if (creative) st.ticks = need; // creative: no waiting
     particles(player, params);
     overlay(player, params, now);
     shake(player, st, params, now, Math.min(1, st.ticks / need));
@@ -223,7 +267,7 @@ function tickBlock(e: TickEvent, handlers: PortalComponentHandlers): void {
 }
 
 function interactBlock(e: InteractEvent, handlers: PortalComponentHandlers): void {
-  const params = (e.params ?? {}) as PortalComponentParams;
+  const params = normalizeParams(e.params);
   const player = e.player;
   if (!params.activate_on_interact || !player || handlers.busy(player)) return;
   const key = playerKey(player), now = system.currentTick;
@@ -235,6 +279,7 @@ function interactBlock(e: InteractEvent, handlers: PortalComponentHandlers): voi
 
 /** Forget a player that left the game. */
 export function forgetPortalPlayer(playerId: string): void {
+  arrivalLocks.delete(playerId);
   stays.delete(playerId);
   cooldownUntil.delete(playerId);
 }

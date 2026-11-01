@@ -41,10 +41,12 @@
           "t.variant = query.property('minecraft:climate_variant');",
           "v.index = (t.variant == 'temperate') ? 0 : ((t.variant == 'warm') ? 1 : 2);",
           "v.is_cold = t.variant == 'cold';",
-          "v.wing_flap = (math.sin(query.wing_flap_position * 57.3) + 1) * query.wing_flap_speed;"
+          "v.is_airborne = !query.is_on_ground && !query.is_in_water;",
+          "v.wing_flap = v.is_airborne ? ((math.sin(query.life_time * 1000.0) + 1.0) * 2.0) : ((math.sin(query.wing_flap_position * 57.3) + 1.0) * query.wing_flap_speed);"
         ],
         "scale": "query.is_baby ? 2.0 : 1.0"
       },
+
       // mc-disable-next-line behaviorpack.trading.missing
       "render_controllers": ["controller.render.bs.duck"],
       "spawn_egg": {

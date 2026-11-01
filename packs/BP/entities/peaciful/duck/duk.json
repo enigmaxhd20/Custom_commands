@@ -23,64 +23,14 @@
     },
 
     "component_groups": {
-      // ON LAND: walks and jumps. Added on spawn/birth.
-      // jump_power: the game default is 0.42. Adjust in steps of 0.05.
-      "bs:on_land": {
-        "minecraft:navigation.walk": {
-          "can_path_over_water": true,
-          "can_sink": false,
-          "can_swim": true,
-          "can_walk": true,
-          "avoid_damage_blocks": true,
-          "using_door_annotation": true
-        },
-        "minecraft:jump.static": {
-          "jump_power": 0.7
-        },
-        "minecraft:behavior.random_stroll": {
-          "priority": 6,
-          "speed_multiplier": 1.0
-        }
-      },
-
-      // IN WATER: no jumping and no random_stroll; it moves with random_swim.
-      // can_walk is true so the pathfinder is never blocked and the duck does not stand still.
-      // NOTE: nothing triggers bs:enter_water anymore (environment_sensor removed), so this group is currently unused.
-      "bs:swimming": {
-        "minecraft:navigation.walk": {
-          "can_path_over_water": true,
-          "can_sink": false,
-          "can_swim": true,
-          "can_walk": true,
-          "avoid_damage_blocks": true,
-          "using_door_annotation": true
-        },
-        "minecraft:behavior.random_swim": {
-          "priority": 6,
-          "speed_multiplier": 1.0,
-          "interval": 60,
-          "xz_dist": 10,
-          "y_dist": 1,
-          "avoid_surface": false
-        }
-      },
-
       "bs:duck_baby": {
         "minecraft:is_baby": {},
         "minecraft:scale": {
           "value": 0.5
         },
-        /*
-        "minecraft:behavior.rise_to_liquid_level": {
-          "priority": 0,
-          "liquid_y_offset": 0.01,
-          "rise_delta": 0.01,
-          "sink_delta": 0.01
-        },
-        */
         "minecraft:buoyant": {
           "apply_gravity": true,
-          "base_buoyancy": 0.75,
+          "base_buoyancy": 0.62,
           "can_auto_step_from_liquid": true,
           "liquid_blocks": ["minecraft:water", "minecraft:flowing_water"],
           "movement_type": "none"
@@ -144,14 +94,14 @@
         },
         "minecraft:behavior.breed": {
           "priority": 3,
-          "speed_multiplier": 1.0
+          "speed_multiplier": 1.2
         },
         "minecraft:rideable": {
           "seat_count": 1,
           "family_types": ["baby_undead"],
           "seats": [
             {
-              "position": [0.0, 0.48, 0.0]
+              "position": [0.0, 0.38, 0.0]
             }
           ]
         },
@@ -162,60 +112,12 @@
               "max_wait_time": 600,
               "spawn_sound": "plop",
               "spawn_item": "bs:duck_egg",
-              "filters": [
-                {
-                  "test": "rider_count",
-                  "subject": "self",
-                  "operator": "==",
-                  "value": 0
-                },
-                {
-                  "test": "enum_property",
-                  "subject": "self",
-                  "domain": "minecraft:climate_variant",
-                  "value": "temperate"
-                }
-              ]
-            },
-            {
-              "min_wait_time": 300,
-              "max_wait_time": 600,
-              "spawn_sound": "plop",
-              "spawn_item": "bs:duck_egg",
-              "filters": [
-                {
-                  "test": "rider_count",
-                  "subject": "self",
-                  "operator": "==",
-                  "value": 0
-                },
-                {
-                  "test": "enum_property",
-                  "subject": "self",
-                  "domain": "minecraft:climate_variant",
-                  "value": "warm"
-                }
-              ]
-            },
-            {
-              "min_wait_time": 300,
-              "max_wait_time": 600,
-              "spawn_sound": "plop",
-              "spawn_item": "bs:duck_egg",
-              "filters": [
-                {
-                  "test": "rider_count",
-                  "subject": "self",
-                  "operator": "==",
-                  "value": 0
-                },
-                {
-                  "test": "enum_property",
-                  "subject": "self",
-                  "domain": "minecraft:climate_variant",
-                  "value": "cold"
-                }
-              ]
+              "filters": {
+                "test": "rider_count",
+                "subject": "self",
+                "operator": "==",
+                "value": 0
+              }
             }
           ]
         }
@@ -223,13 +125,6 @@
     },
 
     "components": {
-      // WATER FLOAT (disabled): strider-style rise_to_liquid_level. The boat's buoyant below is used instead.
-      /* "minecraft:behavior.rise_to_liquid_level": {
-        "priority": 0,
-        "liquid_y_offset": 0.01,
-        "rise_delta": 0.01,
-        "sink_delta": 0.01
-      },*/
       "minecraft:ambient_sound_interval": {
         "event_name": "ambient",
         "event_names": [
@@ -249,7 +144,18 @@
           "minecraft:climate_variant": {}
         }
       },
-      "minecraft:movement.basic": {
+      "minecraft:movement.basic": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "can_sink": false,
+        "can_swim": true,
+        "can_walk": true,
+        "avoid_damage_blocks": true,
+        "using_door_annotation": true
+      },
+      // jump_power: the game default is 0.42. Adjust in steps of 0.05.
+      "minecraft:jump.static": {
+        "jump_power": 0.56
       },
       "minecraft:spawn_egg_interaction": {},
       "minecraft:is_hidden_when_invisible": {},
@@ -286,9 +192,8 @@
       "minecraft:movement": {
         "value": 0.25
       },
-      // SWIM SPEED: water equivalent of the strider's lava_movement.
       "minecraft:underwater_movement": {
-        "value": 0.50
+        "value": 0.5
       },
       "minecraft:water_movement": {
         "drag_factor": 0.4
@@ -304,6 +209,10 @@
       },
       "minecraft:balloonable": {
         "mass": 0.5
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 1.0
       },
       "minecraft:behavior.move_to_water": {
         "priority": 6,
@@ -334,10 +243,10 @@
           "melon_seeds",
           "pumpkin_seeds",
           "pitcher_pod",
-          "torchflower_seeds"
+          "torchflower_seeds",
+          "bs:turnip_seeds"
         ]
       },
-      // random_stroll now lives in the bs:on_land group (land only).
       "minecraft:behavior.look_at_player": {
         "priority": 7,
         "look_distance": 6.0,
@@ -357,31 +266,8 @@
     },
 
     "events": {
-      "bs:enter_water": {
-        "remove": {
-          "component_groups": ["bs:on_land"]
-        },
-        "add": {
-          "component_groups": ["bs:swimming"]
-        }
-      },
-      "bs:exit_water": {
-        "remove": {
-          "component_groups": ["bs:swimming"]
-        },
-        "add": {
-          "component_groups": ["bs:on_land"]
-        }
-      },
-
       "minecraft:entity_spawned": {
         "sequence": [
-          {
-            // Navigation comes from bs:on_land, so add it from the first tick.
-            "add": {
-              "component_groups": ["bs:on_land"]
-            }
-          },
           {
             "randomize": [
               {
@@ -422,9 +308,8 @@
       },
 
       "minecraft:entity_born": {
-        "remove": {},
         "add": {
-          "component_groups": ["bs:duck_baby", "bs:on_land"]
+          "component_groups": ["bs:duck_baby"]
         },
         "trigger": "minecraft:randomize_sound_variant"
       },

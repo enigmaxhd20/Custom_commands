@@ -2,10 +2,19 @@
   "version": 1,
   "content": [
     {
+      "path": "animation_controllers/entity/duck/duck_animation_controller.json"
+    },
+    {
+      "path": "animations/entity/capybara.animation.json"
+    },
+    {
       "path": "animations/entity/duck/duck.animation.json"
     },
     {
       "path": "animations/models/entity/items/profile.animation.json"
+    },
+    {
+      "path": "atmospherics/pale_atmospherics.json"
     },
     {
       "path": "attachables/items/ui/game.attachables - Copia.json"
@@ -32,6 +41,9 @@
       "path": "entity/hostile/zombie/bouldering_zombie.entity.json"
     },
     {
+      "path": "entity/peaceful/capybara/capybara.entity.json"
+    },
+    {
       "path": "entity/peaceful/duck/duck.json"
     },
     {
@@ -41,10 +53,16 @@
       "path": "fogs/pale_forest_fog.json"
     },
     {
+      "path": "lighting/pale.json"
+    },
+    {
+      "path": "local_lighting/local_lighting.json"
+    },
+    {
       "path": "manifest.json"
     },
     {
-      "path": "materials/entity/duck/duck.material"
+      "path": "materials/entity.material"
     },
     {
       "path": "models/blocks/crops/napo/napo.geo.json"
@@ -89,6 +107,15 @@
       "path": "models/entity/mob/hostile/zombie/bouldering_zombie.geo.json"
     },
     {
+      "path": "models/entity/mob/peaciful/capybara/baby_capybara.geo.json"
+    },
+    {
+      "path": "models/entity/mob/peaciful/capybara/capybara.v3.geo.json"
+    },
+    {
+      "path": "models/entity/mob/peaciful/capybara/capybara_sandle.json"
+    },
+    {
       "path": "models/entity/mob/peaciful/duck/baby_duck.geo.json"
     },
     {
@@ -98,6 +125,9 @@
       "path": "pack_icon.png"
     },
     {
+      "path": "render_controllers/entity/capybara/capybara.json"
+    },
+    {
       "path": "render_controllers/entity/duck/duck.json"
     },
     {
@@ -105,6 +135,54 @@
     },
     {
       "path": "sounds.json"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_boost_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_boost_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_dieth_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_dieth_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_eat_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_eat_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_hurt_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_hurt_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_hurt_2.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_hurt_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_say_0.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_say_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_say_2.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_say_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_say_4.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/capybara/capybara_say_5.ogg"
     },
     {
       "path": "sounds/entity/mobs/peaciful/duck/baby/duck_baby_dieth_0.ogg"
@@ -500,6 +578,27 @@
       "path": "textures/entity/mob/hostile/zombie/bouldering_zombie_1.png"
     },
     {
+      "path": "textures/entity/mob/peaciful/capybara/capybara.png"
+    },
+    {
+      "path": "textures/entity/mob/peaciful/capybara/capybara_cold.png"
+    },
+    {
+      "path": "textures/entity/mob/peaciful/capybara/capybara_cold_baby.png"
+    },
+    {
+      "path": "textures/entity/mob/peaciful/capybara/capybara_saddle.png"
+    },
+    {
+      "path": "textures/entity/mob/peaciful/capybara/capybara_temperate_baby.png"
+    },
+    {
+      "path": "textures/entity/mob/peaciful/capybara/capybara_warm.png"
+    },
+    {
+      "path": "textures/entity/mob/peaciful/capybara/capybara_warm_baby.png"
+    },
+    {
       "path": "textures/entity/mob/peaciful/duck/duck_default.png"
     },
     {
@@ -612,6 +711,9 @@
     },
     {
       "path": "textures/items/spawn_eggs/boudering_zombie/spawn_egg_boudering_zombie.png"
+    },
+    {
+      "path": "textures/items/spawn_eggs/capybara/spawn_egg_capybara.png"
     },
     {
       "path": "textures/items/spawn_eggs/duck/spawn_egg_duck.png"

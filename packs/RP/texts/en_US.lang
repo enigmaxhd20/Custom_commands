@@ -255,6 +255,8 @@ item.bs:emerald_sword=Emerald Sword
 ## ENTITIES & SPAWN EGGS
 ## =============================================================================
 entity.bs:bouldering_zombie.name=Bouldering Zombie
+entity.bs:capybara.name=Capybara
+item.spawn_egg.entity.bs:capybara.name=Capybara Spawn Egg
 item.spawn_egg.entity.bs:bouldering_zombie.name=Bouldering Zombie Spawn Egg
 
 entity.bs:duck.name=Duck

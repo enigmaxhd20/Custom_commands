@@ -74,6 +74,9 @@
       "path": "entities/hostile_entity/zombie/bouldering_zombie.json"
     },
     {
+      "path": "entities/peaciful/capybara/capybara.json"
+    },
+    {
       "path": "entities/peaciful/duck/duk.json"
     },
     {
@@ -264,6 +267,9 @@
     },
     {
       "path": "spawn_rules/mobs/hostile/bouldering_zombie.spawn.json"
+    },
+    {
+      "path": "spawn_rules/mobs/peaciful/capybara/capybara.json"
     },
     {
       "path": "spawn_rules/mobs/peaciful/duck/duck.json"

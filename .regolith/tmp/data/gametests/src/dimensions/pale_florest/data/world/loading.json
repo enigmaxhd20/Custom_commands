@@ -1,10 +1,10 @@
 {
-  "_doc": "Black-screen hold while the player arrives: it ends when the terrain queue is empty (at least minHoldTicks, at most maxHoldTicks). refreshTicks = how often the fade is re-sent so the screen stays black across the dimension change.",
+  "_doc": "Black-screen hold while the player arrives: it ends when the terrain queue is empty (at least minHoldTicks, at most maxHoldTicks). refreshTicks = how often the fade is re-sent so the screen stays black across the dimension change. loadingScreen.fade = false: no black screen (no camera fade) is applied to the player.",
   "minHoldTicks": 40,
   "maxHoldTicks": 1800,
   "progressIntervalTicks": 4,
   "loadingScreen": {
-    "fade": true,
+    "fade": false,
     "color": {
       "red": 0,
       "green": 0,

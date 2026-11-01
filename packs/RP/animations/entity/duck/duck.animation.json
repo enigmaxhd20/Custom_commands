@@ -1,17 +1,17 @@
 {
-	"format_version" : "1.8.0",
+  "format_version": "1.8.0",
   "animations": {
     "animation.duck.general.v1.0": {
       "loop": true,
       "bones": {
         "body": {
-          "rotation": [ "90.0 - this", 0.0, 0.0 ]
+          "rotation": ["90.0 - this", 0, 0]
         },
         "wing0": {
-          "rotation": [ 0.0, 0.0, "variable.wing_flap - this" ]
+          "rotation": [0, 0, "variable.wing_flap - this"]
         },
         "wing1": {
-          "rotation": [ 0.0, 0.0, "-variable.wing_flap - this" ]
+          "rotation": [0, 0, "-variable.wing_flap - this"]
         }
       }
     },
@@ -19,21 +19,34 @@
       "loop": true,
       "bones": {
         "head": {
-          "scale": 2.0
+          "scale": 2
+        }
+      }
+    },
+    "animation.duck.flap": {
+      "loop": true,
+      "animation_length": 0.25,
+      "bones": {
+        "wing0": {
+          "rotation": [0, 0, "Math.sin(query.anim_time * 1440) * 50"]
+        },
+        "wing1": {
+          "rotation": [0, 0, "-Math.sin(query.anim_time * 1440) * 50"]
         }
       }
     },
     "animation.duck.general": {
       "loop": true,
+      "animation_length": 47.1667,
       "bones": {
         "body": {
-          "rotation": [ "-this", 0.0, 0.0 ]
+          "rotation": ["-this", 0, 0]
         },
         "wing0": {
-          "rotation": [ 0.0, 0.0, "variable.wing_flap - this" ]
+          "rotation": [0, 0, "variable.wing_flap - this"]
         },
         "wing1": {
-          "rotation": [ 0.0, 0.0, "-variable.wing_flap - this" ]
+          "rotation": [0, 0, "-variable.wing_flap - this"]
         }
       }
     },
@@ -42,10 +55,10 @@
       "loop": true,
       "bones": {
         "leg0": {
-          "rotation": [ "math.cos(query.anim_time * 38.17) *  80.0", 0.0, 0.0 ]
+          "rotation": ["math.cos(query.anim_time * 38.17) *  80.0", 0, 0]
         },
         "leg1": {
-          "rotation": [ "math.cos(query.anim_time * 38.17) * -80.0", 0.0, 0.0 ]
+          "rotation": ["math.cos(query.anim_time * 38.17) * -80.0", 0, 0]
         }
       }
     }

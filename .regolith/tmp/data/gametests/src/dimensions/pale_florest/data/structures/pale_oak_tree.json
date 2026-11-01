@@ -26,5 +26,25 @@
       "maxY": 150
     }
   },
-  "reachBlocks": 8
+  "reachBlocks": 8,
+  "details": {
+    "heart": {
+      "chance": 0.3,
+      "minHeight": 2,
+      "maxHeight": 5,
+      "states": {
+        "creaking_heart_state": "dormant",
+        "natural": true,
+        "pillar_axis": "y"
+      }
+    },
+    "moss": {
+      "columns": 14,
+      "radius": 4,
+      "minHeight": 4,
+      "maxHeight": 14,
+      "minLength": 1,
+      "maxLength": 4
+    }
+  }
 }

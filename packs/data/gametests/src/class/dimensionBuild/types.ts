@@ -38,6 +38,8 @@ export interface RiversJson {
   enabled: boolean; waterBlock: string; bedBlock: string; waterLevel: number; depth: number;
   frequency: number; seed: number; halfWidth: number; bankWidth: number;
   warp: { scale: number; seed: number; amplitude: number };
+  widthVariation: { scale: number; seed: number; amount: number };
+  islands: { enabled: boolean; scale: number; seed: number; threshold: number; height: number };
   /** the rivers fade out where the ground is this many blocks above the water level (from) ... fully gone (to) */
   mountainFadeFrom: number; mountainFadeTo: number;
 }
@@ -100,6 +102,13 @@ export interface TreeJson {
     groundBlocks: string[];
     /** when the ground is on a mountain (surface above shape.plainsMaxY); without this key no tree grows there */
     mountain?: { groundBlocks: string[]; maxY: number };
+  };
+  /** Extra detail added after the game placed the tree (all optional). */
+  details?: {
+    /** creaking heart inside the trunk: the block that spawns the Creaking of the Pale Garden */
+    heart?: { chance: number; minHeight: number; maxHeight: number; states?: Record<string, string | number | boolean> };
+    /** pale hanging moss ("vines") under the leaves */
+    moss?: { columns: number; radius: number; minHeight: number; maxHeight: number; minLength: number; maxLength: number };
   };
   /** how far (blocks) the game's tree can reach from the trunk spot: neighbouring terrain within this reach is built first (default 8) */
   reachBlocks?: number;
@@ -218,12 +227,18 @@ export interface PortalJson {
   frame: string;
   /** interior size in blocks (a nether portal is 2 x 3) */
   width: number; height: number;
+  /** smallest frame interior that can be lit (default = width x height); no fixed size: any bigger rectangle works up to the maximum (default 32) */
+  minWidth?: number; minHeight?: number; maxWidth?: number; maxHeight?: number;
   /** ticks the player must stay inside the portal block */
   stayTicks: number;
   sound?: string;
   particle?: string; particlesPerStep?: number;
   /** camera shake while waiting inside the portal (intensity grows from start to end) */
   shake: { enabled: boolean; type: "positional" | "rotational"; startIntensity: number; endIntensity: number; intervalTicks: number };
+  /** entities that touch a portal: how many are sent per tick, how long a trip waits for the other side, how long the other side stays loaded after the last entity */
+  entities?: { maxPerTick?: number; waitTicks?: number; keepTicks?: number };
+  /** flint and steel on a complete frame lights it; sounds of lighting / breaking */
+  ignite?: { enabled?: boolean; item?: string; sound?: string; breakSound?: string };
   /** where the portal of a shrine stands, relative to the shrine centre (first interior column, plane row) */
   shrine: { dx: number; dz: number };
   /** Overworld end: an existing portal within the radius is used, otherwise one is created */
