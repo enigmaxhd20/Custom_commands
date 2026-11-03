@@ -137,6 +137,12 @@
       "path": "items/crops/turnip/turnip_seed.json"
     },
     {
+      "path": "items/foods/capybara/capybara_cooked.json"
+    },
+    {
+      "path": "items/foods/capybara/capybara_raw.json"
+    },
+    {
       "path": "items/foods/crops/napo/turnip_food.json"
     },
     {
@@ -206,6 +212,12 @@
       "path": "loot_tables/empty.json"
     },
     {
+      "path": "loot_tables/entity/peaciful/capybara/capybara.json"
+    },
+    {
+      "path": "loot_tables/entity/peaciful/capybara/capybara_sanddled.json"
+    },
+    {
       "path": "loot_tables/entity/peaciful/duck/duck.json"
     },
     {
@@ -252,6 +264,9 @@
     },
     {
       "path": "recipes/crafty_table/tools/emerald/sword/dirt_sword.json"
+    },
+    {
+      "path": "recipes/fornace/foods/capybara/capybara_cooked.json"
     },
     {
       "path": "recipes/fornace/foods/duck/duck_cooked.json"

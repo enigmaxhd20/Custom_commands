@@ -692,6 +692,12 @@
       "path": "textures/items/eggs/duck/duck_egg.png"
     },
     {
+      "path": "textures/items/foods/capybara/capybara_cooked.png"
+    },
+    {
+      "path": "textures/items/foods/capybara/capybara_raw.png"
+    },
+    {
       "path": "textures/items/foods/crops/turnip/turnip.png"
     },
     {

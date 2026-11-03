@@ -1,0 +1,18 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "bs:capybara_cooked_recipe"
+    },
+    "input": "bs:capybara_raw",
+    "output": "bs:capybara_cooked",
+    "tags": [
+      "campfire","soul_campfire","furnace"
+    ],
+    "unlock": [
+      {
+        "item": "bs:capybara_raw"
+      }
+    ]
+  }
+}

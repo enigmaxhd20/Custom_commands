@@ -9,13 +9,13 @@
       "properties": {
         "minecraft:climate_variant": {
           "type": "enum",
-          "values": [ "temperate", "warm", "cold" ],
+          "values": ["temperate", "warm", "cold"],
           "default": "temperate",
           "client_sync": true
         },
         "minecraft:sound_variant": {
           "type": "enum",
-          "values": [ "default", "big", "mini" ],
+          "values": ["default", "big", "mini"],
           "default": "default",
           "client_sync": true
         }
@@ -29,9 +29,9 @@
         },
         "minecraft:ageable": {
           "duration": 1200,
-          "feed_items": [ "carrot", "beetroot", "potato" ],
-          "pause_growth_items": [ "golden_dandelion" ],
-          "reset_growth_items": [ "golden_dandelion" ],
+          "feed_items": ["carrot", "beetroot", "potato", "bs:turnip"],
+          "pause_growth_items": ["golden_dandelion"],
+          "reset_growth_items": ["golden_dandelion"],
           "grow_up": {
             "event": "minecraft:ageable_grow_up",
             "target": "self"
@@ -60,7 +60,7 @@
           "breeds_with": {
             "bs:capybara": {}
           },
-          "breed_items": [ "carrot", "beetroot", "potato" ]
+          "breed_items": ["carrot", "beetroot", "potato", "bs:turnip"]
         }
       },
       "bs:capybara_unsaddled": {
@@ -78,17 +78,17 @@
               },
               "use_item": true,
               "swing": true,
-              "play_sounds": [ "saddle" ],
+              "play_sounds": ["saddle"],
               "interact_text": "action.interact.saddle"
             }
           ]
         },
         "minecraft:rideable": {
           "seat_count": 1,
-          "family_types": [ "baby_undead" ],
+          "family_types": ["baby_undead"],
           "seats": [
             {
-              "position": [ 0.0, 0.7, 0.0 ]
+              "position": [0.0, 0.7, 0.0]
             }
           ]
         }
@@ -96,7 +96,7 @@
       "bs:capybara_saddled": {
         "minecraft:is_saddled": {},
         "minecraft:loot": {
-          "table": "loot_tables/entities/pig.json"
+          "table": "loot_tables/entity/peaciful/capybara/capybara_sanddled.json"
         },
         "minecraft:interact": {
           "interactions": [
@@ -130,7 +130,7 @@
                 "table": "loot_tables/entities/saddle.json"
               },
               "interact_text": "action.interact.removesaddle",
-              "play_sounds": [ "unsaddle" ],
+              "play_sounds": ["unsaddle"],
               "vibration": "shear"
             }
           ]
@@ -140,6 +140,7 @@
           "duration": 3.0,
           "boost_items": [
             {
+              // mc-disable-next-line behaviorpack.items.missing
               "item": "carrotOnAStick",
               "damage": 2,
               "replace_item": "fishing_rod"
@@ -149,10 +150,10 @@
         "minecraft:rideable": {
           "seat_count": 1,
           "interact_text": "action.interact.ride.horse",
-          "family_types": [ "player" ],
+          "family_types": ["player"],
           "seats": [
             {
-              "position": [ 0.0, 0.63, 0.0 ]
+              "position": [0.0, 0.63, 0.0]
             }
           ]
         },
@@ -181,7 +182,7 @@
       },
       "minecraft:is_hidden_when_invisible": {},
       "minecraft:type_family": {
-        "family": [ "capybara", "mob" ]
+        "family": ["capybara", "mob"]
       },
       "minecraft:breathable": {
         "total_supply": 15,
@@ -252,12 +253,7 @@
       "minecraft:behavior.tempt": {
         "priority": 5,
         "speed_multiplier": 1.2,
-        "items": [
-          "potato",
-          "carrot",
-          "beetroot",
-          "carrotOnAStick"
-        ]
+        "items": ["potato", "carrot", "beetroot", "carrotOnAStick"]
       },
       "minecraft:behavior.random_stroll": {
         "priority": 7,
@@ -316,7 +312,7 @@
               {
                 "weight": 5,
                 "add": {
-                  "component_groups": [ "bs:capybara_baby" ]
+                  "component_groups": ["bs:capybara_baby"]
                 },
                 "trigger": "minecraft:randomize_sound_variant"
               }
@@ -348,37 +344,37 @@
       },
       "minecraft:entity_born": {
         "add": {
-          "component_groups": [ "bs:capybara_baby" ]
+          "component_groups": ["bs:capybara_baby"]
         },
         "trigger": "minecraft:randomize_sound_variant"
       },
       "minecraft:ageable_grow_up": {
         "remove": {
-          "component_groups": [ "bs:capybara_baby" ]
+          "component_groups": ["bs:capybara_baby"]
         },
         "add": {
-          "component_groups": [ "bs:capybara_adult", "bs:capybara_unsaddled" ]
+          "component_groups": ["bs:capybara_adult", "bs:capybara_unsaddled"]
         }
       },
       "minecraft:on_saddled": {
         "remove": {
-          "component_groups": [ "bs:capybara_unsaddled" ]
+          "component_groups": ["bs:capybara_unsaddled"]
         },
         "add": {
-          "component_groups": [ "bs:capybara_saddled" ]
+          "component_groups": ["bs:capybara_saddled"]
         }
       },
       "minecraft:on_unsaddled": {
         "remove": {
-          "component_groups": [ "bs:capybara_saddled" ]
+          "component_groups": ["bs:capybara_saddled"]
         },
         "add": {
-          "component_groups": [ "bs:capybara_unsaddled" ]
+          "component_groups": ["bs:capybara_unsaddled"]
         }
       },
       "minecraft:spawn_adult": {
         "add": {
-          "component_groups": [ "bs:capybara_adult", "bs:capybara_unsaddled" ]
+          "component_groups": ["bs:capybara_adult", "bs:capybara_unsaddled"]
         },
         "trigger": "minecraft:randomize_sound_variant"
       },

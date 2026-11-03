@@ -1,16 +1,38 @@
 import { world, system, Player } from '@minecraft/server';
-import { UI } from '../ui_queue/UI.js';
+import { hud } from '../../class/title/hud_screen/hud_title.js';
 
-/** Channel marker. Text sent = MARKER + name (same string as before). Keep it unique per system. */
-const MARKER = 'bs:biome_find:';
-/** Ticks the biome name stays on screen (20 = 1 s). The pipeline clears it afterwards. */
+/** Ticks the biome name stays on screen (20 = 1 s). Depois disso o campo é esvaziado. */
 const HOLD_TICKS = 100;
 const LOADING = '__loading__';
+const FIELD = 'biome'; // precisa existir no hud como { key: 'biome', kind: 'text', width: 15 } (nomes maiores são cortados em 15)
 
-const show = (player: Player, name: string): void =>
-  UI.getUI(player).addUIFast(MARKER, name, { hold: HOLD_TICKS });
+/** playerId -> id do runTimeout que esvazia o campo depois do HOLD_TICKS. */
+const holdTimers = new Map<string, number>();
 
-const hide = (player: Player): void => UI.getUI(player).clearChannel(MARKER);
+const cancelHold = (playerId: string): void => {
+  const id = holdTimers.get(playerId);
+  if (id !== undefined) system.clearRun(id);
+  holdTimers.delete(playerId);
+};
+
+const show = (player: Player, name: string): void => {
+  cancelHold(player.id);
+  hud.set(player, FIELD, name);
+
+  const playerId = player.id;
+  holdTimers.set(
+    playerId,
+    system.runTimeout(() => {
+      holdTimers.delete(playerId);
+      if (player.isValid) hud.set(player, FIELD, undefined);
+    }, HOLD_TICKS),
+  );
+};
+
+const hide = (player: Player): void => {
+  cancelHold(player.id);
+  hud.set(player, FIELD, undefined);
+};
 
 const formatBiome = (rawId: string): string =>
   rawId
@@ -32,9 +54,12 @@ world.afterEvents.playerSpawn.subscribe(({ player }) => {
   player.setDynamicProperty('old_biome_find', undefined);
 });
 
+world.afterEvents.playerLeave.subscribe(({ playerId }) => cancelHold(playerId));
+
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
-    const learningActive = player.getDynamicProperty('biome_hud_learning') ?? true;
+    const learningActive =
+      player.getDynamicProperty('biome_hud_learning') ?? true;
 
     if (!learningActive) {
       // flag true = HUD may be visible: clear it once
@@ -52,7 +77,9 @@ system.runInterval(() => {
     try {
       const dimension = player.dimension;
 
-      if (player.getDynamicProperty('biome_find_last_dimension') !== dimension.id) {
+      if (
+        player.getDynamicProperty('biome_find_last_dimension') !== dimension.id
+      ) {
         player.setDynamicProperty('biome_find_last_dimension', dimension.id);
         player.setDynamicProperty('old_biome_find', '');
       }

@@ -214,6 +214,15 @@
         "priority": 6,
         "speed_multiplier": 1.0
       },
+      // In water random_stroll picks unreachable land targets and the duck spins; random_swim handles that case.
+      "minecraft:behavior.random_swim": {
+        "priority": 6,
+        "speed_multiplier": 1.0,
+        "interval": 120,
+        "xz_dist": 8,
+        "y_dist": 1,
+        "avoid_surface": true
+      },
       "minecraft:behavior.move_to_water": {
         "priority": 6,
         "search_range": 32,
