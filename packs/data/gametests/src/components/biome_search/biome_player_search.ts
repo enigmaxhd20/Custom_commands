@@ -1,19 +1,28 @@
-import { world, system, Player } from '@minecraft/server';
+import { world, system, Player, RawMessage } from '@minecraft/server';
 import { hud } from '../../class/title/hud_screen/hud_title.js';
+import biomeTranslations from './biome_translations.json';
 
 const LOADING = '__loading__';
 const FIELD = 'biome'; // precisa existir no hud como { key: 'biome', kind: 'text', width: 15 } (nomes maiores são cortados em 15)
 
+// Mapa "id do bioma com ':' trocado por '_'" -> chave de tradução (no .lang).
+// As chaves usam o prefixo "bm." e abreviações para não passar de 14 caracteres,
+// já que o campo do HUD corta nomes maiores. Ex.: "minecraft_ocean": "bm.ocean"
+const translations: Record<string, string> = biomeTranslations;
+
+type BiomeLabel = string | RawMessage;
+
 // O bioma fica no título o tempo todo, junto com thirst/heat/time/waila.
 // O HudTitle só reenvia quando um campo muda, então não há timer para esvaziar o campo.
-const show = (player: Player, name: string): void => {
-  hud.set(player, FIELD, name);
+const show = (player: Player, label: BiomeLabel): void => {
+  hud.set(player, FIELD, label);
 };
 
 const hide = (player: Player): void => {
   hud.set(player, FIELD, undefined);
 };
 
+// Formato antigo: "minecraft:deep_ocean" -> "Deep Ocean"
 const formatBiome = (rawId: string): string =>
   rawId
     .replace('minecraft:', '')
@@ -21,6 +30,16 @@ const formatBiome = (rawId: string): string =>
     .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+
+// Se o bioma existe no JSON, envia o título em formato raw (translate);
+// senão, cai no formato antigo.
+const resolveBiome = (rawId: string): BiomeLabel => {
+  const key = translations[rawId.replace(':', '_')];
+  if (typeof key === 'string' && key.length > 0) {
+    return { rawtext: [{ translate: key }] };
+  }
+  return formatBiome(rawId);
+};
 
 export class biomeFind {
   static reload(player: Player): void {
@@ -65,11 +84,11 @@ system.runInterval(() => {
       const rawId = dimension.getBiome(player.location).id;
       if (rawId === player.getDynamicProperty('old_biome_find')) continue;
 
-      const name = formatBiome(rawId);
       player.setDynamicProperty('old_biome_find', rawId);
-      player.setDynamicProperty('saved_biome_find', name);
+      // continua salvando o nome legível (formato antigo) para quem lê essa property
+      player.setDynamicProperty('saved_biome_find', formatBiome(rawId));
       player.setDynamicProperty('biome_find_on', true);
-      show(player, name);
+      show(player, resolveBiome(rawId));
     } catch {
       // chunk not loaded: show "loading.." once, retry next cycle
       if (player.getDynamicProperty('old_biome_find') !== LOADING) {

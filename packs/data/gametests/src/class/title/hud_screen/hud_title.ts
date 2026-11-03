@@ -9,6 +9,7 @@ import {
 	system,
 	world,
 } from "@minecraft/server";
+import fieldsJson from "./data/hud_fields.json";
 
 const MARKER = "_hud";
 const PAD = "~";
@@ -47,10 +48,21 @@ interface Sent {
 	hadSubtitle: boolean;
 }
 
-interface Frame {
+export interface Frame {
 	title: string | RawMessage;
 	subtitle?: string | RawMessage;
 }
+
+/**
+ * Eventos do HudTitle. Para criar um novo, adicione a chave aqui, chame this.emit("nome", ...)
+ * no ponto certo e use hud.on("nome", listener).
+ */
+export interface HudEvents {
+	/** Logo depois de o título ser enviado ao jogador (alteração, reenvio periódico ou refresh). */
+	sent: (player: Player, frame: Frame) => void;
+}
+
+export type HudEventName = keyof HudEvents;
 
 /**
  * Dono único do título e do subtítulo.
@@ -59,6 +71,9 @@ interface Frame {
 export class HudTitle {
 	private readonly state = new Map<string, PlayerState>();
 	private readonly lastSent = new Map<string, Sent>();
+	private readonly listeners: { [K in HudEventName]: Set<HudEvents[K]> } = {
+		sent: new Set(),
+	};
 	private readonly tailKey: string | undefined;
 	private readonly tailMax: number;
 	private readonly resendTicks: number;
@@ -134,6 +149,23 @@ export class HudTitle {
 		this.markDirty(player);
 	}
 
+	/**
+	 * Registra um listener de evento. Retorna a função que o remove.
+	 * Ex.: const off = hud.on("sent", (player) => resendIcon(player));
+	 */
+	on<K extends HudEventName>(event: K, listener: HudEvents[K]): () => void {
+		const set = this.listeners[event] as Set<HudEvents[K]>;
+		set.add(listener);
+		return () => {
+			set.delete(listener);
+		};
+	}
+
+	/** Atalho de on("sent", ...): roda logo depois de o título ser enviado. */
+	onSent(listener: HudEvents["sent"]): () => void {
+		return this.on("sent", listener);
+	}
+
 	start(): void {
 		if (this.runId !== undefined) return;
 
@@ -176,6 +208,19 @@ export class HudTitle {
 			if (e.sourceEntity instanceof Player) this.set(e.sourceEntity, key, e.message);
 		};
 		system.afterEvents.scriptEventReceive.subscribe(this.scriptHandler);
+	}
+
+	// ---------- Eventos ----------
+
+	/** Chama os listeners do evento. Um listener que falha não derruba os outros nem o envio. */
+	private emit<K extends HudEventName>(event: K, ...args: Parameters<HudEvents[K]>): void {
+		for (const listener of this.listeners[event] as Set<(...a: Parameters<HudEvents[K]>) => void>) {
+			try {
+				listener(...args);
+			} catch (error) {
+				console.warn(`HudTitle: listener de "${event}" falhou: ${error}`);
+			}
+		}
 	}
 
 	// ---------- Envio ----------
@@ -227,6 +272,8 @@ export class HudTitle {
 
 		player.onScreenDisplay.setTitle(frame.title, options);
 		this.lastSent.set(player.id, { key, tick: now, hadSubtitle: frame.subtitle !== undefined });
+
+		this.emit("sent", player, frame);
 	}
 
 	// ---------- Montagem do quadro ----------
@@ -341,14 +388,9 @@ function normalize(content?: TitleContent): string | RawMessage | undefined {
 
 // ---------------- Instância única ----------------
 
-export const hud = new HudTitle([
-	{ key: "biome", kind: "text", width: 15 }, // nome do bioma (até 15), preenchido com "~" (cabeçalho total = 29)
-	{ key: "thirst", kind: "number", width: 3 },
-	{ key: "heat", kind: "number", width: 3 },
-	{ key: "time", kind: "number", width: 4 },
-	// { key: "name", kind: "text", width: 10 }, // exemplo de texto fixo: "ABCD~~~~~~"
-	{ key: "waila", kind: "tail" }, // sempre por último, sem limite de tamanho; aceita RawMessage
-], {
+// Os campos vêm de hud_fields.json (um único lugar para script e UI).
+// O campo "tail" (waila) precisa ser o último do arquivo.
+export const hud = new HudTitle(fieldsJson as FieldDef[], {
 	resendTicks: Number.POSITIVE_INFINITY, // só reenvia quando algum campo muda (ou no respawn)
 	stayDuration: 20 * 60 * 60 * 24, // 24 h: o título fica na tela o tempo todo
 });

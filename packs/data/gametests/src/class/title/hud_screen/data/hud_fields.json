@@ -1,0 +1,7 @@
+[
+  { "key": "biome",  "kind": "text",   "width": 15 },
+  { "key": "thirst", "kind": "number", "width": 3 },
+  { "key": "heat",   "kind": "number", "width": 3 },
+  { "key": "time",   "kind": "number", "width": 4 },
+  { "key": "waila",  "kind": "tail" }
+]
