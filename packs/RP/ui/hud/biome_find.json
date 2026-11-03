@@ -1,8 +1,9 @@
 {
   "namespace": "custom_biome_hud",
 
-  // título: "_hud" + biome(15, preenchido com "~") + thirst(3) + heat(3) + time(4) + waila
-  // biome = '%.19s' - '%.4s', depois um "- '~'" para cada uma das 15 posições do campo
+  // Título: "_hud" + biome(15, preenchido com "~") + thirst(3) + heat(3) + time(4) + waila
+  // biome = caracteres 4 a 18 -> ('%.19s' * t) - ('%.4s' * t), depois um "- '~'" por posição do campo (15)
+  // O "_hud" nunca é exibido: o prefixo é removido antes de ir para o label.
 
   "biome_find_hud": {
     "type": "image",
@@ -33,7 +34,7 @@
       { "binding_name": "#hud_title_text_string" },
       {
         "binding_type": "view",
-        "source_property_name": "((('%.4s' * #hud_title_text_string) = '_hud') and not (((('%.19s' * #hud_title_text_string) - ('%.4s' * #hud_title_text_string)) - '~' - '~' - '~' - '~' - '~' - '~' - '~' - '~' - '~' - '~' - '~' - '~' - '~' - '~' - '~') = ''))",
+        "source_property_name": "((('%.4s' * #hud_title_text_string) = '_hud') and not (('%.19s' * #hud_title_text_string) = '_hud~~~~~~~~~~~~~~~'))",
         "target_property_name": "#visible"
       }
     ]

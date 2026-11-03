@@ -1,36 +1,16 @@
 import { world, system, Player } from '@minecraft/server';
 import { hud } from '../../class/title/hud_screen/hud_title.js';
 
-/** Ticks the biome name stays on screen (20 = 1 s). Depois disso o campo é esvaziado. */
-const HOLD_TICKS = 100;
 const LOADING = '__loading__';
 const FIELD = 'biome'; // precisa existir no hud como { key: 'biome', kind: 'text', width: 15 } (nomes maiores são cortados em 15)
 
-/** playerId -> id do runTimeout que esvazia o campo depois do HOLD_TICKS. */
-const holdTimers = new Map<string, number>();
-
-const cancelHold = (playerId: string): void => {
-  const id = holdTimers.get(playerId);
-  if (id !== undefined) system.clearRun(id);
-  holdTimers.delete(playerId);
-};
-
+// O bioma fica no título o tempo todo, junto com thirst/heat/time/waila.
+// O HudTitle só reenvia quando um campo muda, então não há timer para esvaziar o campo.
 const show = (player: Player, name: string): void => {
-  cancelHold(player.id);
   hud.set(player, FIELD, name);
-
-  const playerId = player.id;
-  holdTimers.set(
-    playerId,
-    system.runTimeout(() => {
-      holdTimers.delete(playerId);
-      if (player.isValid) hud.set(player, FIELD, undefined);
-    }, HOLD_TICKS),
-  );
 };
 
 const hide = (player: Player): void => {
-  cancelHold(player.id);
   hud.set(player, FIELD, undefined);
 };
 
@@ -53,8 +33,6 @@ export class biomeFind {
 world.afterEvents.playerSpawn.subscribe(({ player }) => {
   player.setDynamicProperty('old_biome_find', undefined);
 });
-
-world.afterEvents.playerLeave.subscribe(({ playerId }) => cancelHold(playerId));
 
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
