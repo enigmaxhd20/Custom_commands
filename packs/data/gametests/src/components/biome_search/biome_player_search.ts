@@ -1,6 +1,6 @@
 import { world, system, Player, RawMessage } from '@minecraft/server';
 import { hud } from '../../class/title/hud_screen/hud_title.js';
-import biomeTranslations from './biome_translations.json';
+import biomeTranslations from './data/biome_translations.json';
 
 const LOADING = '__loading__';
 const FIELD = 'biome'; // precisa existir no hud como { key: 'biome', kind: 'text', width: 15 } (nomes maiores são cortados em 15)
