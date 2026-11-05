@@ -1,4 +1,4 @@
-import { world, system, Player, RawMessage } from '@minecraft/server';
+import { world, system, Player } from '@minecraft/server';
 import { hud } from '../../class/title/hud_screen/hud_title.js';
 import biomeTranslations from './data/biome_translations.json';
 
@@ -10,12 +10,10 @@ const FIELD = 'biome'; // precisa existir no hud como { key: 'biome', kind: 'tex
 // já que o campo do HUD corta nomes maiores. Ex.: "minecraft_ocean": "bm.ocean"
 const translations: Record<string, string> = biomeTranslations;
 
-type BiomeLabel = string | RawMessage;
-
 // O bioma fica no título o tempo todo, junto com thirst/heat/time/waila.
 // O HudTitle só reenvia quando um campo muda, então não há timer para esvaziar o campo.
-const show = (player: Player, label: BiomeLabel): void => {
-  hud.set(player, FIELD, label);
+const show = (player: Player, text: string): void => {
+  hud.set(player, FIELD, text);
 };
 
 const hide = (player: Player): void => {
@@ -31,13 +29,12 @@ const formatBiome = (rawId: string): string =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
-// Se o bioma existe no JSON, envia o título em formato raw (translate);
-// senão, cai no formato antigo.
-const resolveBiome = (rawId: string): BiomeLabel => {
+// Se o bioma existe no JSON, envia a chave de tradução crua (texto simples, com o prefixo
+// abreviado, até 14 caracteres). O HudTitle monta o título ("_hud" + campo de 15 com "~")
+// e o UI remove o prefixo e o preenchimento. Senão, cai no formato antigo.
+const resolveBiome = (rawId: string): string => {
   const key = translations[rawId.replace(':', '_')];
-  if (typeof key === 'string' && key.length > 0) {
-    return { rawtext: [{ translate: key }] };
-  }
+  if (typeof key === 'string' && key.length > 0) return key;
   return formatBiome(rawId);
 };
 

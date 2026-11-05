@@ -18,6 +18,7 @@ import {
   ItemLockMode,
   ItemStack,
   Player,
+  world,
   type Enchantment,
   type ItemDurabilityComponent,
   type ItemEnchantableComponent,
@@ -31,6 +32,8 @@ const PROPERTY_ITEM_BACKUPS = 'r4isen1920_waila:inventory_item_backups';
 const PROPERTY_ITEM_BACKUPS_CHUNK_SUFFIX = '_chunk_';
 const DYNAMIC_PROPERTY_CHUNK_LIMIT = 32760;
 const DYNAMIC_PROPERTY_MAX_CHUNKS = 16;
+/** Raio (em blocos) em que um item no chão conta como "prestes a ser coletado". */
+const PICKUP_WATCH_RADIUS = 3;
 const INVENTORY_MIRROR_START_SLOT = 9;
 const INVENTORY_MIRROR_END_SLOT = 26;
 
@@ -41,6 +44,22 @@ const INVENTORY_MIRROR_END_SLOT = 26;
 export class InventoryMirror {
   private static readonly log = WailaLogger.get('InventoryMirror');
 
+  /**
+   * Ícones já preparados (clone + lockMode + keepOnDeath + nameTag) por jogador, guardados em memória.
+   * `apply()` cria a sessão a partir dos requests do alvo atual; `reapply()` reinjeta a mesma sessão
+   * sem reconstruir nada. Sobrevive ao `restore()` de propósito: é isso que permite reenviar o ícone.
+   * Só é descartada por um novo `apply()` (alvo novo) ou por `forget()`.
+   */
+  private static readonly sessions = new Map<string, MirrorSession>();
+
+  /** Jogadores cujo ícone montado está ocupando um slot que estava livre. */
+  private static readonly tookFreeSlot = new Set<string>();
+
+  /** Cache de ItemStack-modelo por bloco (typeId + estados), para não refazer getItemStack(). */
+  private static readonly iconCache = new Map<string, ItemStack>();
+  private static readonly ICON_CACHE_MAX = 256;
+
+  /** Alvo novo: prepara os ícones uma vez, guarda a sessão e injeta nos slots. */
   static apply(
     player: Player,
     requests: readonly IconSlotRequest[],
@@ -48,26 +67,104 @@ export class InventoryMirror {
   ): void {
     if (requests.length === 0) return;
 
-    const playerContainer = this.getPlayerContainer(player);
-    if (!playerContainer) return;
+    const session = this.buildSession(requests, mirrorAuxSlots);
+    this.sessions.set(player.id, session);
+    this.inject(player, session);
+  }
 
-    const trackedSlotsSet = new Set(this.getTrackedSlots(player));
-    const backups = this.getBackupMap(player);
-    const touchedSlots = new Set<number>();
+  /**
+   * Reenvia os ícones guardados da última sessão, sem clonar nem preparar nada de novo.
+   * @returns false se não há sessão guardada (o chamador deve usar `apply()`).
+   */
+  static reapply(player: Player): boolean {
+    const session = this.sessions.get(player.id);
+    if (!session) {
+      this.log.debug('reapply: sem sessão guardada, o chamador vai usar apply()');
+      return false;
+    }
+    this.inject(player, session);
+    return true;
+  }
 
-    for (const request of requests) {
-      const slotIndex = request.slot;
-      if (slotIndex < 0 || slotIndex > playerContainer.size - 1) continue;
+  /**
+   * Chamado quando o jogador renasce. Com o ícone montado por mais tempo, a morte vira um risco:
+   * - keepInventory ligado: o inventário (com os ícones) foi mantido, então restaurar é o certo.
+   * - keepInventory desligado: os originais caíram no chão e só os ícones (keepOnDeath) ficaram.
+   *   Restaurar duplicaria os itens, então só se removem os ícones e o backup é descartado.
+   */
+  static handleRespawn(player: Player): void {
+    const tracked = this.getTrackedSlots(player);
+    if (tracked.length === 0) {
+      this.clearTrackedSlots(player);
+      this.forget(player);
+      return;
+    }
 
-      const slotKey = String(slotIndex);
-      if (!trackedSlotsSet.has(slotIndex)) {
-        const original = playerContainer.getItem(slotIndex);
-        backups[slotKey] = this.serializeItemStack(original);
-        trackedSlotsSet.add(slotIndex);
+    if (world.gameRules.keepInventory) {
+      this.restore(player);
+      this.forget(player);
+      return;
+    }
+
+    const container = this.getPlayerContainer(player);
+    if (container) {
+      for (const slot of tracked) {
+        try {
+          container.setItem(slot, undefined);
+        } catch (error) {
+          this.log.warn(`Failed clearing icon slot ${slot} after respawn: ${error}`);
+        }
       }
+    }
+    this.clearTrackedSlots(player);
+    this.forget(player);
+  }
 
-      this.applyRequestToSlot(playerContainer, slotIndex, request.item);
-      touchedSlots.add(slotIndex);
+  /**
+   * true se o ícone montado ocupa o que era o último slot livre E há item no chão por perto para
+   * o jogador coletar. Só então o ícone atrapalha, e o chamador deve restaurar os slots.
+   * Barato: só consulta entidades quando o jogador está marcado e sem slot vazio.
+   */
+  static isBlockingLastSlot(player: Player): boolean {
+    if (!this.tookFreeSlot.has(player.id)) return false;
+    const container = this.getPlayerContainer(player);
+    if (!container || container.emptySlotsCount !== 0) return false;
+    return this.isItemNearby(player);
+  }
+
+  /** Há algum item solto no chão dentro do raio em que o jogador está prestes a coletá-lo. */
+  static isItemNearby(player: Player): boolean {
+    try {
+      return (
+        player.dimension.getEntities({
+          type: 'minecraft:item',
+          location: player.location,
+          maxDistance: PICKUP_WATCH_RADIUS,
+          closest: 1,
+        }).length > 0
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  /** true se há ícones nos slots agora (lê a lista persistida de slots rastreados). */
+  static isMounted(player: Player): boolean {
+    return this.getTrackedSlots(player).length > 0;
+  }
+
+  /** Descarta os ícones guardados do jogador (alvo perdido, jogador saiu, WAILA desligado). */
+  static forget(player: Player): void {
+    this.sessions.delete(player.id);
+  }
+
+  private static buildSession(
+    requests: readonly IconSlotRequest[],
+    mirrorAuxSlots: boolean,
+  ): MirrorSession {
+    const icons = new Map<number, ItemStack | undefined>();
+    for (const request of requests) {
+      icons.set(request.slot, this.prepareIcon(request.slot, request.item));
     }
 
     if (mirrorAuxSlots) {
@@ -76,19 +173,38 @@ export class InventoryMirror {
         slotIndex <= INVENTORY_MIRROR_END_SLOT;
         slotIndex++
       ) {
-        if (slotIndex >= playerContainer.size) break;
-        if (touchedSlots.has(slotIndex)) continue;
-
-        const slotKey = String(slotIndex);
-        if (!trackedSlotsSet.has(slotIndex)) {
-          const original = playerContainer.getItem(slotIndex);
-          backups[slotKey] = this.serializeItemStack(original);
-          trackedSlotsSet.add(slotIndex);
-        }
-
-        this.applyRequestToSlot(playerContainer, slotIndex, undefined);
+        if (!icons.has(slotIndex)) icons.set(slotIndex, undefined);
       }
     }
+
+    return { icons };
+  }
+
+  /** Coloca os ícones da sessão nos slots, com backup dos originais ainda não rastreados. */
+  private static inject(player: Player, session: MirrorSession): void {
+    const playerContainer = this.getPlayerContainer(player);
+    if (!playerContainer) return;
+
+    const trackedSlotsSet = new Set(this.getTrackedSlots(player));
+
+    const backups = this.getBackupMap(player);
+    let tookFreeSlot = false;
+
+    for (const [slotIndex, icon] of session.icons) {
+      if (slotIndex < 0 || slotIndex > playerContainer.size - 1) continue;
+
+      const slotKey = String(slotIndex);
+      if (!trackedSlotsSet.has(slotIndex)) {
+        const original = playerContainer.getItem(slotIndex);
+        backups[slotKey] = this.serializeItemStack(original);
+        trackedSlotsSet.add(slotIndex);
+        if (icon && !original) tookFreeSlot = true;
+      }
+
+      this.setSlot(playerContainer, slotIndex, icon);
+    }
+
+    if (tookFreeSlot) this.tookFreeSlot.add(player.id);
 
     if (!this.storeBackupMap(player, backups)) {
       this.revertSlotsFromBackup(playerContainer, trackedSlotsSet, backups);
@@ -182,14 +298,36 @@ export class InventoryMirror {
     const mapped = SPECIAL_CASES[block.typeId];
     if (mapped) return new ItemStack(mapped);
 
+    // Estados podem mudar o item resultante (cor, variante), então entram na chave.
+    const cacheKey = this.blockIconKey(block);
+    if (cacheKey) {
+      const cached = this.iconCache.get(cacheKey);
+      if (cached) return cached.clone();
+    }
+
+    let resolved: ItemStack | undefined;
     try {
-      return block.getItemStack(1, true);
+      resolved = block.getItemStack(1, true);
     } catch {
       try {
-        return new ItemStack(block.typeId);
+        resolved = new ItemStack(block.typeId);
       } catch {
-        return undefined;
+        resolved = undefined;
       }
+    }
+
+    if (resolved && cacheKey) {
+      if (this.iconCache.size >= this.ICON_CACHE_MAX) this.iconCache.clear();
+      this.iconCache.set(cacheKey, resolved.clone());
+    }
+    return resolved;
+  }
+
+  private static blockIconKey(block: Block): string | undefined {
+    try {
+      return `${block.typeId}|${JSON.stringify(block.permutation.getAllStates())}`;
+    } catch {
+      return undefined;
     }
   }
 
@@ -223,23 +361,17 @@ export class InventoryMirror {
   }
 
   private static clearTrackedSlots(player: Player): void {
+    this.tookFreeSlot.delete(player.id);
     player.setDynamicProperty(PROPERTY_TRACKED_SLOTS, undefined);
     this.clearBackupPayload(player);
   }
 
-  private static applyRequestToSlot(
-    container: EntityInventoryComponent['container'],
+  /** Clona o item e aplica lock/keepOnDeath/nameTag. Roda uma vez por alvo, não a cada reenvio. */
+  private static prepareIcon(
     slotIndex: number,
     item: ItemStack | undefined,
-  ): void {
-    if (!item) {
-      try {
-        container.setItem(slotIndex, undefined);
-      } catch (error) {
-        this.log.warn(`Failed clearing slot ${slotIndex}: ${error}`);
-      }
-      return;
-    }
+  ): ItemStack | undefined {
+    if (!item) return undefined;
 
     let cloned: ItemStack | undefined;
     try {
@@ -248,35 +380,30 @@ export class InventoryMirror {
       this.log.warn(
         `Failed cloning request item for slot ${slotIndex}: ${error}`,
       );
-      try {
-        container.setItem(slotIndex, undefined);
-      } catch (setError) {
-        this.log.warn(
-          `Failed clearing slot ${slotIndex} after clone failure: ${setError}`,
-        );
-      }
-      return;
+      return undefined;
     }
-
-    if (!cloned) {
-      try {
-        container.setItem(slotIndex, undefined);
-      } catch (error) {
-        this.log.warn(
-          `Failed clearing slot ${slotIndex} after undefined clone: ${error}`,
-        );
-      }
-      return;
-    }
+    if (!cloned) return undefined;
 
     cloned.lockMode = ItemLockMode.slot;
     cloned.keepOnDeath = true;
     cloned.nameTag = '§7 §r';
+    return cloned;
+  }
 
+  private static setSlot(
+    container: EntityInventoryComponent['container'],
+    slotIndex: number,
+    icon: ItemStack | undefined,
+  ): void {
     try {
-      container.setItem(slotIndex, cloned);
+      // Injeta uma cópia: o ItemStack guardado na sessão é só o modelo e nunca vai direto ao inventário.
+      container.setItem(slotIndex, icon?.clone());
     } catch (error) {
-      this.log.warn(`Failed injecting item into slot ${slotIndex}: ${error}`);
+      this.log.warn(
+        icon
+          ? `Failed injecting item into slot ${slotIndex}: ${error}`
+          : `Failed clearing slot ${slotIndex}: ${error}`,
+      );
     }
   }
 
@@ -631,6 +758,11 @@ export class InventoryMirror {
 }
 
 //#region Types
+/** Ícones prontos para injetar, por slot. `undefined` = slot esvaziado. */
+interface MirrorSession {
+  icons: Map<number, ItemStack | undefined>;
+}
+
 type InventoryBackupPayload = Record<
   string,
   SerializedItemStackData | null | undefined

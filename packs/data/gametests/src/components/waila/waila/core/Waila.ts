@@ -38,6 +38,8 @@ export default class Waila {
 	private constructor() {
 		this.pauseManager = new PauseManager((player) => this.handleExternalClear(player));
 		this.pauseManager.initialize();
+		// Pausado (inventário/UI aberta): nenhum ícone é enviado ao jogador.
+		this.uiController.setPauseGate((player) => this.pauseManager.isPaused(player));
 
 		AfterWorldLoad(() => {
 			world.gameRules.showTags = false;
@@ -62,6 +64,7 @@ export default class Waila {
 	private processPlayer(player: Player): void {
 		this.pauseManager.checkPlayerInventoryOpen(player);
 		if (this.pauseManager.isPaused(player)) return;
+		this.uiController.releaseIfInventoryFull(player);
 
 		const settings = WailaSettings.getAllTyped(player);
 		const lookAt = this.lookScanner.scan(player, WailaSettings.DEFAULT_VIEW_DISTANCE);

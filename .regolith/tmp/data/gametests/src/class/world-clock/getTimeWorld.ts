@@ -3,7 +3,7 @@ import { world } from "@minecraft/server";
 export class GameTime {
   private static readonly DAY_TICKS = 24000;
   private static readonly TICKS_PER_HOUR = 1000;
-  private static readonly OFFSET_HOURS = 6; 
+  private static readonly OFFSET_HOURS = 6;
 
 
   static get ticks(): number {
@@ -11,7 +11,7 @@ export class GameTime {
     return ((world.getTimeOfDay() % d) + d) % d;
   }
 
-  /** Hora (0-23). */
+  
   static get hour(): number {
     return (Math.floor(this.ticks / this.TICKS_PER_HOUR) + this.OFFSET_HOURS) % 24;
   }
@@ -21,7 +21,7 @@ export class GameTime {
     return Math.floor(((this.ticks % this.TICKS_PER_HOUR) * 60) / this.TICKS_PER_HOUR);
   }
 
-  /** Formato 24h: "HH:MM". */
+
   static format24h(): string {
     return `${String(this.hour).padStart(2, "0")}:${String(this.minute).padStart(2, "0")}`;
   }

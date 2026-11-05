@@ -4,24 +4,6 @@
 
   "namespace": "r4isen1920_waila_main",
 
-  /* --- ANIMATIONS --- */
-
-  "waila_entry_offset": {
-    "anim_type": "offset",
-    "easing": "out_back",
-    "duration": 0.3,
-    "from": [0, -20],
-    "to": [0, 0]
-  },
-
-  "waila_entry_alpha": {
-    "anim_type": "alpha",
-    "easing": "linear",
-    "duration": 0.2,
-    "from": 0.0,
-    "to": 0.75
-  },
-
   /* --- MAIN PANEL --- */
 
   "main@common.empty_panel": {
@@ -48,12 +30,8 @@
           "size": ["100%c + 10px", "100%c + 8px"],
           "layer": "($layer + 1)",
 
-          /* Entrance Transitions: Automatically executed once the control is created/unignored */
-          "offset": "$waila_offset",
-          "alpha": "$waila_alpha",
-
-          "$waila_offset": "@r4isen1920_waila_main.waila_entry_offset",
-          "$waila_alpha": "@r4isen1920_waila_main.waila_entry_alpha",
+          /* Sem animação de entrada: alpha fixo, igual ao valor final da animação antiga */
+          "alpha": 0.75,
 
           /* Ignored: Instantly deletes the control when looking away. Absolutely prevents any purple lines from staying on screen. */
           "ignored": "(not ('%.6s' * $var_title_text = '_r4ui:'))",
@@ -338,11 +316,7 @@
 
     "size": ["100%", "100%"],
 
-    /* Initialize variables */
-    /* O título agora começa com o cabeçalho do HudTitle (29 caracteres: "_hud" + campos fixos).
-		   Tira o cabeçalho para que todos os cortes abaixo continuem relativos ao "_r4ui:".
-		   Se mudar os campos do HudTitle, ajuste o 29 (hud.headerLength()). */
-    "$var_title_text1": "($title_text - ('%.29s' * $title_text))",
+    "$var_title_text1": "($title_text - ('%.30s' * $title_text))",
     "$var_subtitle_text": "$subtitle_text",
 
     "variables": [

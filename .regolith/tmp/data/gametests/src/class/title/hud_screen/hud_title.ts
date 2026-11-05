@@ -16,25 +16,31 @@ const PAD = "~";
 const T = "#hud_title_text_string";
 const EMPTY_SUBTITLE = " ";
 
-/** Conteúdo aceito pelo título/subtítulo: texto, RawMessage ou lista de RawMessage. */
+/** Content accepted by the title/subtitle: text, RawMessage or a list of RawMessage. */
 export type TitleContent = string | RawMessage | RawMessage[];
 
 type Value = string | number | RawMessage | RawMessage[] | undefined;
 
 /**
- * Campos de largura fixa (number/text) e, no máximo, um campo livre no fim (tail).
- * O tail aceita texto ou RawMessage, então serve para o waila.
+ * Fixed-width fields (number/text/rawtext) and, at most, one free field at the end (tail).
+ * The tail accepts text or RawMessage, so it works for waila.
+ *
+ * "rawtext": fixed-width field that accepts a translation (string = translation key, or RawMessage).
+ * The script cannot cut a translated text, so the value translated in the .lang file must be
+ * EXACTLY `width` characters long, padded with "~" (e.g. "Hungry~~~~~~" for width 12).
+ * A shorter/longer value, or a missing key, misaligns every field after it (waila included).
  */
 export type FieldDef =
 	| { key: string; kind: "number"; width: number }
 	| { key: string; kind: "text"; width: number }
-	| { key: string; kind: "tail"; maxLength?: number }; // sem maxLength = sem limite
+	| { key: string; kind: "rawtext"; width: number }
+	| { key: string; kind: "tail"; maxLength?: number }; // no maxLength = no limit
 
 export interface FieldLayout {
 	key: string;
 	kind: FieldDef["kind"];
 	start: number;
-	end: number | null; // null = vai até o fim (tail)
+	end: number | null; // null = runs to the end (tail)
 }
 
 interface PlayerState {
@@ -54,19 +60,19 @@ export interface Frame {
 }
 
 /**
- * Eventos do HudTitle. Para criar um novo, adicione a chave aqui, chame this.emit("nome", ...)
- * no ponto certo e use hud.on("nome", listener).
+ * HudTitle events. To create a new one, add the key here, call this.emit("name", ...)
+ * at the right place and use hud.on("name", listener).
  */
 export interface HudEvents {
-	/** Logo depois de o título ser enviado ao jogador (alteração, reenvio periódico ou refresh). */
+	/** Right after the title is sent to the player (change, periodic resend or refresh). */
 	sent: (player: Player, frame: Frame) => void;
 }
 
 export type HudEventName = keyof HudEvents;
 
 /**
- * Dono único do título e do subtítulo.
- * Ninguém mais chama setTitle, sendMessage de título ou "title @s reset".
+ * Single owner of the title and subtitle.
+ * Nobody else calls setTitle, sends a title message or runs "title @s reset".
  */
 export class HudTitle {
 	private readonly state = new Map<string, PlayerState>();
@@ -92,12 +98,12 @@ export class HudTitle {
 		options: { resendTicks?: number; checkTicks?: number; stayDuration?: number } = {},
 	) {
 		const tails = fields.filter((f) => f.kind === "tail");
-		if (tails.length > 1) throw new Error("HudTitle: só pode haver um campo 'tail'.");
+		if (tails.length > 1) throw new Error("HudTitle: there can be only one 'tail' field.");
 		if (tails.length === 1 && fields[fields.length - 1].kind !== "tail") {
-			throw new Error("HudTitle: o campo 'tail' precisa ser o último.");
+			throw new Error("HudTitle: the 'tail' field must be the last one.");
 		}
 		if (new Set(fields.map((f) => f.key)).size !== fields.length) {
-			throw new Error("HudTitle: chaves de campo duplicadas.");
+			throw new Error("HudTitle: duplicate field keys.");
 		}
 
 		const tail = tails[0];
@@ -108,31 +114,31 @@ export class HudTitle {
 		this.stayDuration = options.stayDuration ?? TicksPerSecond * 60;
 	}
 
-	// ---------- API pública ----------
+	// ---------- Public API ----------
 
-	/** Define um campo qualquer. Números e textos fixos; o tail também aceita RawMessage. */
+	/** Sets any field. Numbers and fixed texts; the tail also accepts RawMessage. */
 	set(player: Player, key: string, value: Value): void {
-		if (!this.fields.some((f) => f.key === key)) return; // chave desconhecida é ignorada
+		if (!this.fields.some((f) => f.key === key)) return; // unknown key is ignored
 		this.stateOf(player).fields[key] = value;
 		this.markDirty(player);
 	}
 
-	/** Define só o subtítulo (undefined = sem subtítulo). */
+	/** Sets only the subtitle (undefined = no subtitle). */
 	setSubtitle(player: Player, subtitle?: TitleContent): void {
 		this.stateOf(player).subtitle = subtitle;
 		this.markDirty(player);
 	}
 
-	/** Atalho do waila: título (campo tail) e subtítulo de uma vez. */
+	/** Waila shortcut: title (tail field) and subtitle at once. */
 	setTail(player: Player, title: TitleContent, subtitle?: TitleContent): void {
-		if (this.tailKey === undefined) throw new Error("HudTitle: não há campo 'tail'.");
+		if (this.tailKey === undefined) throw new Error("HudTitle: there is no 'tail' field.");
 		const st = this.stateOf(player);
 		st.fields[this.tailKey] = Array.isArray(title) ? { rawtext: title } : title;
 		st.subtitle = subtitle;
 		this.markDirty(player);
 	}
 
-	/** Esvazia o waila (tail + subtítulo) sem mexer nos outros campos. Substitui "title @s reset". */
+	/** Empties waila (tail + subtitle) without touching the other fields. Replaces "title @s reset". */
 	clearTail(player: Player): void {
 		const st = this.stateOf(player);
 		if (this.tailKey !== undefined) st.fields[this.tailKey] = undefined;
@@ -141,8 +147,8 @@ export class HudTitle {
 	}
 
 	/**
-	 * Esquece o que já foi enviado e reenvia o quadro no próximo tick.
-	 * Use quando o cliente perdeu o título (entrada no mundo, respawn) e o reenvio periódico está desligado.
+	 * Forgets what was already sent and resends the frame on the next tick.
+	 * Use it when the client lost the title (joining the world, respawn) and periodic resend is off.
 	 */
 	refresh(player: Player): void {
 		this.lastSent.delete(player.id);
@@ -150,8 +156,8 @@ export class HudTitle {
 	}
 
 	/**
-	 * Registra um listener de evento. Retorna a função que o remove.
-	 * Ex.: const off = hud.on("sent", (player) => resendIcon(player));
+	 * Registers an event listener. Returns the function that removes it.
+	 * E.g.: const off = hud.on("sent", (player) => resendIcon(player));
 	 */
 	on<K extends HudEventName>(event: K, listener: HudEvents[K]): () => void {
 		const set = this.listeners[event] as Set<HudEvents[K]>;
@@ -161,7 +167,7 @@ export class HudTitle {
 		};
 	}
 
-	/** Atalho de on("sent", ...): roda logo depois de o título ser enviado. */
+	/** Shortcut for on("sent", ...): runs right after the title is sent. */
 	onSent(listener: HudEvents["sent"]): () => void {
 		return this.on("sent", listener);
 	}
@@ -183,7 +189,7 @@ export class HudTitle {
 		};
 		world.afterEvents.playerLeave.subscribe(this.leaveHandler);
 
-		// o cliente perde o título ao entrar/renascer: reenvia o quadro
+		// the client loses the title when joining/respawning: resend the frame
 		this.spawnHandler = (e) => this.refresh(e.player);
 		world.afterEvents.playerSpawn.subscribe(this.spawnHandler);
 	}
@@ -199,7 +205,7 @@ export class HudTitle {
 		this.scriptHandler = undefined;
 	}
 
-	/** Recebe dados de outros addons: /scriptevent hud:thirst 80 */
+	/** Receives data from other addons: /scriptevent hud:thirst 80 */
 	listenScriptEvents(namespace = "hud"): void {
 		if (this.scriptHandler) return;
 		this.scriptHandler = (e) => {
@@ -210,20 +216,20 @@ export class HudTitle {
 		system.afterEvents.scriptEventReceive.subscribe(this.scriptHandler);
 	}
 
-	// ---------- Eventos ----------
+	// ---------- Events ----------
 
-	/** Chama os listeners do evento. Um listener que falha não derruba os outros nem o envio. */
+	/** Calls the event listeners. A failing listener does not break the others or the send. */
 	private emit<K extends HudEventName>(event: K, ...args: Parameters<HudEvents[K]>): void {
 		for (const listener of this.listeners[event] as Set<(...a: Parameters<HudEvents[K]>) => void>) {
 			try {
 				listener(...args);
 			} catch (error) {
-				console.warn(`HudTitle: listener de "${event}" falhou: ${error}`);
+				console.warn(`HudTitle: "${event}" listener failed: ${error}`);
 			}
 		}
 	}
 
-	// ---------- Envio ----------
+	// ---------- Sending ----------
 
 	private stateOf(player: Player): PlayerState {
 		let st = this.state.get(player.id);
@@ -234,7 +240,7 @@ export class HudTitle {
 		return st;
 	}
 
-	/** Agrupa várias alterações no mesmo tick em um único envio, no tick seguinte. */
+	/** Groups several changes made in the same tick into a single send, on the next tick. */
 	private markDirty(player: Player): void {
 		this.dirty.add(player.id);
 		if (this.flushScheduled) return;
@@ -246,7 +252,7 @@ export class HudTitle {
 			this.dirty = new Set();
 			const now = system.currentTick;
 			for (const player of world.getAllPlayers()) {
-				// no envio por alteração, só manda se o quadro realmente mudou
+				// when sending because of a change, only send if the frame really changed
 				if (ids.has(player.id)) this.flush(player, now, Number.POSITIVE_INFINITY);
 			}
 		});
@@ -260,7 +266,7 @@ export class HudTitle {
 		const prev = this.lastSent.get(player.id);
 		if (prev && prev.key === key && now - prev.tick < resendTicks) return;
 
-		// se havia subtítulo e agora não há, manda um subtítulo vazio uma vez para limpá-lo
+		// if there was a subtitle and now there is none, send an empty subtitle once to clear it
 		const subtitle = frame.subtitle ?? (prev?.hadSubtitle ? EMPTY_SUBTITLE : undefined);
 
 		const options: TitleDisplayOptions = {
@@ -276,25 +282,43 @@ export class HudTitle {
 		this.emit("sent", player, frame);
 	}
 
-	// ---------- Montagem do quadro ----------
+	// ---------- Frame assembly ----------
 
 	private render(player: Player): Frame {
 		const st = this.state.get(player.id);
 		let header = MARKER;
 		let tail: Value;
+		const parts: RawMessage[] = []; // rawtext items (only used if the frame has a rawtext field)
 
 		for (const f of this.fields) {
 			const v = st?.fields[f.key];
 			if (f.kind === "tail") tail = v;
-			else header += this.encode(f, v);
+			else if (f.kind === "rawtext") {
+				if (v === undefined || v === "") {
+					// no value: fill with "~" and the title stays a plain string
+					header += PAD.repeat(f.width);
+				} else {
+					// the fixed text accumulated so far becomes a "text" item and the field enters as a translation
+					parts.push({ text: header });
+					header = "";
+					parts.push(toRaw(v));
+				}
+			} else header += this.encode(f, v);
 		}
 
 		const subtitle = normalize(st?.subtitle);
+		const tailIsRaw = tail !== undefined && typeof tail === "object";
 
-		// tail com RawMessage: o cabeçalho fixo vira o primeiro item do rawtext
-		if (tail !== undefined && typeof tail === "object") {
-			const parts = Array.isArray(tail) ? tail : [tail];
-			return { title: { rawtext: [{ text: header }, ...parts] }, subtitle };
+		// there is rawtext (translated field or tail with RawMessage): the whole title becomes a rawtext
+		if (parts.length > 0 || tailIsRaw) {
+			const tailParts: RawMessage[] = tailIsRaw
+				? Array.isArray(tail)
+					? tail
+					: [tail as RawMessage]
+				: this.tailKey !== undefined && tail !== undefined
+					? [{ text: clean(tail).slice(0, this.tailMax) }]
+					: [];
+			return { title: { rawtext: [...parts, { text: header }, ...tailParts] }, subtitle };
 		}
 
 		const text = this.tailKey !== undefined ? clean(tail).slice(0, this.tailMax) : "";
@@ -310,14 +334,16 @@ export class HudTitle {
 			}
 			case "text":
 				return clean(value).slice(0, field.width).padEnd(field.width, PAD);
+			case "rawtext": // assembled in render (needs a RawMessage); here only the empty padding
+				return PAD.repeat(field.width);
 			case "tail":
 				return "";
 		}
 	}
 
-	// ---------- Documentação para a UI ----------
+	// ---------- UI documentation ----------
 
-	/** Posições de cada campo dentro do título. */
+	/** Position of each field inside the title. */
 	layout(): FieldLayout[] {
 		let pos = MARKER.length;
 		return this.fields.map((f) => {
@@ -328,7 +354,7 @@ export class HudTitle {
 		});
 	}
 
-	/** Quantos caracteres o cabeçalho fixo ocupa antes do tail (o que o waila precisa pular). */
+	/** How many characters the fixed header takes before the tail (what waila needs to skip). */
 	headerLength(): number {
 		const tail = this.layout().find((l) => l.end === null);
 		if (tail) return tail.start;
@@ -336,35 +362,37 @@ export class HudTitle {
 		return last?.end ?? MARKER.length;
 	}
 
-	/** Expressão de binding (#text) para extrair um campo no hud_screen.json. */
+	/** Binding expression (#text) to extract a field in hud_screen.json. */
 	uiTextExpression(key: string): string {
 		const f = this.layout().find((l) => l.key === key);
-		if (!f) throw new Error(`Campo desconhecido: ${key}`);
+		if (!f) throw new Error(`Unknown field: ${key}`);
 		const upTo = (n: number) => `('%.${n}s' * ${T})`;
 		if (f.end === null) return `(${T} - ${upTo(f.start)})`;
 		const slice = `(${upTo(f.end)} - ${upTo(f.start)})`;
-		// uma subtração por posição do campo: funciona mesmo se "-" remover só a primeira ocorrência
-		return f.kind === "text" ? `(${slice}${` - '${PAD}'`.repeat(f.end - f.start)})` : slice;
+		// one subtraction per field position: works even if "-" removes only the first occurrence
+		return f.kind === "text" || f.kind === "rawtext"
+			? `(${slice}${` - '${PAD}'`.repeat(f.end - f.start)})`
+			: slice;
 	}
 
 	/**
-	 * Resumo do quadro com as expressões de cada campo, calculadas a partir das larguras
-	 * definidas na lista de campos. Imprima uma vez (console.warn(hud.describeUi())) e copie
-	 * os números para o JSON, assim a UI nunca fica com contagem diferente da do script.
+	 * Frame summary with the expression of each field, computed from the widths
+	 * defined in the field list. Print it once (console.warn(hud.describeUi())) and copy
+	 * the numbers to the JSON, so the UI never ends up with a different count from the script.
 	 */
 	describeUi(): string {
 		const lines = [
-			`cabeçalho (o que a Waila remove): ${this.headerLength()}`,
-			`visível: ${this.uiVisibleExpression()}`,
+			`header (what Waila strips): ${this.headerLength()}`,
+			`visible: ${this.uiVisibleExpression()}`,
 		];
 		for (const l of this.layout()) {
-			const range = l.end === null ? `${l.start}-fim` : `${l.start}-${l.end - 1}`;
+			const range = l.end === null ? `${l.start}-end` : `${l.start}-${l.end - 1}`;
 			lines.push(`${l.key} [${range}]: ${this.uiTextExpression(l.key)}`);
 		}
 		return lines.join("\n");
 	}
 
-	/** Expressão de binding (#visible) que só mostra o HUD quando o título é o nosso. */
+	/** Binding expression (#visible) that only shows the HUD when the title is ours. */
 	uiVisibleExpression(): string {
 		return `(('%.${MARKER.length}s' * ${T}) = '${MARKER}')`;
 	}
@@ -381,21 +409,29 @@ function clean(value: Value): string {
 		.join("");
 }
 
+/** Value of a rawtext field -> RawMessage: string = translation key, list = rawtext. */
+function toRaw(value: Value): RawMessage {
+	if (typeof value === "string") return { translate: value };
+	if (typeof value === "number") return { text: String(value) };
+	if (Array.isArray(value)) return { rawtext: value };
+	return value ?? { text: "" };
+}
+
 function normalize(content?: TitleContent): string | RawMessage | undefined {
 	if (content === undefined || content === "") return undefined;
 	return Array.isArray(content) ? { rawtext: content } : content;
 }
 
-// ---------------- Instância única ----------------
+// ---------------- Single instance ----------------
 
-// Os campos vêm de hud_fields.json (um único lugar para script e UI).
-// O campo "tail" (waila) precisa ser o último do arquivo.
+// The fields come from hud_fields.json (a single place for script and UI).
+// The "tail" field (waila) must be the last one in the file.
 export const hud = new HudTitle(fieldsJson as FieldDef[], {
-	resendTicks: Number.POSITIVE_INFINITY, // só reenvia quando algum campo muda (ou no respawn)
-	stayDuration: 20 * 60 * 60 * 24, // 24 h: o título fica na tela o tempo todo
+	resendTicks: Number.POSITIVE_INFINITY, // only resends when some field changes (or on respawn)
+	stayDuration: 20 * 60 * 60 * 24, // 24 h: the title stays on screen all the time
 });
 
 hud.listenScriptEvents("hud");
 hud.start();
 
-// Se um /title de terceiros sobrescrever o HUD, chame hud.refresh(player) para restaurá-lo.
+// If a third-party /title overwrites the HUD, call hud.refresh(player) to restore it.

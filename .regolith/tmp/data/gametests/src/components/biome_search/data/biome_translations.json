@@ -80,10 +80,15 @@
   "minecraft_dripstone_caves": "bm.drip_caves",
   "minecraft_lush_caves": "bm.lush_caves",
   "minecraft_hell": "bm.nether_wst",
+  "minecraft_nether_wastes": "bm.nether_wst",
   "minecraft_crimson_forest": "bm.crimson_frs",
   "minecraft_warped_forest": "bm.warped_frst",
   "minecraft_soulsand_valley": "bm.soul_valley",
   "minecraft_basalt_deltas": "bm.basalt_dlt",
   "minecraft_the_end": "bm.the_end",
-  "minecraft_pale_garden": "bm.pale_garden"
+  "minecraft_pale_garden": "bm.pale_garden",
+  "bs_pale": "bm.pale",
+  "minecraft_underwater_cave": "bm.underwater_cave",
+  "minecraft_stone_cave": "bm.stone_cave",
+  "minecraft_deep_stone_cave": "bm.deep_stone_cave"
 }

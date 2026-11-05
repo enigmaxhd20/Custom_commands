@@ -9,7 +9,7 @@
     "type": "image",
     "texture": "textures/ui/Black",
     "alpha": 0.5,
-    "size": ["100%c + 18px", "100%c + 10px"],
+    "size": ["100%c + 10px", "100%c + 8px"],
     "anchor_from": "top_right",
     "anchor_to": "top_right",
     "offset": [-10, 10],

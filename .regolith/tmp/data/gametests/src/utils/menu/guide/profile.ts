@@ -630,7 +630,7 @@ const AdmSettings = async (player: Player) => {
             'bs.toggle.gamemodeBlockedConfirm.descripitions.AdmSettings',
         },
         visible: gamemodeBs,
-         disabled: bls,
+        disabled: bls,
       },
     );
 
@@ -650,7 +650,7 @@ const Confirm = async (player: Player): Promise<boolean> => {
   if (r.selection !== 1) return false;
   player.playSound('note.bell', { pitch: 1, volume: 0.5 });
   return true;
-}
+};
 const Settings = async (player: Player) => {
   const speed_score =
     (player.getDynamicProperty('speed_score') as boolean) ?? false;
@@ -662,6 +662,7 @@ const Settings = async (player: Player) => {
     (player.getDynamicProperty('wellcome_show') as boolean) ?? true;
   const biome_find =
     (player.getDynamicProperty('biome_hud_learning') as boolean) ?? true;
+  const time_hud = (player.getDynamicProperty('time_show') as boolean) ?? true;
   const updateInSeconds =
     (player.getDynamicProperty('ticks_per_seconds') as number) ?? 1;
   const floating =
@@ -678,6 +679,7 @@ const Settings = async (player: Player) => {
     clientWritable: true,
   });
   const biomeFind = new ObservableBoolean(biome_find, { clientWritable: true });
+  const timeHud = new ObservableBoolean(time_hud, { clientWritable: true });
   const updateFunctions = new ObservableNumber(updateInSeconds, {
     clientWritable: true,
   });
@@ -698,9 +700,12 @@ const Settings = async (player: Player) => {
       wellcomeShow,
     )
     .divider()
+    .spacer()
     .label({ translate: 'bs.label.definitions.quick_settings' })
     .spacer()
+    .spacer()
     .toggle({ translate: 'bs.toggle.biome_find.quick_settings' }, biomeFind)
+    .toggle({ translate: 'bs.toggle.time_hud.quick_settings' }, timeHud)
     .slider(
       { translate: 'bs.slider.updatefunctions.quick_settings' },
       updateFunctions,
@@ -730,7 +735,7 @@ const Settings = async (player: Player) => {
   await form.show();
 
   player.playSound('note.bell');
-
+  player.setDynamicProperty('time_show', timeHud.getData());
   player.setDynamicProperty('bs:waila_show', wailaShow.getData());
   player.setDynamicProperty('speed_show', speedShow.getData());
   player.setDynamicProperty('wellcome_show', wellcomeShow.getData());
@@ -798,4 +803,3 @@ let NewData = [
   { id: 'speed_show', st: false },
   { id: 'wellcome_show', st: true },
 ];
-

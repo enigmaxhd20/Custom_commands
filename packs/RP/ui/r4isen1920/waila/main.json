@@ -316,7 +316,7 @@
 
     "size": ["100%", "100%"],
 
-    "$var_title_text1": "($title_text - ('%.29s' * $title_text))",
+    "$var_title_text1": "($title_text - ('%.30s' * $title_text))",
     "$var_subtitle_text": "$subtitle_text",
 
     "variables": [

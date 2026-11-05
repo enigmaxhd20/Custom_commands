@@ -42,8 +42,10 @@
         "operation": "insert_front",
         "value": [
           {
-            // HUD do bioma: lê #hud_title_text_string direto (sem factory), ver biome_find_hud.json
-            "hud_text_display@custom_biome_hud.biome_find_hud": {}
+            "biome_find_display@custom_biome_hud.biome_find_hud": {}
+          },
+          {
+            "time_display@custom_time_hud.time_hud": {}
           },
           {
             // Waila: factory recria o controle a cada título; $title_text já vem com o cabeçalho

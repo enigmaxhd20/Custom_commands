@@ -100,7 +100,7 @@ bs.title.settings.main=§l§dSettings
 bs.body.settings.main=§7Select a category to customize your experience:
 bs.button.waila.settings.main=WAILA
 bs.button.quick_settings.settings.main=Quick Settings
-
+bs.toggle.time_hud.quick_settings=Show Hours
 bs.title.quick_settings=§l§dQuick Settings for %s
 bs.toggle.waila_show.quick_settings=WAILA Overlay
 bs.toggle.speed_show.quick_settings=Show Speed
@@ -205,12 +205,16 @@ bm.soul_valley=Soul Sand Valley
 bm.basalt_dlt=Basalt Deltas
 bm.the_end=The End
 bm.pale_garden=Pale Garden
+bm.pale=Pale Garden
+bm.underwater_cave=Underwater Cave
+bm.stone_cave=Stone Cave
+bm.deep_stone_cave=Deep Stone Cave
 
 ## =============================================================================
 ## CHAT & ANNOUNCEMENTS
 ## =============================================================================
-bs.sendMessage.player.deathCount=%1$s died in %2$s%3$s
-bs.sendMessage.player.Spawn=%1$s spawned in %2$s%3$s
+bs.sendMessage.player.deathCount=%1$s died in %2$s\%3$s
+bs.sendMessage.player.Spawn=%1$s spawned in %2$s\%3$s
 
 ## =============================================================================
 ## WAILA SETTINGS

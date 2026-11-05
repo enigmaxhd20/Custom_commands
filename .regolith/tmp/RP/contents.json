@@ -461,6 +461,9 @@
       "path": "texts/languages.json"
     },
     {
+      "path": "texts/pt_BR.lang"
+    },
+    {
       "path": "textures/attachables/items/games.png"
     },
     {
@@ -1371,6 +1374,9 @@
     },
     {
       "path": "ui/hud/test.json"
+    },
+    {
+      "path": "ui/hud/time_screen.json"
     },
     {
       "path": "ui/hud_screen.json"
