@@ -5,7 +5,8 @@
     "description": "pack.description",
     "min_engine_version": "1.26.30",
     "uuid": "61c8a592-eaa9-4a5a-b2af-19ee154acc26",
-    "version": "0.0.5"
+    "version": "0.0.5",
+    "pack_optimization_version": "0.1.0"
   },
   "metadata": {
     "authors": [
@@ -41,6 +42,14 @@
     {
       "uuid": "dd4ae9c8-0499-4197-ace9-0b986c95f7f3",
       "version": "0.0.5"
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.13.0-beta"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.5.0-beta"
     }
   ]
 }
