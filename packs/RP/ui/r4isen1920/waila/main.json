@@ -15,7 +15,6 @@
 
     /* 100% Original Title & Subtitle Variable Scope: Restores immediate and correct rendering of blocks/mobs */
     "$var_title_text": "($var_title_text1 - '__r4ui:anchor.top_left__' - '__r4ui:anchor.top_middle__' - '__r4ui:anchor.top_right__' - '__r4ui:anchor.left_middle__' - '__r4ui:anchor.center__' - '__r4ui:anchor.right_middle__' - '__r4ui:anchor.bottom_left__' - '__r4ui:anchor.bottom_middle__' - '__r4ui:anchor.bottom_right__')",
-    "$var_subtitle_text": "$var_subtitle_text",
 
     "controls": [
       {
@@ -219,7 +218,7 @@
                                         "controls": [
                                           {
                                             "list@r4isen1920_waila_common.label": {
-                                              "text": "($var_subtitle_text - '__r4ui:block_states__')",
+                                              "text": "(('' + $var_subtitle_text) - '__r4ui:block_states__')",
                                               "font_scale_factor": 0.75
                                             }
                                           }
@@ -229,7 +228,7 @@
                                       }
                                     }
                                   ],
-                                  "ignored": "(($var_subtitle_text - '__r4ui:block_states__') = $var_subtitle_text)"
+                                  "ignored": "((('' + $var_subtitle_text) - '__r4ui:block_states__') = ('' + $var_subtitle_text))"
                                 }
                               }
                             ]
@@ -315,6 +314,8 @@
     "$s_anchor|default": "top_middle",
 
     "size": ["100%", "100%"],
+
+    "$subtitle_text|default": "",
 
     "$var_title_text1": "($title_text - ('%.30s' * $title_text))",
     "$var_subtitle_text": "$subtitle_text",

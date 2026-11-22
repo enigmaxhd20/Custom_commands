@@ -2,7 +2,7 @@ import { system, world } from '@minecraft/server';
 try {
   const SCOREBOARD_ID = 'statistics';
   const SCOREBOARD_NAME = 'Velocity';
-  const TICK_RATE = 20;
+  const TICK_RATE = 10;
 
   const afterWorldEvents = world.afterEvents as any;
 

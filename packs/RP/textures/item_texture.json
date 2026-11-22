@@ -19,6 +19,9 @@
       "textures": "textures/items/foods/crops/turnip/turnip"
     },
     //=========================================================
+    "spawn_egg_raccoon" : {
+      "textures": "textures/items/spawn_eggs/raccoon/spawn_egg_raccoon"
+    },
     "bs_emerald_hoe": {
       "textures": "textures/items/tools/emerald/hoe/emerald_hoe"
     },

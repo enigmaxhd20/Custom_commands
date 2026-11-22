@@ -1,0 +1,312 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.bs_raccoon.move": {
+      "states": {
+        "default": {
+          "animations": [
+            "look_at_target",
+            { "walk": "query.modified_move_speed" },
+            "eyes",
+            "setup"
+          ],
+          "transitions": [
+            { "sleep_0": "query.is_sleeping" },
+            { "sit": "query.is_sitting" },
+            {
+              "no_air": "query.is_in_water || (query.hurt_time > 0 && !query.is_on_ground)"
+            },
+            {
+              "takeoff": "!query.is_on_ground && math.abs(query.vertical_speed) > 1"
+            },
+            { "eating": "query.is_eating" },
+            { "run": "query.is_on_ground && query.ground_speed > 0.8" },
+            { "idle": "query.is_on_ground && query.ground_speed < 0.1" }
+          ],
+          "blend_transition": {
+            "0.0": 1,
+            "0.0444": 0.96571,
+            "0.0889": 0.8738,
+            "0.1333": 0.74074,
+            "0.1778": 0.58299,
+            "0.2222": 0.41701,
+            "0.2667": 0.25926,
+            "0.3111": 0.1262,
+            "0.3556": 0.03429,
+            "0.4": 0
+          }
+        },
+        "no_air": {
+          "animations": [
+            "look_at_target",
+            { "walk": "query.modified_move_speed" },
+            "eyes",
+            "setup"
+          ],
+          "transitions": [
+            { "default": "query.is_on_ground && !query.is_in_water" }
+          ],
+          "blend_transition": 0.2
+        },
+        "sit": {
+          "animations": ["sit", "setup", "eyes"],
+          "transitions": [{ "default": "!query.is_sitting" }],
+          "blend_transition": 0.4
+        },
+        "sleep_0": {
+          "animations": ["sleeping_0"],
+          "transitions": [
+            { "default": "!query.is_sleeping" },
+            { "sleeping_1": "query.all_animations_finished" }
+          ],
+          "blend_transition": 0.5
+        },
+        "sleeping_1": {
+          "animations": ["sleeping_1", "setup"],
+          "transitions": [
+            { "default": "!query.is_sleeping" },
+            { "sleeping_2": "math.random(0, 1) < 0.00028 && query.is_sleeping" }
+          ],
+          "blend_transition": 0.2
+        },
+        "sleeping_2": {
+          "animations": ["sleeping_2"],
+          "transitions": [
+            { "default": "!query.is_sleeping" },
+            { "sleeping_1": "math.random(0, 1) < 0.00028 && query.is_sleeping" }
+          ]
+        },
+        "run": {
+          "animations": [{ "run": "query.modified_move_speed" }, "eyes"],
+          "transitions": [
+            {
+              "no_air": "query.is_in_water || (query.hurt_time > 0 && !query.is_on_ground)"
+            },
+            {
+              "takeoff": "!query.is_on_ground && math.abs(query.vertical_speed) > 1"
+            },
+            { "default": "!query.is_on_ground || query.ground_speed < 0.45" }
+          ],
+          "blend_transition": 0.2
+        },
+        "takeoff": {
+          "on_entry": ["variable.air_start_y = query.position(1);"],
+          "animations": ["setup", "eyes"],
+          "transitions": [
+            { "no_air": "query.is_in_water || query.hurt_time > 0" },
+            { "default": "query.is_on_ground" },
+            { "jump": "query.vertical_speed > 0" },
+            { "donw": "1" }
+          ]
+        },
+        "jump": {
+          "animations": ["jump", "setup", "eyes"],
+          "transitions": [
+            { "no_air": "query.is_in_water || query.hurt_time > 0" },
+            { "default": "query.is_on_ground" },
+            {
+              "falling_0": "(variable.air_start_y - query.position(1)) > 4 || query.vertical_speed < -6"
+            },
+            { "donw": "query.vertical_speed < -0.5" }
+          ],
+          "blend_transition": 0.15
+        },
+        "donw": {
+          "animations": ["donw", "setup", "eyes"],
+          "transitions": [
+            { "no_air": "query.is_in_water || query.hurt_time > 0" },
+            { "default": "query.is_on_ground" },
+            {
+              "falling_0": "(variable.air_start_y - query.position(1)) > 4 || query.vertical_speed < -6"
+            },
+            { "jump": "query.vertical_speed > 1" }
+          ],
+          "blend_transition": 0.15
+        },
+        "falling_0": {
+          "animations": ["falling_0", "setup"],
+          "transitions": [
+            { "no_air": "query.is_in_water" },
+            { "falling_1": "query.is_on_ground" }
+          ],
+          "blend_transition": 0.2
+        },
+        "falling_1": {
+          "animations": ["falling_1", "setup"],
+          "transitions": [
+            {
+              "default": "query.all_animations_finished || !query.is_on_ground"
+            }
+          ]
+        },
+        "eating": {
+          "animations": ["eat", "setup", "eyes"],
+          "transitions": [{ "default": "!query.is_eating" }],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true
+        },
+        "idle": {
+          "animations": ["idle", "setup", "eyes"],
+          "transitions": [
+            { "default": "!query.is_on_ground || query.ground_speed > 0.1" }
+          ],
+          "blend_transition": 0.3
+        }
+      }
+    },
+    "controller.animation.bs_raccoon.baby.move": {
+      "states": {
+        "default": {
+          "animations": [
+            "look_at_target",
+            { "walk": "query.modified_move_speed" },
+            "eyes",
+            "setup"
+          ],
+          "transitions": [
+            { "sleep_0": "query.is_sleeping" },
+            { "sit": "query.is_sitting" },
+            {
+              "no_air": "query.is_in_water || (query.hurt_time > 0 && !query.is_on_ground)"
+            },
+            {
+              "takeoff": "!query.is_on_ground && math.abs(query.vertical_speed) > 1"
+            },
+            { "eating": "query.is_eating" },
+            { "run": "query.is_on_ground && query.ground_speed > 0.8" },
+            { "idle": "query.is_on_ground && query.ground_speed < 0.1" }
+          ],
+          "blend_transition": {
+            "0.0": 1,
+            "0.0444": 0.96571,
+            "0.0889": 0.8738,
+            "0.1333": 0.74074,
+            "0.1778": 0.58299,
+            "0.2222": 0.41701,
+            "0.2667": 0.25926,
+            "0.3111": 0.1262,
+            "0.3556": 0.03429,
+            "0.4": 0
+          }
+        },
+        "no_air": {
+          "animations": [
+            "look_at_target",
+            { "walk": "query.modified_move_speed" },
+            "eyes",
+            "setup"
+          ],
+          "transitions": [
+            { "default": "query.is_on_ground && !query.is_in_water" }
+          ],
+          "blend_transition": 0.2
+        },
+        "sit": {
+          "animations": ["setup", "eyes", "sit_baby"],
+          "transitions": [{ "default": "!query.is_sitting" }],
+          "blend_transition": 0.4
+        },
+        "sleep_0": {
+          "animations": ["sleeping_0"],
+          "transitions": [
+            { "default": "!query.is_sleeping" },
+            { "sleeping_1": "query.all_animations_finished" }
+          ],
+          "blend_transition": 0.5
+        },
+        "sleeping_1": {
+          "animations": ["sleeping_1", "setup"],
+          "transitions": [
+            { "default": "!query.is_sleeping" },
+            { "sleeping_2": "math.random(0, 1) < 0.00028 && query.is_sleeping" }
+          ],
+          "blend_transition": 0.2
+        },
+        "sleeping_2": {
+          "animations": ["sleeping_2"],
+          "transitions": [
+            { "default": "!query.is_sleeping" },
+            { "sleeping_1": "math.random(0, 1) < 0.00028 && query.is_sleeping" }
+          ]
+        },
+        "run": {
+          "animations": [{ "run": "query.modified_move_speed" }, "eyes"],
+          "transitions": [
+            {
+              "no_air": "query.is_in_water || (query.hurt_time > 0 && !query.is_on_ground)"
+            },
+            {
+              "takeoff": "!query.is_on_ground && math.abs(query.vertical_speed) > 1"
+            },
+            { "default": "!query.is_on_ground || query.ground_speed < 0.45" }
+          ],
+          "blend_transition": 0.2
+        },
+        "takeoff": {
+          "animations": ["setup", "eyes"],
+          "on_entry": ["variable.air_start_y = query.position(1);"],
+          "transitions": [
+            { "no_air": "query.is_in_water || query.hurt_time > 0" },
+            { "default": "query.is_on_ground" },
+            { "jump": "query.vertical_speed > 0" },
+            { "donw": "1" }
+          ],
+          "blend_transition": 0.16
+        },
+        "jump": {
+          "animations": ["jump", "setup", "eyes"],
+          "transitions": [
+            { "no_air": "query.is_in_water || query.hurt_time > 0" },
+            { "default": "query.is_on_ground" },
+            {
+              "falling_0": "(variable.air_start_y - query.position(1)) > 4 || query.vertical_speed < -6"
+            },
+            { "donw": "query.vertical_speed < -0.5" }
+          ],
+          "blend_transition": 0.15
+        },
+        "donw": {
+          "animations": ["donw", "setup", "eyes"],
+          "transitions": [
+            { "no_air": "query.is_in_water || query.hurt_time > 0" },
+            { "default": "query.is_on_ground" },
+            {
+              "falling_0": "(variable.air_start_y - query.position(1)) > 4 || query.vertical_speed < -6"
+            },
+            { "jump": "query.vertical_speed > 1" }
+          ],
+          "blend_transition": 0.15
+        },
+        "falling_0": {
+          "animations": ["falling_0", "setup"],
+          "transitions": [
+            { "no_air": "query.is_in_water" },
+            { "falling_1": "query.is_on_ground" }
+          ],
+          "blend_transition": 0.2
+        },
+        "falling_1": {
+          "animations": ["falling_1", "setup"],
+          "transitions": [
+            {
+              "default": "query.all_animations_finished || !query.is_on_ground"
+            }
+          ]
+        },
+        "eating": {
+          "animations": ["eat", "setup", "eyes"],
+          "transitions": [{ "default": "!query.is_eating" }],
+          "blend_transition": 0.4,
+          "blend_via_shortest_path": true
+        },
+        "idle": {
+          "animations": ["idle", "setup", "eyes"],
+          "transitions": [
+            { "default": "!query.is_on_ground || query.ground_speed > 0.1" }
+          ],
+          "blend_transition": 0.3
+        }
+      }
+    }
+  }
+}

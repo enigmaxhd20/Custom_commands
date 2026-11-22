@@ -663,6 +663,7 @@ const Settings = async (player: Player) => {
   const biome_find =
     (player.getDynamicProperty('biome_hud_learning') as boolean) ?? true;
   const time_hud = (player.getDynamicProperty('time_show') as boolean) ?? true;
+  const dynamic_linght = (player.getDynamicProperty('lightEnabled') as boolean) ?? true;
   const updateInSeconds =
     (player.getDynamicProperty('ticks_per_seconds') as number) ?? 1;
   const floating =
@@ -680,6 +681,9 @@ const Settings = async (player: Player) => {
   });
   const biomeFind = new ObservableBoolean(biome_find, { clientWritable: true });
   const timeHud = new ObservableBoolean(time_hud, { clientWritable: true });
+  const dynamicLinght = new ObservableBoolean(dynamic_linght, {
+    clientWritable: true,
+  });
   const updateFunctions = new ObservableNumber(updateInSeconds, {
     clientWritable: true,
   });
@@ -700,12 +704,14 @@ const Settings = async (player: Player) => {
       wellcomeShow,
     )
     .divider()
-    .spacer()
     .label({ translate: 'bs.label.definitions.quick_settings' })
-    .spacer()
-    .spacer()
+    .divider()
     .toggle({ translate: 'bs.toggle.biome_find.quick_settings' }, biomeFind)
     .toggle({ translate: 'bs.toggle.time_hud.quick_settings' }, timeHud)
+    .toggle(
+      { translate: 'bs.toggle.dynamic_linght.quick_settings' },
+      dynamicLinght,
+    )
     .slider(
       { translate: 'bs.slider.updatefunctions.quick_settings' },
       updateFunctions,
@@ -716,8 +722,9 @@ const Settings = async (player: Player) => {
         description: 'Regulates the frequency at which functions are executed.',
       },
     )
-    .spacer()
+    .divider()
     .label({ translate: 'bs.label.speed_definitions.quick_settings' })
+    .divider()
     .slider(
       { translate: 'bs.slider.floating-point.quick_settings' },
       floatingPoint,
@@ -735,6 +742,7 @@ const Settings = async (player: Player) => {
   await form.show();
 
   player.playSound('note.bell');
+  player.setDynamicProperty('lightEnabled',dynamicLinght.getData());
   player.setDynamicProperty('time_show', timeHud.getData());
   player.setDynamicProperty('bs:waila_show', wailaShow.getData());
   player.setDynamicProperty('speed_show', speedShow.getData());

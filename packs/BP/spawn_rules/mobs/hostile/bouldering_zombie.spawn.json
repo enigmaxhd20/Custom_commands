@@ -9,7 +9,7 @@
       {
         "minecraft:spawns_on_surface": {},
         "minecraft:brightness_filter": {
-          "max": 2,
+          "max": 3,
           "min": 0,
           "adjust_for_weather": true
         },
@@ -18,7 +18,7 @@
           "min": "normal"
         },
         "minecraft:weight": {
-          "default": 50
+          "default": 60
         },
         "minecraft:biome_filter": [
           {
@@ -32,8 +32,8 @@
           }
         ],
         "minecraft:herd": {
-          "max_size": 2,
-          "min_size": 5
+          "max_size": 6,
+          "min_size": 3
         }
       }
     ]

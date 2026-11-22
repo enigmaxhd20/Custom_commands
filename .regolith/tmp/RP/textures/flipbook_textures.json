@@ -1,0 +1,8 @@
+[
+  {
+    "flipbook_texture": "textures/blocks/portal/pale_florest/bs_portal",
+    "atlas_tile": "bs_portal",
+    "ticks_per_frame": 4,
+    "blend_frames": true
+  }
+]

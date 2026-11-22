@@ -5,8 +5,28 @@
       "label": "Regolith: bundle",
       "type": "shell",
       "command": "regolith run bundle",
-      "options": { "cwd": "${workspaceFolder}" },
-      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Update Minecraft Beta API",
+      "type": "shell",
+      "command": "node scripts/update-beta-api.mjs --auto",
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "close": true
+      },
       "problemMatcher": []
     }
   ]

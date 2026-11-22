@@ -1,1 +1,1 @@
-import "./tpl"
+console.log('a')

@@ -1,0 +1,7 @@
+{
+  "bs:pale": {
+    "event_name": "ambient.paleforest.ominous_song.loop",
+    "max_delay": 180,
+    "min_delay": 60
+  }
+}

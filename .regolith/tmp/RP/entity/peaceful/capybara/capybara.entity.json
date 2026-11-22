@@ -1,0 +1,55 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "bs:capybara",
+      "min_engine_version": "1.8.0",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mob/peaciful/capybara/capybara",
+        "saddled": "textures/entity/mob/peaciful/capybara/capybara_saddle",
+        "warm": "textures/entity/mob/peaciful/capybara/capybara_warm",
+        "cold": "textures/entity/mob/peaciful/capybara/capybara_cold",
+        "baby_default": "textures/entity/mob/peaciful/capybara/capybara_temperate_baby",
+        "baby_warm": "textures/entity/mob/peaciful/capybara/capybara_warm_baby",
+        "baby_cold": "textures/entity/mob/peaciful/capybara/capybara_cold_baby"
+      },
+      "geometry": {
+        "default": "geometry.capybara.v3",
+        "baby": "geometry.capybara.baby",
+        "saddle": "geometry.capybara.saddle"
+      },
+      "animations": {
+        "setup": "animation.pig.setup",
+        "walk": "animation.quadruped.walk",
+        "look_at_target": "animation.capybara.look_at_target",
+        "baby_transform": "animation.pig.baby_transform"
+      },
+      "scripts": {
+        "animate": [
+          "setup",
+          {
+            "walk": "query.modified_move_speed"
+          },
+          "look_at_target"
+        ],
+        "pre_animation": [
+          "t.variant = query.property('minecraft:climate_variant');",
+          "v.index = (t.variant == 'temperate') ? 0 : ((t.variant == 'warm') ? 1 : 2);"
+        ],
+        "scale": "query.is_baby ? 2.0 : 1.0"
+      },
+      "render_controllers": [
+        // mc-disable-next-line behaviorpack.trading.missing
+        "controller.render.bs.capybara",
+         // mc-disable-next-line behaviorpack.trading.missing
+        { "controller.render.bs.capybara_saddle": "query.is_saddled" }
+      ],
+      "spawn_egg": {
+        "texture": "bs_spawn_egg_capybara"
+      }
+    }
+  }
+}

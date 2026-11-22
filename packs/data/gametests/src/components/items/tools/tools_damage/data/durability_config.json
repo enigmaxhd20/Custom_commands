@@ -1,0 +1,69 @@
+{
+  "use_damage": 1,
+  "sounds": {
+    "till": "use.gravel",
+    "path": "use.grass",
+    "strip": "use.wood",
+    "scrape": "scrape",
+    "wax_off": "copper.wax.off"
+  },
+  "tools": {
+    "minecraft:is_hoe": [
+      {
+        "sound": "till",
+        "require_air_above": true,
+        "blocks": [
+          "minecraft:dirt",
+          "minecraft:grass_block",
+          "minecraft:grass_path",
+          "minecraft:dirt_path",
+          "minecraft:coarse_dirt",
+          "minecraft:rooted_dirt"
+        ],
+        "block_tags": ["dirt"],
+        "exclude_blocks": [
+          "minecraft:farmland",
+          "minecraft:podzol",
+          "minecraft:mycelium"
+        ]
+      }
+    ],
+    "minecraft:is_shovel": [
+      {
+        "sound": "path",
+        "require_air_above": true,
+        "blocks": [
+          "minecraft:dirt",
+          "minecraft:grass_block",
+          "minecraft:podzol",
+          "minecraft:mycelium",
+          "minecraft:coarse_dirt",
+          "minecraft:rooted_dirt"
+        ],
+        "block_tags": ["dirt"],
+        "exclude_blocks": ["minecraft:grass_path", "minecraft:dirt_path"]
+      }
+    ],
+    "minecraft:is_axe": [
+      {
+        "sound": "strip",
+        "blocks": ["minecraft:bamboo_block"],
+        "block_tags": ["log"],
+        "name_suffixes": ["_log", "_wood", "_stem", "_hyphae"],
+        "exclude_name_prefixes": ["stripped_"]
+      },
+      {
+        "sound": "wax_off",
+        "block_tags": ["copper"],
+        "name_contains": ["copper"],
+        "name_prefixes": ["waxed_"]
+      },
+      {
+        "sound": "scrape",
+        "block_tags": ["copper"],
+        "name_contains": ["copper"],
+        "name_prefixes": ["oxidized_", "weathered_", "exposed_"]
+      }
+    ]
+  }
+}
