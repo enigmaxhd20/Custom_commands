@@ -1,35 +1,23 @@
-import type {
-  Block,
-  BlockPermutation,
-  Dimension,
-  Vector3,
-} from '@minecraft/server';
+import type { Block, BlockPermutation, Dimension, Vector3 } from "@minecraft/server";
 
 export const DEV = false;
 
 export type StateValue = string | number | boolean;
 
 // Derived from the API so it works regardless of which state typings the module version exports.
-export type StateName = Parameters<BlockPermutation['withState']>[0];
-export type StateGetName = Parameters<BlockPermutation['getState']>[0];
+export type StateName = Parameters<BlockPermutation["withState"]>[0];
+export type StateGetName = Parameters<BlockPermutation["getState"]>[0];
 
 export function add(v: Vector3, d: Vector3): Vector3 {
   return { x: v.x + d.x, y: v.y + d.y, z: v.z + d.z };
 }
 
 /** Returns a permutation with the state applied; on failure returns the original untouched. */
-export function patchPermutation(
-  perm: BlockPermutation,
-  state: string,
-  value: StateValue,
-): BlockPermutation {
+export function patchPermutation(perm: BlockPermutation, state: string, value: StateValue): BlockPermutation {
   try {
     return perm.withState(state as StateName, value);
   } catch {
-    if (DEV)
-      console.warn(
-        `Voxen CG: failed setting "${perm.type.id}" state "${state}" = "${value}"`,
-      );
+    if (DEV) console.warn(`Voxen CG: failed setting "${perm.type.id}" state "${state}" = "${value}"`);
     return perm;
   }
 }
@@ -39,10 +27,7 @@ export function patchPermutation(
  * changed. Rewriting an identical permutation still triggers a block update + network sync, which
  * is what made whole panes "flicker" whenever a neighbour was touched.
  */
-export function applyStates(
-  block: Block,
-  states: Readonly<Record<string, StateValue>>,
-): void {
+export function applyStates(block: Block, states: Readonly<Record<string, StateValue>>): void {
   try {
     const current = block.permutation;
     let next = current;
@@ -59,7 +44,7 @@ export function applyStates(
   }
 }
 
-const UNLOADED = 'minecraft:air';
+const UNLOADED = "minecraft:air";
 
 /**
  * Memoised "what block type is at this position" lookup, shared by every solve of one refresh.

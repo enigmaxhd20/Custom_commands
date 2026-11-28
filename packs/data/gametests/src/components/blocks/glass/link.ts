@@ -1,8 +1,8 @@
-import { system, type Block } from '@minecraft/server';
-import { isFullGlass } from './glass_registry';
-import { refreshFullAround, refreshFullNeighbours } from './full_block';
-import { refreshPaneAround } from './pane';
-import { NeighbourProbe } from './util';
+import { system, type Block } from "@minecraft/server";
+import { isFullGlass } from "./glass_registry";
+import { refreshFullAround, refreshFullNeighbours } from "./full_block";
+import { refreshPaneAround } from "./pane";
+import { NeighbourProbe } from "./util";
 
 /**
  * A glass block of ANY kind was placed, or a non-glass block was placed next to glass.
@@ -19,13 +19,9 @@ export function refreshGlassAround(block: Block): void {
  * A block was removed from `block`'s position (it is air now); `removedTypeId` is what stood there.
  * Same-type full glass re-links, and every pane around re-evaluates what it connects to.
  */
-export function refreshGlassAfterRemoval(
-  block: Block,
-  removedTypeId: string,
-): void {
+export function refreshGlassAfterRemoval(block: Block, removedTypeId: string): void {
   const probe = new NeighbourProbe(block.dimension);
-  if (isFullGlass(removedTypeId))
-    refreshFullNeighbours(removedTypeId, block.location, probe);
+  if (isFullGlass(removedTypeId)) refreshFullNeighbours(removedTypeId, block.location, probe);
   refreshPaneAround(block, probe);
 }
 
@@ -41,7 +37,7 @@ export function refreshGlassAfterRemoval(
  */
 export function registerGlassLink(): void {
   system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
-    blockComponentRegistry.registerCustomComponent('bs:cglass_link', {
+    blockComponentRegistry.registerCustomComponent("bs:cglass_link", {
       onPlace({ block }) {
         refreshGlassAround(block);
       },

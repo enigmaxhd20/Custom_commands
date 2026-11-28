@@ -1,29 +1,15 @@
-import type { Block, Vector3 } from '@minecraft/server';
-import { NeighbourProbe, applyStates } from './util';
+import type { Block, Vector3 } from "@minecraft/server";
+import { NeighbourProbe, applyStates } from "./util";
 
 /**
  * Which of the 18 surrounding positions hold the *same* block type (1) or not (0).
  * Axis convention: east = +x, up = +y, south = +z. Compound names are the diagonals.
  */
 export interface FullNeighbours {
-  east: number;
-  west: number;
-  up: number;
-  down: number;
-  south: number;
-  north: number;
-  eastUp: number;
-  westUp: number;
-  eastDown: number;
-  westDown: number;
-  eastSouth: number;
-  westSouth: number;
-  eastNorth: number;
-  westNorth: number;
-  upSouth: number;
-  downSouth: number;
-  upNorth: number;
-  downNorth: number;
+  east: number; west: number; up: number; down: number; south: number; north: number;
+  eastUp: number; westUp: number; eastDown: number; westDown: number;
+  eastSouth: number; westSouth: number; eastNorth: number; westNorth: number;
+  upSouth: number; downSouth: number; upNorth: number; downNorth: number;
 }
 
 export interface FullState {
@@ -41,24 +27,10 @@ const not = (v: number): number => (v === 0 ? 1 : 0);
  */
 export function resolveFullBlock(nb: FullNeighbours): FullState {
   const {
-    east,
-    west,
-    up,
-    down,
-    south,
-    north,
-    eastUp,
-    westUp,
-    eastDown,
-    westDown,
-    eastSouth,
-    westSouth,
-    eastNorth,
-    westNorth,
-    upSouth,
-    downSouth,
-    upNorth,
-    downNorth,
+    east, west, up, down, south, north,
+    eastUp, westUp, eastDown, westDown,
+    eastSouth, westSouth, eastNorth, westNorth,
+    upSouth, downSouth, upNorth, downNorth,
   } = nb;
 
   const s: FullState = { a: 2 * north + south + 1, b: 16, c: 1 };
@@ -68,14 +40,10 @@ export function resolveFullBlock(nb: FullNeighbours): FullState {
 
   // --- wall on the south side only -------------------------------------------------------
   if (openCount === 2 && up !== down && not(north) && south) {
-    s.b =
-      2 +
-      Number(
-        (not(east) && not(up) && not(westDown)) ||
-          (not(east) && not(down) && not(westUp)) ||
-          (not(west) && not(down) && not(eastUp)) ||
-          (not(west) && not(up) && not(eastDown)),
-      );
+    s.b = 2 + Number(
+      (not(east) && not(up) && not(westDown)) || (not(east) && not(down) && not(westUp)) ||
+      (not(west) && not(down) && not(eastUp)) || (not(west) && not(up) && not(eastDown)),
+    );
     s.c = 1;
     if (not(east) && not(up)) s.a = 8 * not(downSouth) + 4 * not(westSouth) + 1;
     if (not(east) && not(down)) s.a = 8 * not(westSouth) + 4 * not(upSouth) + 2;
@@ -108,14 +76,10 @@ export function resolveFullBlock(nb: FullNeighbours): FullState {
 
   // --- wall on the north side only -------------------------------------------------------
   if (openCount === 2 && up !== down && north && not(south)) {
-    s.b =
-      9 +
-      Number(
-        (not(east) && not(up) && not(westDown)) ||
-          (not(east) && not(down) && not(westUp)) ||
-          (not(west) && not(down) && not(eastUp)) ||
-          (not(west) && not(up) && not(eastDown)),
-      );
+    s.b = 9 + Number(
+      (not(east) && not(up) && not(westDown)) || (not(east) && not(down) && not(westUp)) ||
+      (not(west) && not(down) && not(eastUp)) || (not(west) && not(up) && not(eastDown)),
+    );
     s.c = 1;
     if (not(east) && not(up)) s.a = 8 * not(downNorth) + 4 * not(westNorth) + 1;
     if (not(east) && not(down)) s.a = 8 * not(westNorth) + 4 * not(upNorth) + 2;
@@ -158,36 +122,11 @@ export function resolveFullBlock(nb: FullNeighbours): FullState {
 
   if (south && north && openCount === 2) {
     s.c = 2;
-    s.b =
-      2 * (down * east) + 3 * (up * east) + 4 * (up * west) + 5 * (down * west);
-    if (east && down)
-      s.a =
-        8 * not(eastNorth) +
-        4 * not(eastSouth) +
-        2 * not(downNorth) +
-        not(downSouth) +
-        1;
-    if (east && up)
-      s.a =
-        8 * not(eastNorth) +
-        4 * not(eastSouth) +
-        2 * not(upNorth) +
-        not(upSouth) +
-        1;
-    if (west && up)
-      s.a =
-        8 * not(westNorth) +
-        4 * not(westSouth) +
-        2 * not(upNorth) +
-        not(upSouth) +
-        1;
-    if (west && down)
-      s.a =
-        8 * not(westNorth) +
-        4 * not(westSouth) +
-        2 * not(downNorth) +
-        not(downSouth) +
-        1;
+    s.b = 2 * (down * east) + 3 * (up * east) + 4 * (up * west) + 5 * (down * west);
+    if (east && down) s.a = 8 * not(eastNorth) + 4 * not(eastSouth) + 2 * not(downNorth) + not(downSouth) + 1;
+    if (east && up) s.a = 8 * not(eastNorth) + 4 * not(eastSouth) + 2 * not(upNorth) + not(upSouth) + 1;
+    if (west && up) s.a = 8 * not(westNorth) + 4 * not(westSouth) + 2 * not(upNorth) + not(upSouth) + 1;
+    if (west && down) s.a = 8 * not(westNorth) + 4 * not(westSouth) + 2 * not(downNorth) + not(downSouth) + 1;
   }
 
   // --- no wall north/south ---------------------------------------------------------------
@@ -219,121 +158,62 @@ export function resolveFullBlock(nb: FullNeighbours): FullState {
   if (up && down && east && west && (not(south) || not(north))) {
     s.c = 2;
     s.b = 7 + 2 * north + south;
-    s.a =
-      8 * not(westDown) + 4 * not(eastDown) + 2 * not(eastUp) + not(westUp) + 1;
+    s.a = 8 * not(westDown) + 4 * not(eastDown) + 2 * not(eastUp) + not(westUp) + 1;
   }
 
   if (up && down && south && north && (not(east) || not(west))) {
     s.c = 2;
     s.b = 10 + 2 * west + east;
-    s.a =
-      8 * not(downSouth) +
-      4 * not(downNorth) +
-      2 * not(upNorth) +
-      not(upSouth) +
-      1;
+    s.a = 8 * not(downSouth) + 4 * not(downNorth) + 2 * not(upNorth) + not(upSouth) + 1;
   }
 
   if (south && north && east && west && (not(up) || not(down))) {
     s.c = 2;
     s.b = 13 + 2 * up + down;
-    s.a =
-      8 * not(eastSouth) +
-      4 * not(westSouth) +
-      2 * not(westNorth) +
-      not(eastNorth) +
-      1;
+    s.a = 8 * not(eastSouth) + 4 * not(westSouth) + 2 * not(westNorth) + not(eastNorth) + 1;
   }
 
   return s;
 }
 
-function readNeighbours(
-  probe: NeighbourProbe,
-  id: string,
-  x: number,
-  y: number,
-  z: number,
-): FullNeighbours {
-  const same = (dx: number, dy: number, dz: number): number =>
-    probe.at(x + dx, y + dy, z + dz) === id ? 1 : 0;
+function readNeighbours(probe: NeighbourProbe, id: string, x: number, y: number, z: number): FullNeighbours {
+  const same = (dx: number, dy: number, dz: number): number => (probe.at(x + dx, y + dy, z + dz) === id ? 1 : 0);
   return {
-    east: same(1, 0, 0),
-    west: same(-1, 0, 0),
-    up: same(0, 1, 0),
-    down: same(0, -1, 0),
-    south: same(0, 0, 1),
-    north: same(0, 0, -1),
-    eastUp: same(1, 1, 0),
-    westUp: same(-1, 1, 0),
-    eastDown: same(1, -1, 0),
-    westDown: same(-1, -1, 0),
-    eastSouth: same(1, 0, 1),
-    westSouth: same(-1, 0, 1),
-    eastNorth: same(1, 0, -1),
-    westNorth: same(-1, 0, -1),
-    upSouth: same(0, 1, 1),
-    downSouth: same(0, -1, 1),
-    upNorth: same(0, 1, -1),
-    downNorth: same(0, -1, -1),
+    east: same(1, 0, 0), west: same(-1, 0, 0), up: same(0, 1, 0), down: same(0, -1, 0),
+    south: same(0, 0, 1), north: same(0, 0, -1),
+    eastUp: same(1, 1, 0), westUp: same(-1, 1, 0), eastDown: same(1, -1, 0), westDown: same(-1, -1, 0),
+    eastSouth: same(1, 0, 1), westSouth: same(-1, 0, 1), eastNorth: same(1, 0, -1), westNorth: same(-1, 0, -1),
+    upSouth: same(0, 1, 1), downSouth: same(0, -1, 1), upNorth: same(0, 1, -1), downNorth: same(0, -1, -1),
   };
 }
 
 function solveFull(block: Block, probe: NeighbourProbe): void {
   const { x, y, z } = block.location;
   const state = resolveFullBlock(readNeighbours(probe, block.typeId, x, y, z));
-  applyStates(block, {
-    'data:a': state.a,
-    'data:b': state.b,
-    'data:c': state.c,
-  });
+  applyStates(block, { "data:a": state.a, "data:b": state.b, "data:c": state.c });
 }
 
 const NEIGHBOUR_OFFSETS: readonly Vector3[] = [
-  { x: 1, y: 0, z: 0 },
-  { x: -1, y: 0, z: 0 },
-  { x: 0, y: 1, z: 0 },
-  { x: 0, y: -1, z: 0 },
-  { x: 0, y: 0, z: 1 },
-  { x: 0, y: 0, z: -1 },
-  { x: 1, y: 1, z: 0 },
-  { x: -1, y: 1, z: 0 },
-  { x: 1, y: -1, z: 0 },
-  { x: -1, y: -1, z: 0 },
-  { x: 1, y: 0, z: 1 },
-  { x: -1, y: 0, z: 1 },
-  { x: 1, y: 0, z: -1 },
-  { x: -1, y: 0, z: -1 },
-  { x: 0, y: 1, z: 1 },
-  { x: 0, y: -1, z: 1 },
-  { x: 0, y: 1, z: -1 },
-  { x: 0, y: -1, z: -1 },
+  { x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: -1, z: 0 },
+  { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }, { x: 1, y: 1, z: 0 }, { x: -1, y: 1, z: 0 },
+  { x: 1, y: -1, z: 0 }, { x: -1, y: -1, z: 0 }, { x: 1, y: 0, z: 1 }, { x: -1, y: 0, z: 1 },
+  { x: 1, y: 0, z: -1 }, { x: -1, y: 0, z: -1 }, { x: 0, y: 1, z: 1 }, { x: 0, y: -1, z: 1 },
+  { x: 0, y: 1, z: -1 }, { x: 0, y: -1, z: -1 },
 ];
 
 /**
  * Re-solves every full glass block of `typeId` around `loc` (not `loc` itself).
  * Used when a block of that type was removed, so `loc` is already air.
  */
-export function refreshFullNeighbours(
-  typeId: string,
-  loc: Vector3,
-  probe: NeighbourProbe,
-): void {
+export function refreshFullNeighbours(typeId: string, loc: Vector3, probe: NeighbourProbe): void {
   for (const off of NEIGHBOUR_OFFSETS) {
-    const b = probe.dimension.getBlock({
-      x: loc.x + off.x,
-      y: loc.y + off.y,
-      z: loc.z + off.z,
-    });
+    const b = probe.dimension.getBlock({ x: loc.x + off.x, y: loc.y + off.y, z: loc.z + off.z });
     if (b?.typeId === typeId) solveFull(b, probe);
   }
 }
 
 /** Re-solves a full glass block and every same-type full glass block around it. */
-export function refreshFullAround(
-  block: Block,
-  probe: NeighbourProbe = new NeighbourProbe(block.dimension),
-): void {
+export function refreshFullAround(block: Block, probe: NeighbourProbe = new NeighbourProbe(block.dimension)): void {
   solveFull(block, probe);
   refreshFullNeighbours(block.typeId, block.location, probe);
 }
