@@ -80,6 +80,54 @@
       "path": "models/blocks/dir/compact_dirt.geo.json"
     },
     {
+      "path": "models/blocks/glass/panel/vxg_p01.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p014.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p015.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p016.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p02.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p03.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p04.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p05.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p06.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p07.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p08.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p09.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p10.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p11.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p12.json"
+    },
+    {
+      "path": "models/blocks/glass/panel/vxg_p13.json"
+    },
+    {
       "path": "models/blocks/table/table_decorantion/table_decoration.geo.json"
     },
     {
@@ -264,6 +312,108 @@
     },
     {
       "path": "sounds/entity/mobs/peaciful/duck/plop.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/bite1.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/bite2.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/bite3.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/death.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/death_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/death_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/eat1.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/eat2.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/eat3.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/hurt.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/hurt_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/hurt_2.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/hurt_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/hurt_4.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/hurt_5.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/idle.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/idle_1.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/idle_2.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/idle_3.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/idle_4.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/idle_5.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/idle_6.ogg"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sleep1.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sleep2.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sleep3.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sleep4.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sleep5.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sniff1.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sniff2.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sniff3.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/sniff4.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/spit1.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/spit2.fsb"
+    },
+    {
+      "path": "sounds/entity/mobs/peaciful/raccoon/spit3.fsb"
     },
     {
       "path": "sounds/game/music/pale_music/ominous_song.ogg"
@@ -561,6 +711,2547 @@
     },
     {
       "path": "textures/blocks/dirt/compact_dirt/compact_dirt.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/black_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/blue_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/brown_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/cyan_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/default_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/gray_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/green_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/light_blue_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/lime_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/magenta_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/orange_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/pink_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/purple_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/red_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/silver_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/tinted_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/vg_blank.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/white_vg_46.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_00.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_01.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_02.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_03.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_04.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_05.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_06.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_07.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_08.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_09.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_10.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_11.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_12.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_13.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_14.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_15.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_16.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_17.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_18.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_19.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_20.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_21.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_22.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_23.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_24.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_25.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_26.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_27.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_28.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_29.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_30.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_31.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_32.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_33.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_34.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_35.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_36.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_37.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_38.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_39.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_40.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_41.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_42.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_43.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_44.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_45.png"
+    },
+    {
+      "path": "textures/blocks/glass/yellow_vg_46.png"
     },
     {
       "path": "textures/blocks/portal/pale_florest/bs_portal.png"

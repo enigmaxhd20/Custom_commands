@@ -298,6 +298,45 @@ tile.bs:stripped_palm_log.name=Stripped Palm Log
 tile.bs:stripped_palm_log_stair.name=Stripped Palm Log Stair
 tile.bs:stripped_palm_log_slab.name=Stripped Palm Log Slab
 
+## ==================================================###
+##glass##
+##==========###
+tile.bs:cglass_regular.name=Glass
+tile.bs:cglass_tinted.name=Tinted Glass
+tile.bs:cglass_white.name=White Stained Glass
+tile.bs:cglass_silver.name=Light Gray Stained Glass
+tile.bs:cglass_gray.name=Gray Stained Glass
+tile.bs:cglass_black.name=Black Stained Glass
+tile.bs:cglass_brown.name=Brown Stained Glass
+tile.bs:cglass_red.name=Red Stained Glass
+tile.bs:cglass_orange.name=Orange Stained Glass
+tile.bs:cglass_yellow.name=Yellow Stained Glass
+tile.bs:cglass_lime.name=Lime Stained Glass
+tile.bs:cglass_green.name=Green Stained Glass
+tile.bs:cglass_cyan.name=Cyan Stained Glass
+tile.bs:cglass_light_blue.name=Light Blue Stained Glass
+tile.bs:cglass_blue.name=Blue Stained Glass
+tile.bs:cglass_purple.name=Purple Stained Glass
+tile.bs:cglass_magenta.name=Magenta Stained Glass
+tile.bs:cglass_pink.name=Pink Stained Glass
+tile.bs:cpane_regular.name=Glass Pane
+tile.bs:cpane_white.name=White Stained Glass Pane
+tile.bs:cpane_silver.name=Light Gray Stained Glass Pane
+tile.bs:cpane_gray.name=Gray Stained Glass Pane
+tile.bs:cpane_black.name=Black Stained Glass Pane
+tile.bs:cpane_brown.name=Brown Stained Glass Pane
+tile.bs:cpane_red.name=Red Stained Glass Pane
+tile.bs:cpane_orange.name=Orange Stained Glass Pane
+tile.bs:cpane_yellow.name=Yellow Stained Glass Pane
+tile.bs:cpane_lime.name=Lime Stained Glass Pane
+tile.bs:cpane_green.name=Green Stained Glass Pane
+tile.bs:cpane_cyan.name=Cyan Stained Glass Pane
+tile.bs:cpane_light_blue.name=Light Blue Stained Glass Pane
+tile.bs:cpane_blue.name=Blue Stained Glass Pane
+tile.bs:cpane_purple.name=Purple Stained Glass Pane
+tile.bs:cpane_magenta.name=Magenta Stained Glass Pane
+tile.bs:cpane_pink.name=Pink Stained Glass Pane
+
 ## =============================================================================
 ## ITEMS & CONSUMABLES
 ## =============================================================================
@@ -321,6 +360,8 @@ item.bs:turnip=Turnip
 item.bs:duck_raw=Raw Duck
 item.bs:duck_cooked=Cooked Duck
 item.bs:duck_egg=Duck Egg
+item.bs:capybara_raw=Capybara Raw
+item.bs:capybara_cooked=Capybara Cooked
 
 ## Miscellaneous Items & Music Discs
 item.bs:games=Games
@@ -351,6 +392,8 @@ item.bs:emerald_sword=Emerald Sword
 ## =============================================================================
 entity.bs:bouldering_zombie.name=Bouldering Zombie
 entity.bs:capybara.name=Capybara
+entity.bs:raccoon.name=Raccoon
+item.spawn_egg.entity.bs:raccoon.name=Raccoon Spawn Egg
 item.spawn_egg.entity.bs:capybara.name=Capybara Spawn Egg
 item.spawn_egg.entity.bs:bouldering_zombie.name=Bouldering Zombie Spawn Egg
 

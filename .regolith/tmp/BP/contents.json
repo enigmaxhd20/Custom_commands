@@ -14,6 +14,111 @@
       "path": "blocks/dirt/compact_dirt/compact_dirt.json"
     },
     {
+      "path": "blocks/glass/full/black.json"
+    },
+    {
+      "path": "blocks/glass/full/blue.json"
+    },
+    {
+      "path": "blocks/glass/full/brown.json"
+    },
+    {
+      "path": "blocks/glass/full/cyan.json"
+    },
+    {
+      "path": "blocks/glass/full/glass.json"
+    },
+    {
+      "path": "blocks/glass/full/gray.json"
+    },
+    {
+      "path": "blocks/glass/full/green.json"
+    },
+    {
+      "path": "blocks/glass/full/light_blue.json"
+    },
+    {
+      "path": "blocks/glass/full/lime.json"
+    },
+    {
+      "path": "blocks/glass/full/magenta.json"
+    },
+    {
+      "path": "blocks/glass/full/orange.json"
+    },
+    {
+      "path": "blocks/glass/full/pink.json"
+    },
+    {
+      "path": "blocks/glass/full/purple.json"
+    },
+    {
+      "path": "blocks/glass/full/red.json"
+    },
+    {
+      "path": "blocks/glass/full/silver.json"
+    },
+    {
+      "path": "blocks/glass/full/tinted.json"
+    },
+    {
+      "path": "blocks/glass/full/white.json"
+    },
+    {
+      "path": "blocks/glass/full/yellow.json"
+    },
+    {
+      "path": "blocks/glass/pane/black.json"
+    },
+    {
+      "path": "blocks/glass/pane/blue.json"
+    },
+    {
+      "path": "blocks/glass/pane/brown.json"
+    },
+    {
+      "path": "blocks/glass/pane/cyan.json"
+    },
+    {
+      "path": "blocks/glass/pane/gray.json"
+    },
+    {
+      "path": "blocks/glass/pane/green.json"
+    },
+    {
+      "path": "blocks/glass/pane/light_blue.json"
+    },
+    {
+      "path": "blocks/glass/pane/lime.json"
+    },
+    {
+      "path": "blocks/glass/pane/magenta.json"
+    },
+    {
+      "path": "blocks/glass/pane/orange.json"
+    },
+    {
+      "path": "blocks/glass/pane/pink.json"
+    },
+    {
+      "path": "blocks/glass/pane/purple.json"
+    },
+    {
+      "path": "blocks/glass/pane/red.json"
+    },
+    {
+      "path": "blocks/glass/pane/regular.json"
+    },
+    {
+      "path": "blocks/glass/pane/silver.json"
+    },
+    {
+      "path": "blocks/glass/pane/white.json"
+    },
+    {
+      "path": "blocks/glass/pane/yellow.json"
+    },
+    {
       "path": "blocks/palm_tree/fence/palm_log_fence.json"
     },
     {
@@ -207,6 +312,9 @@
     },
     {
       "path": "loot_tables/blocks/crops/turnip/turnip_matured.json"
+    },
+    {
+      "path": "loot_tables/blocks/glass/glass.json"
     },
     {
       "path": "loot_tables/blocks/leavs/palm_tree/leavs.json"

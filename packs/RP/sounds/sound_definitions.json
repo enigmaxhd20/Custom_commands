@@ -448,6 +448,265 @@
       ],
       "subtitle": "subtitles.block.generic.footsteps"
     },
+    "mob.raccoon.aggro" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "hostile",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle",
+               "volume" : 0.650
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_1",
+               "volume" : 0.650
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_2",
+               "volume" : 0.650
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_3",
+               "volume" : 0.650
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_4",
+               "volume" : 0.650
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_5",
+               "volume" : 0.650
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_6",
+               "volume" : 0.650
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.aggro"
+      },
+      "mob.raccoon.ambient" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "neutral",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "load_on_low_memory" : true,
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_1",
+               "volume" : 0.80
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_2",
+               "volume" : 1
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_3",
+               "volume" : 1
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_4",
+               "volume" : 1
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_5",
+               "volume" : 1
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_6",
+               "volume" : 1
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.ambient"
+      },
+      "mob.raccoon.bite" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "hostile",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/bite1",
+               "pitch" : 1.10,
+               "volume" : 0.60
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/bite2",
+               "pitch" : 1.10,
+               "volume" : 0.60
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/bite3",
+               "pitch" : 1.10,
+               "volume" : 0.60
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.bite"
+      },
+      "mob.raccoon.death" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "neutral",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/death",
+               "volume" : 0.90
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/death_1",
+               "volume" : 0.90
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.death"
+      },
+      "mob.raccoon.eat" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "neutral",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/eat1",
+               "volume" : 0.650
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/eat2",
+               "volume" : 0.650
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/eat3",
+               "volume" : 0.650
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.eat"
+      },
+      "mob.raccoon.hurt" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "neutral",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/hurt",
+               "volume" : 0.750
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/hurt_1",
+               "volume" : 0.750
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/hurt_2",
+               "volume" : 0.750
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/hurt_3",
+               "volume" : 0.750
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.hurt"
+      },
+      "mob.raccoon.screech" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "neutral",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle",
+               "volume" : 0.90
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_1",
+               "volume" : 0.90
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_2",
+               "volume" : 0.90
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/idle_3",
+               "volume" : 0.80
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.screech"
+      },
+      "mob.raccoon.sleep" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "neutral",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sleep1",
+               "volume" : 0.80
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sleep2",
+               "volume" : 0.80
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sleep3",
+               "volume" : 0.80
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sleep4",
+               "volume" : 0.80
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sleep5",
+               "volume" : 0.80
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.sleep"
+      },
+      "mob.raccoon.sniff" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "neutral",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sniff1",
+               "volume" : 0.60
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sniff2",
+               "volume" : 0.60
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sniff3",
+               "volume" : 0.60
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/sniff4",
+               "volume" : 0.60
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.sniff"
+      },
+      "mob.raccoon.spit" : {
+         "__use_legacy_max_distance" : "true",
+         "category" : "neutral",
+         "max_distance" : null,
+         "min_distance" : null,
+         "sounds" : [
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/spit1",
+               "volume" : 0.70
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/spit2",
+               "volume" : 0.70
+            },
+            {
+               "name" : "sounds/entity/mobs/peaciful/raccoon/spit3",
+               "volume" : 0.70
+            }
+         ],
+         "subtitle" : "subtitles.entity.raccoon.spit"
+      },
+
     "mob.baby.duck.hurt": {
       "__use_legacy_max_distance": "true",
       "category": "neutral",

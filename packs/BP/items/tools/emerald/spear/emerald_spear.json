@@ -15,11 +15,13 @@
           "default": "bs_emerald_spear"
         }
       },
-      "minecraft:use_animation": "spear",
-      "bs:durability": { "amount": 1, "use_amount": 1, "tag": "spear" },
+      // Durability is handled by the script: per hit (tag "spear"), not on use start.
+      "bs:durability": { "amount": 1, "use_amount": 0, "tag": "spear" },
       "minecraft:display_name": {
         "value": "item.emerald_spear.name"
       },
+      // "minecraft:is_spear" drives the vanilla spear animations (do not use
+      // "minecraft:use_animation": "spear", it only plays the third person trident pose).
       "minecraft:tags": {
         "tags": [
           "minecraft:iron_tier",

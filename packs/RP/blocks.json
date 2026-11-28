@@ -4,6 +4,112 @@
 		1,
 		0
 	],
+
+	"bs:cglass_black": {
+    "sound": "glass"
+  },
+  "bs:cglass_blue": {
+    "sound": "glass"
+  },
+  "bs:cglass_brown": {
+    "sound": "glass"
+  },
+  "bs:cglass_cyan": {
+    "sound": "glass"
+  },
+  "bs:cglass_gray": {
+    "sound": "glass"
+  },
+  "bs:cglass_green": {
+    "sound": "glass"
+  },
+  "bs:cglass_light_blue": {
+    "sound": "glass"
+  },
+  "bs:cglass_lime": {
+    "sound": "glass"
+  },
+  "bs:cglass_magenta": {
+    "sound": "glass"
+  },
+  "bs:cglass_orange": {
+    "sound": "glass"
+  },
+  "bs:cglass_pink": {
+    "sound": "glass"
+  },
+  "bs:cglass_purple": {
+    "sound": "glass"
+  },
+  "bs:cglass_red": {
+    "sound": "glass"
+  },
+  "bs:cglass_regular": {
+    "sound": "glass"
+  },
+  "bs:cglass_silver": {
+    "sound": "glass"
+  },
+  "bs:cglass_tinted": {
+    "sound": "glass"
+  },
+  "bs:cglass_white": {
+    "sound": "glass"
+  },
+  "bs:cglass_yellow": {
+    "sound": "glass"
+  },
+  "bs:cpane_black": {
+    "sound": "glass"
+  },
+  "bs:cpane_blue": {
+    "sound": "glass"
+  },
+  "bs:cpane_brown": {
+    "sound": "glass"
+  },
+  "bs:cpane_cyan": {
+    "sound": "glass"
+  },
+  "bs:cpane_gray": {
+    "sound": "glass"
+  },
+  "bs:cpane_green": {
+    "sound": "glass"
+  },
+  "bs:cpane_light_blue": {
+    "sound": "glass"
+  },
+  "bs:cpane_lime": {
+    "sound": "glass"
+  },
+  "bs:cpane_magenta": {
+    "sound": "glass"
+  },
+  "bs:cpane_orange": {
+    "sound": "glass"
+  },
+  "bs:cpane_pink": {
+    "sound": "glass"
+  },
+  "bs:cpane_purple": {
+    "sound": "glass"
+  },
+  "bs:cpane_red": {
+    "sound": "glass"
+  },
+  "bs:cpane_regular": {
+    "sound": "glass"
+  },
+  "bs:cpane_silver": {
+    "sound": "glass"
+  },
+  "bs:cpane_white": {
+    "sound": "glass"
+  },
+  "bs:cpane_yellow": {
+    "sound": "glass"
+  },
 	"bs:palm_log": {
 		"sound": "wood"
 	},
