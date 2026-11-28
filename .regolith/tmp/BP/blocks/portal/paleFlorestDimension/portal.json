@@ -1,0 +1,65 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "bs:pale_florest_portal",
+      "menu_category": { "category": "nature" },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": ["minecraft:cardinal_direction"]
+        }
+      }
+    },
+    "components": {
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": { "origin": [-8, 0, -1], "size": [16, 16, 2] },
+
+      // inquebrável (só some quando a estrutura é quebrada, pelo script)
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": true,
+
+      // iluminação (11 = igual ao portal do Nether)
+      "minecraft:light_emission": 11,
+
+      "minecraft:geometry": "geometry.bs.portal",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "bs_portal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+
+      // o tick só detecta jogador e entidade dentro do portal
+      "minecraft:tick": { "interval_range": [4, 4], "looping": true },
+
+      "bs:portal": {
+        "stay_ticks": 80,
+        "creative_instant": true,
+        "sound": "portal.trigger",
+        "sound_volume": 0.6,
+        "particle": "minecraft:basic_portal_particle",
+        "particles_per_step": 4,
+        "overlay_particle": "minecraft:basic_portal_particle",
+        "cooldown_ticks": 40,
+        "activate_on_interact": false,
+        "shake": {
+          "type": "rotational",
+          "start_intensity": 0.03,
+          "end_intensity": 0.3,
+          "interval_ticks": 10
+        },
+        "mode": "dimensions",
+        "origin": "minecraft:overworld",
+        "target": "paleforest:pale_forest"
+      }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east' || query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": { "minecraft:transformation": { "rotation": [0, 90, 0] } }
+      }
+    ]
+  }
+}

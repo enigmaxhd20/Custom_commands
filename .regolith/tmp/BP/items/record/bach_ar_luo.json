@@ -1,0 +1,24 @@
+{
+  "format_version": "1.26.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "bs:bach_ar_luo",
+      "menu_category": {
+        "category": "items",
+        "group": "minecraft:itemGroup.name.record"
+      }
+    },
+    "components": {
+      "minecraft:stacked_by_data": true,
+      "minecraft:icon": "bach_ar_luo",
+      "minecraft:max_stack_size": 1,
+      "minecraft:record": {
+        "comparator_signal": 7,
+        "duration": 210
+      },
+      "minecraft:tags": {
+        "tags": ["bs:records", "minecraft:music_disc"]
+      }
+    }
+  }
+}

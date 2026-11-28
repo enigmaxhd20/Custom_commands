@@ -1,0 +1,29 @@
+{
+	"format_version": "1.16.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.profile",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "Root_item",
+					"pivot": [1, 4.16917, 0.68921],
+					"rotation": [2.5, 0, 0],
+					"binding": "q.item_slot_to_bone_name(c.item_slot)",
+					"cubes": [
+						{"origin": [-4.75, 1.16917, -5.06079], "size": [9.5, 1, 5.75], "uv": [0, 16]},
+						{"origin": [-5, 2.16917, -5.31079], "size": [10, 1, 7], "uv": [0, 0]},
+						{"origin": [-5, 1.16917, 0.58921], "size": [10, 1, 1.1], "uv": [0, 22]},
+						{"origin": [-5, 0.16917, -5.31079], "size": [10, 1, 7], "uv": [0, 8]}
+					]
+				}
+			]
+		}
+	]
+}
