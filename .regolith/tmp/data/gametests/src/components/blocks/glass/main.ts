@@ -4,6 +4,7 @@ import glassMap from "./data/glass_map.json";
 import customGlasses from "./data/custom_glasses.json";
 import { registerGlassLink, refreshGlassAround, refreshGlassAfterRemoval } from "./link";
 import { isDoubleSlab } from "./pane";
+import { registerGlassRefreshCommand } from "./refresh_region";
 
 const RECIPE_BLOCKS: ReadonlySet<string> = new Set([
   "minecraft:crafting_table",
@@ -103,6 +104,7 @@ loadGlassMap(glassMap);
 loadGlassMap(customGlasses);
 
 registerGlassLink();
+registerGlassRefreshCommand();
 
 world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
   const connected = ITEM_MAP[block.typeId];

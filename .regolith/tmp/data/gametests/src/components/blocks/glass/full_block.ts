@@ -173,6 +173,15 @@ export function resolveFullBlock(nb: FullNeighbours): FullState {
     s.a = 8 * not(eastSouth) + 4 * not(westSouth) + 2 * not(westNorth) + not(eastNorth) + 1;
   }
 
+  // --- completely surrounded by the same glass: every face is hidden (vanilla glass behaviour) ----
+  // (a=5, b=16, c=1) is otherwise unused: the default b=16 states only use a=1..4. The old result
+  // (a=4) was shared with "only north+south connected", which must keep its side borders.
+  if (up && down && east && west && south && north) {
+    s.a = 5;
+    s.b = 16;
+    s.c = 1;
+  }
+
   return s;
 }
 
@@ -187,7 +196,7 @@ function readNeighbours(probe: NeighbourProbe, id: string, x: number, y: number,
   };
 }
 
-function solveFull(block: Block, probe: NeighbourProbe): void {
+export function solveFull(block: Block, probe: NeighbourProbe): void {
   const { x, y, z } = block.location;
   const state = resolveFullBlock(readNeighbours(probe, block.typeId, x, y, z));
   applyStates(block, { "data:a": state.a, "data:b": state.b, "data:c": state.c });

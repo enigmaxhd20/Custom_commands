@@ -82,7 +82,7 @@ const PANE_NEIGHBOURS: readonly Vector3[] = [
   { x: 0, y: 1, z: 1 }, { x: 0, y: 1, z: -1 }, { x: 0, y: -1, z: 1 }, { x: 0, y: -1, z: -1 },
 ];
 
-function solvePane(block: Block, probe: NeighbourProbe): void {
+export function solvePane(block: Block, probe: NeighbourProbe): void {
   const loc = block.location;
   const blockId = block.typeId;
 
@@ -97,12 +97,24 @@ function solvePane(block: Block, probe: NeighbourProbe): void {
   const N = (dx: number, dy: number, dz: number): number => 1 - T(dx, dy, dz);
 
   const solid_x = solid(1, 0, 0);
-  const y = T(0, 1, 0);
   const solid_z = solid(0, 0, 1);
 
   const solid_neg_x = solid(-1, 0, 0);
-  const neg_y = T(0, -1, 0);
   const solid_neg_z = solid(0, 0, -1);
+
+  // Same pane above / below counts as "stacked" only when it COVERS this pane's arms.
+  // If the neighbour above is incomplete (has fewer arms) the top rim of the arms it does not
+  // cover must stay visible, so this pane then behaves as if nothing was above it.
+  // The rule is symmetric: for two stacked panes P (lower) and Q (upper), P hides its top iff
+  // arms(Q) contains arms(P), and Q hides its bottom iff arms(P) contains arms(Q).
+  const arms = [solid_neg_x, solid_neg_z, solid_x, solid_z];
+  const covers = (dy: number): number => {
+    if (!T(0, dy, 0)) return 0;
+    const theirs = [solid(-1, dy, 0), solid(0, dy, -1), solid(1, dy, 0), solid(0, dy, 1)];
+    return arms.every((mine, i) => !mine || theirs[i]) ? 1 : 0;
+  };
+  const y = covers(1);
+  const neg_y = covers(-1);
 
   let dataA: number | undefined;
   let dataB: number | undefined;
