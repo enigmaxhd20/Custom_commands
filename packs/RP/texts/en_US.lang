@@ -299,6 +299,11 @@ tile.bs:stripped_palm_log_stair.name=Stripped Palm Log Stair
 tile.bs:stripped_palm_log_slab.name=Stripped Palm Log Slab
 
 ## ==================================================###
+##bush##
+##==========######
+tile.bs:bluebery_bush.name=Blueberry Bush
+
+## ==================================================###
 ##glass##
 ##==========###
 tile.bs:cglass_regular.name=Glass
@@ -355,6 +360,7 @@ item.bs:stripped_palm_log_fence=Stripped Palm Log Fence
 item.bs:stripped_palm_log_slab=Stripped Palm Log Slab
 
 ## Food Items
+item.bs:blubery=Blubery
 item.bs:turnip_seeds=Turnip Seeds
 item.bs:turnip=Turnip
 item.bs:duck_raw=Raw Duck

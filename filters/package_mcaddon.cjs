@@ -16,27 +16,11 @@ const manifest = JSON.parse(
     .replace(/^\uFEFF/, ''),
 );
 
-function readLangValue(rawKey, langDirs) {
-  for (const dir of langDirs) {
-    const langPath = path.join(dir, 'texts', 'en_US.lang');
-    if (!fs.existsSync(langPath)) continue;
-    const lines = fs
-      .readFileSync(langPath, 'utf8')
-      .replace(/^\uFEFF/, '')
-      .split(/\r?\n/);
-    for (const line of lines) {
-      const eq = line.indexOf('=');
-      if (eq === -1) continue;
-      const key = line.slice(0, eq).trim();
-      if (key === rawKey)
-        return line
-          .slice(eq + 1)
-          .split('#')[0]
-          .trim();
-    }
-  }
-  return rawKey;
-}
+const config = JSON.parse(
+  fs
+    .readFileSync(path.join(regolithRoot, 'config.json'), 'utf8')
+    .replace(/^\uFEFF/, ''),
+);
 
 function sanitizeName(name) {
   return (
@@ -49,17 +33,13 @@ function sanitizeName(name) {
   );
 }
 
-function resolvePackName(rawName, langDirs) {
-  if (typeof rawName !== 'string') return 'addon';
-  const isTranslationKey =
-    /^[a-z0-9_]+\.[a-z0-9_.]+$/i.test(rawName) && !rawName.includes(' ');
-  const resolved = isTranslationKey
-    ? readLangValue(rawName, langDirs)
-    : rawName;
-  return sanitizeName(resolved);
+if (typeof config.name !== 'string' || !config.name.trim()) {
+  throw new Error(
+    'package_mcaddon: config.json must define a non-empty "name"',
+  );
 }
 
-const packName = resolvePackName(manifest.header.name, [cwdRP, cwdBP]);
+const packName = sanitizeName(config.name);
 const packVersion = Array.isArray(manifest.header.version)
   ? manifest.header.version.join('.')
   : String(manifest.header.version);
@@ -98,4 +78,4 @@ if (fs.existsSync(projectWT)) {
   console.log('package_mcaddon: WT not found, skipped (optional)');
 }
 
-archive.finalize();
+archive.finalize(); 

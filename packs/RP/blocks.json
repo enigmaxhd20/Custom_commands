@@ -1,11 +1,7 @@
 {
-	"format_version": [
-		1,
-		1,
-		0
-	],
+  "format_version": [1, 1, 0],
 
-	"bs:cglass_black": {
+  "bs:cglass_black": {
     "sound": "glass"
   },
   "bs:cglass_blue": {
@@ -110,31 +106,34 @@
   "bs:cpane_yellow": {
     "sound": "glass"
   },
-	"bs:palm_log": {
-		"sound": "wood"
-	},
-	"bs:stripped_palm_log": {
-		"sound": "wood"
-	},
-	"bs:palm_planks": {
-		"sound": "wood"
-	},
-	"bs:palm_log_fence": {
-		"sound": "wood"
-	},
-	"bs:palm_leaves": {
-		"sound": "cherry_leaves"
-	},
-	"bs:dry_palm_leaves": {
-		"sound": "azalea_leaves"
-	},
-	"bs:stripped_palm_log_fence": {
-		"sound": "wood"
-	},
-	"bs:turnip_crop": {
-		"sound": "wood"
-	},
-	"bs:compact_dirt":{
-		"sound": "dirt_with_roots"
-	}
+  "bs:palm_log": {
+    "sound": "wood"
+  },
+  "bs:stripped_palm_log": {
+    "sound": "wood"
+  },
+  "bs:palm_planks": {
+    "sound": "wood"
+  },
+  "bs:palm_log_fence": {
+    "sound": "wood"
+  },
+  "bs:palm_leaves": {
+    "sound": "cherry_leaves"
+  },
+  "bs:dry_palm_leaves": {
+    "sound": "azalea_leaves"
+  },
+  "bs:stripped_palm_log_fence": {
+    "sound": "wood"
+  },
+  "bs:turnip_crop": {
+    "sound": "wood"
+  },
+  "bs:blueberry_bush": {
+    "sound": "sweet_berry_bush"
+  },
+  "bs:compact_dirt": {
+    "sound": "dirt_with_roots"
+  }
 }

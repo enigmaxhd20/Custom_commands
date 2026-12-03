@@ -1,0 +1,32 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:item": {
+    "description": {
+      "identifier": "bs:blubery", // Make sure this is different from your crop's ID
+      "menu_category": {
+        "category": "nature",
+        "group": "minecraft:itemGroup.name.miscFood"
+      }
+    },
+    "components": {
+      "minecraft:block_placer": {
+        "block": "bs:blueberry_bush"
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 1.6,
+        "movement_modifier": 0.35
+      },
+      "minecraft:use_animation": "eat",
+      "minecraft:food": {
+        "can_always_eat": false,
+        "nutrition": 2,
+        "saturation_modifier": 0.6
+      },
+        "bs:no_eat_full":{},
+      "minecraft:compostable": {
+        "composting_chance": 50
+      },
+      "minecraft:icon": "bs_blubery"
+    }
+  }
+}

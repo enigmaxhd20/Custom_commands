@@ -8,6 +8,9 @@
       "path": "biomes/pale_florest_dimesiom/paleflorest.json"
     },
     {
+      "path": "blocks/bush/blubery/blubery.json"
+    },
+    {
       "path": "blocks/crops/turnip/turnip.json"
     },
     {
@@ -75,12 +78,6 @@
     },
     {
       "path": "blocks/glass/pane/brown.json"
-    },
-    {
-      "path": "blocks/glass/pane/cpane_native_test.json"
-    },
-    {
-      "path": "blocks/glass/pane/cpane_native_test_far.json"
     },
     {
       "path": "blocks/glass/pane/cyan.json"
@@ -251,6 +248,9 @@
       "path": "items/crops/turnip/turnip_seed.json"
     },
     {
+      "path": "items/foods/berry/blubery.json"
+    },
+    {
       "path": "items/foods/capybara/capybara_cooked.json"
     },
     {
@@ -314,6 +314,12 @@
       "path": "items/ui/profile.json"
     },
     {
+      "path": "loot_tables/blocks/bush/blubery/stage_2.json"
+    },
+    {
+      "path": "loot_tables/blocks/bush/blubery/stage_3.json"
+    },
+    {
       "path": "loot_tables/blocks/crops/turnip/turnip.json"
     },
     {
@@ -342,6 +348,9 @@
     },
     {
       "path": "loot_tables/entity/peaciful/raccoon/raccoon_equipment.json"
+    },
+    {
+      "path": "loot_tables/young.json"
     },
     {
       "path": "manifest.json"

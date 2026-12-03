@@ -25,7 +25,7 @@
                 "neighboring_farmland_speed_multiplier": 0.25,
                 "crowding_speed_multiplier": 0.5,
                 // Add 2-5 growth stages at random when a non-creative mode player uses Bone Meal on the crop
-                "growth_on_fertilize": [2, 5]
+                "growth_on_fertilize": []
             },
             // Visuals
             "minecraft:destruction_particles": {

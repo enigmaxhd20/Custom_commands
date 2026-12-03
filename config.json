@@ -160,8 +160,8 @@
 							"manifest": "BP/manifest.json",
 							"moduleUUID": "4f7c85f8-855c-4a94-b379-3a28efe52a01",
 							"modules": [
-								"@minecraft/server@2.13.0-beta",
-								"@minecraft/server-ui@2.5.0-beta"
+								"@minecraft/server@2.14.0-beta",
+								"@minecraft/server-ui@2.6.0-beta"
 							],
 							"outfile": "BP/scripts/main.js"
 						}
@@ -190,8 +190,8 @@
 							"manifest": "BP/manifest.json",
 							"moduleUUID": "4f7c85f8-855c-4a94-b379-3a28efe52a01",
 							"modules": [
-								"@minecraft/server@2.13.0-beta",
-								"@minecraft/server-ui@2.5.0-beta"
+								"@minecraft/server@2.14.0-beta",
+								"@minecraft/server-ui@2.6.0-beta"
 							],
 							"outfile": "BP/scripts/main.js",
 							"debugBuild": true

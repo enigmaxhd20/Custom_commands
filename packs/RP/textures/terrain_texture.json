@@ -1956,7 +1956,7 @@
     "glass_pane_top_pink": {
       "textures": "textures/blocks/glass_pane_top_pink"
     },
-//other_blocks
+    //other_blocks
     "bs_palm_log": { "textures": "textures/blocks/wood/palm_tree/palm_log" },
     "bs_palm_log_stair": {
       "textures": "textures/blocks/wood/palm_tree/palm_log_stair"
@@ -1996,7 +1996,18 @@
     "bs_turnip_stage_3": {
       "textures": "textures/blocks/crops/turnip/turnip_stage_3"
     },
-
+    "bs_blueberry_bush_stage_0": {
+      "textures": "textures/blocks/bush/berry_bush_stage_0"
+    },
+    "bs_blueberry_bush_stage_1": {
+      "textures": "textures/blocks/bush/berry_bush_stage_1"
+    },
+    "bs_blueberry_bush_stage_2": {
+      "textures": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_2"
+    },
+    "bs_blueberry_bush_stage_3": {
+      "textures": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_3"
+    },
     "bs_table_decoration": {
       "textures": "textures/blocks/table/table_decoration"
     },

@@ -641,6 +641,54 @@
       "path": "textures/attachables/items/profile.png"
     },
     {
+      "path": "textures/blocks/bush/berry_bush_stage_0.png"
+    },
+    {
+      "path": "textures/blocks/bush/berry_bush_stage_0.texture_set.json"
+    },
+    {
+      "path": "textures/blocks/bush/berry_bush_stage_0_height.png"
+    },
+    {
+      "path": "textures/blocks/bush/berry_bush_stage_0_mer.png"
+    },
+    {
+      "path": "textures/blocks/bush/berry_bush_stage_1.png"
+    },
+    {
+      "path": "textures/blocks/bush/berry_bush_stage_1.texture_set.json"
+    },
+    {
+      "path": "textures/blocks/bush/berry_bush_stage_1_height.png"
+    },
+    {
+      "path": "textures/blocks/bush/berry_bush_stage_1_mer.png"
+    },
+    {
+      "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_2.png"
+    },
+    {
+      "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_2.texture_set.json"
+    },
+    {
+      "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_2_height.png"
+    },
+    {
+      "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_2_mer.png"
+    },
+    {
+      "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_3.png"
+    },
+    {
+      "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_3.texture_set.json"
+    },
+    {
+      "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_3_height.png"
+    },
+    {
+      "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_3_mer.png"
+    },
+    {
       "path": "textures/blocks/crops/test/beetroots_stage_0.png"
     },
     {
@@ -3411,6 +3459,9 @@
     },
     {
       "path": "textures/items/eggs/duck/duck_egg.png"
+    },
+    {
+      "path": "textures/items/foods/bush/blubery/blubery.png"
     },
     {
       "path": "textures/items/foods/capybara/capybara_cooked.png"

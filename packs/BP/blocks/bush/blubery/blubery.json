@@ -1,0 +1,169 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:block": {
+    "description": {
+      "identifier": "bs:bluebery_bush",
+      "states": {
+        "bs:growth": { "values": { "min": 0, "max": 3 } }
+      }
+    },
+    "components": {
+      "minecraft:tags": ["plant"],
+      "minecraft:collision_box": false,
+      // Random tick growth and Bone Meal
+      "bs:bush_growth": {
+        "growth_state": "bs:growth",
+        "max_growth": 3,
+        // Chance per random tick (vanilla berry bush: 1 in 5)
+        "growth_chance": 0.2,
+        "min_light_level": 9,
+        // Stages added per Bone Meal use
+        "fertilize_amount": 1
+      },
+      // Harvest on interact and slowdown on contact
+      "bs:bush": {
+        "growth_state": "bs:growth",
+        "max_growth": 3,
+        "harvested_growth": 1,
+        "harvest_item": "bs:blubery",
+        // Indexed by growth stage (0-3). max 0 = not harvestable at that stage
+        "harvest_min": [0, 0, 1, 2],
+        "harvest_max": [0, 0, 2, 3],
+        "pick_sound": "block.sweet_berry_bush.pick",
+        "min_growth_for_contact": 1,
+        // Fraction of horizontal speed kept EACH TICK inside the bush (1 = no change)
+        "slowness_factor": 0.7,
+        // Ticks inside the bush before the slowdown starts (20 ticks = 1s, 0 = no delay)
+        "slowness_release_delay": 6,
+        // 0 = no damage
+        "contact_damage": 0,
+        // Played when the bush damages an entity (optional)
+        "damage_sound": "block.sweet_berry_bush.hurt",
+        "immune_types": [
+          "minecraft:item",
+          "minecraft:xp_orb",
+          "minecraft:fox",
+          "minecraft:bee"
+        ]
+      },
+      // Drives the contact check in bs:bush (must be faster than the release timeout)
+      "minecraft:tick": {
+        "interval_range": [2, 2],
+        "looping": true
+      },
+      // Visuals
+      "minecraft:destruction_particles": { "particle_count": 48 },
+      "minecraft:geometry": "minecraft:geometry.cross",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "bs_blueberry_bush_stage_0",
+          "render_method": "alpha_test_single_sided",
+          "ambient_occlusion": 0,
+          "face_dimming": false
+        }
+      },
+      // Dirt-like blocks, farmland and moss
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": ["up"],
+            "block_filter": [
+              "minecraft:grass_block",
+              "minecraft:dirt",
+              "minecraft:coarse_dirt",
+              "minecraft:podzol",
+              "minecraft:mycelium",
+              // mc-disable-next-line behaviorpack.blocks.missing
+              "minecraft:rooted_dirt",
+              "minecraft:mud",
+              "minecraft:farmland",
+              "minecraft:moss_block"
+            ]
+          }
+        ]
+      },
+      "minecraft:precipitation_interactions": {
+        "precipitation_behavior": "none"
+      },
+      // Break when water flows into it
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          { "liquid_type": "water", "on_liquid_touches": "popped" }
+        ]
+      },
+      // Break when pushed by a piston
+      "minecraft:movable": { "movement_type": "popped" },
+      "minecraft:connection_rule": { "accepts_connections_from": "none" },
+      "minecraft:sound": { "sound": "grass" }
+    },
+    "permutations": [
+      {
+        // Young bush: no berries
+        "condition": "q.block_state('bs:growth') < 2",
+        "components": { "minecraft:loot": "loot_tables/young.json" }
+      },
+      {
+        "condition": "q.block_state('bs:growth') == 0",
+        "components": {
+          "minecraft:selection_box": {
+            "origin": [-8, 0, -8],
+            "size": [16, 8, 16]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('bs:growth') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bs_blueberry_bush_stage_1",
+              "render_method": "alpha_test_single_sided",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 0, -8],
+            "size": [16, 14, 16]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('bs:growth') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bs_blueberry_bush_stage_2",
+              "render_method": "alpha_test_single_sided",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 0, -8],
+            "size": [16, 16, 16]
+          },
+          "minecraft:loot": "loot_tables/blocks/bush/blubery/stage_2.json"
+        }
+      },
+      {
+        "condition": "q.block_state('bs:growth') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "bs_blueberry_bush_stage_3",
+              "render_method": "alpha_test_single_sided",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 0, -8],
+            "size": [16, 16, 16]
+          },
+          "minecraft:loot": "loot_tables/blocks/bush/blubery/stage_3.json"
+        }
+      }
+    ]
+  }
+}

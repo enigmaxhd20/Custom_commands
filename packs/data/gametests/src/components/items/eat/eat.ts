@@ -1,14 +1,13 @@
-import { EntityComponentTypes, Player, world } from "@minecraft/server";
+import {
+  EntityComponentTypes,
+  GameMode,
+  Player,
+  system,
+  world,
+} from "@minecraft/server";
 
-const TAG = "bs:no_eat_full";
+const COMPONENT_ID = "bs:no_eat_full";
 
-function isFull(player: Player): boolean {
-  const hunger = player.getComponent(EntityComponentTypes.Hunger);
-  return !!hunger && hunger.currentValue >= hunger.effectiveMax;
-}
-
-world.beforeEvents.itemUse.subscribe((event) => {
-  if (!event.itemStack.hasTag(TAG)) return;
-  if (isFull(event.source)) event.cancel = true;
+system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
+  itemComponentRegistry.registerCustomComponent(COMPONENT_ID, {});
 });
-

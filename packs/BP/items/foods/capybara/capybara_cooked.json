@@ -21,7 +21,7 @@
       },
       "minecraft:use_animation": "eat",
       "minecraft:tags": {
-        "tags": ["minecraft:is_food","bs:no_eat_full","minecraft:is_cooked"]
+        "tags": ["minecraft:is_food", "minecraft:is_cooked"]
       }
     }
   }

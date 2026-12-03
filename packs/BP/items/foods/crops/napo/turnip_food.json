@@ -23,8 +23,9 @@
         "can_always_eat": false
       },
       "minecraft:use_animation": "eat",
+      "bs:no_eat_full":{},
       "minecraft:tags": {
-        "tags": ["minecraft:is_food","bs:no_eat_full"]
+        "tags": ["minecraft:is_food"]
       }
     }
   }
