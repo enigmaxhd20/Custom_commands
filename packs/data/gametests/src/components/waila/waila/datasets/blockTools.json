@@ -10,20 +10,6 @@
 		]
 	},
 	{
-		"name":"bs:blubery",
-		"remarks": {
-			"correct": {
-				"itemIds": ["bs:blubery"]
-			},
-			"incorrect": {
-				"itemIds": ["!bs:blubery"]
-			}
-		},
-		"target": [
-			"bs:bluebery_bush"
-		]
-	},
-	{
 		"name": "bucket",
 		"remarks": {
 			"correct": {

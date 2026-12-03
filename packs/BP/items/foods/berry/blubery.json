@@ -10,7 +10,7 @@
     },
     "components": {
       "minecraft:block_placer": {
-        "block": "bs:blueberry_bush"
+        "block": "bs:bluebery_bush"
       },
       "minecraft:use_modifiers": {
         "use_duration": 1.6,

@@ -1,5 +1,6 @@
 {
-  "bs:bluebery_bush": "item.bs:blubery",
+  "turnip_crop": "item.bs:turnip",
+  "bluebery_bush": "item.bs:blubery",
   "wooden_door": "item.wooden_door",
   "spruce_door": "item.spruce_door",
   "birch_door": "item.birch_door",

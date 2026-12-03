@@ -25,7 +25,20 @@
                 "neighboring_farmland_speed_multiplier": 0.25,
                 "crowding_speed_multiplier": 0.5,
                 // Add 2-5 growth stages at random when a non-creative mode player uses Bone Meal on the crop
-                "growth_on_fertilize": []
+                "growth_on_fertilize": [2, 5],
+                // Mobs that can eat the crop through the "bs:eat" event ("*" = any mob)
+                "eater_types": ["*"],
+                // Growth stages lost per bite
+                "eat_growth_amount": 1,
+                // Destroy the crop if eaten at stage 0
+                "eat_destroys_at_zero": true,
+                // Break at light level 0 (false disables it)
+                "break_in_darkness": true
+            },
+            // Required for dispenser support and the darkness check
+            "minecraft:tick": {
+                "interval_range": [10, 10],
+                "looping": true
             },
             // Visuals
             "minecraft:destruction_particles": {

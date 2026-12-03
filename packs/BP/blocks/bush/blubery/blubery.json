@@ -16,7 +16,7 @@
         "max_growth": 3,
         // Chance per random tick (vanilla berry bush: 1 in 5)
         "growth_chance": 0.2,
-        "min_light_level": 9,
+        "min_light_level": 5,
         // Stages added per Bone Meal use
         "fertilize_amount": 1
       },
@@ -25,18 +25,22 @@
         "growth_state": "bs:growth",
         "max_growth": 3,
         "harvested_growth": 1,
+        "slowness_factor": 0.2,
+        "jump_factor": 0,
         "harvest_item": "bs:blubery",
         // Indexed by growth stage (0-3). max 0 = not harvestable at that stage
         "harvest_min": [0, 0, 1, 2],
         "harvest_max": [0, 0, 2, 3],
         "pick_sound": "block.sweet_berry_bush.pick",
-        "min_growth_for_contact": 1,
+        // Optional: first growth stage that slows entities down (default 0)
+        "slowness_min_growth": 0,
         // Fraction of horizontal speed kept EACH TICK inside the bush (1 = no change)
-        "slowness_factor": 0.7,
-        // Ticks inside the bush before the slowdown starts (20 ticks = 1s, 0 = no delay)
-        "slowness_release_delay": 6,
+        // Ticks the slowdown keeps going after leaving every bush (20 ticks = 1s)
+        "slowness_release_delay": 5,
         // 0 = no damage
         "contact_damage": 0,
+        // Optional: first growth stage that deals damage (default 0)
+        "damage_min_growth": 0,
         // Played when the bush damages an entity (optional)
         "damage_sound": "block.sweet_berry_bush.hurt",
         "immune_types": [
@@ -73,8 +77,6 @@
               "minecraft:coarse_dirt",
               "minecraft:podzol",
               "minecraft:mycelium",
-              // mc-disable-next-line behaviorpack.blocks.missing
-              "minecraft:rooted_dirt",
               "minecraft:mud",
               "minecraft:farmland",
               "minecraft:moss_block"
@@ -124,7 +126,7 @@
           },
           "minecraft:selection_box": {
             "origin": [-8, 0, -8],
-            "size": [16, 14, 16]
+            "size": [16, 16, 16]
           }
         }
       },

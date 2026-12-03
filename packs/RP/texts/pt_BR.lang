@@ -316,6 +316,7 @@ item.bs:stripped_palm_log_fence=Cerca de Tronco Descascado de Palmeira
 item.bs:stripped_palm_log_slab=Laje de Tronco Descascado de Palmeira
 
 ## Food Items
+item.bs:blubery=Mirtilo
 item.bs:turnip_seeds=Sementes de Nabo
 item.bs:turnip=Nabo
 item.bs:duck_raw=Pato Cru
@@ -324,7 +325,6 @@ item.bs:duck_egg=Ovo de Pato
 
 ## Miscellaneous Items & Music Discs
 item.bs:games=Jogos
-item.bs:graze_the_roof=Graze the Roof (Música)
 item.bs:bach_ar_luo=Bach Ar Luo (Música)
 
 ## =============================================================================

@@ -1,6 +1,7 @@
 import { ItemStack, Player } from "@minecraft/server";
 
 import frameBlockIds from "../../datasets/frameBlockIds.json";
+import iconAliases from "../../datasets/iconAliases.json";
 import nameAliases from "../../datasets/nameAliases.json";
 import { WailaSettingsValues, shouldDisplayFeature } from "../Settings";
 import { InventoryMirror, IconSlotRequest } from "../InventoryMirror";
@@ -278,9 +279,21 @@ export class LookPipeline {
 			}),
 		};
 
-		const iconRequests: IconSlotRequest[] = [
-			InventoryMirror.createPrimaryIconRequest(context.block),
+		let primaryIconRequest = InventoryMirror.createPrimaryIconRequest(context.block);
+		const iconAlias = (iconAliases as Record<string, string>)[
+			context.blockTypeId.replace(/.*:/g, "")
 		];
+		if (iconAlias) {
+			try {
+				primaryIconRequest = InventoryMirror.createPrimaryIconRequest(
+					new ItemStack(iconAlias),
+				);
+			} catch (error) {
+				this.log.warn(`Failed to resolve icon alias ${iconAlias}: ${error}`);
+			}
+		}
+
+		const iconRequests: IconSlotRequest[] = [primaryIconRequest];
 
 		if (context.renderData.inventory) {
 			iconRequests.push(
