@@ -1971,19 +1971,18 @@
       "textures": "textures/blocks/wood/palm_tree/palm_log_fence"
     },
 
-    "bs_crop_test_0": {
-      "textures": "textures/blocks/crops/test/beetroots_stage_0"
+    "bs_onion_stage_0": {
+      "textures": "textures/blocks/crops/onion/onion_stage_0"
     },
-    "bs_crop_test_1": {
-      "textures": "textures/blocks/crops/test/beetroots_stage_1"
+    "bs_onion_stage_1": {
+      "textures": "textures/blocks/crops/onion/onion_stage_1"
     },
-    "bs_crop_test_2": {
-      "textures": "textures/blocks/crops/test/beetroots_stage_2"
+    "bs_onion_stage_2": {
+      "textures": "textures/blocks/crops/onion/onion_stage_2"
     },
-    "bs_crop_test_3": {
-      "textures": "textures/blocks/crops/test/beetroots_stage_3"
+    "bs_onion_stage_3": {
+      "textures": "textures/blocks/crops/onion/onion_stage_3"
     },
-
     "bs_turnip_stage_0": {
       "textures": "textures/blocks/crops/turnip/turnip_stage_0"
     },
@@ -2013,6 +2012,12 @@
     },
     "bs_compact_dirt": {
       "textures": "textures/blocks/dirt/compact_dirt/compact_dirt"
+    },
+    "bs_invisible": {
+      "textures": "textures/blocks/invisible/invisible"
+    },
+    "bs_chest_item": {
+      "textures": "textures/entity/chest/small_0"
     },
     "bs_portal": { "textures": "textures/blocks/portal/pale_florest/bs_portal" }
   }

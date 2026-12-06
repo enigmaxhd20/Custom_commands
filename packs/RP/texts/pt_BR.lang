@@ -298,6 +298,7 @@ tile.bs:stripped_palm_log.name=Tronco Descascado de Palmeira
 tile.bs:stripped_palm_log_stair.name=Escada de Tronco Descascado de Palmeira
 tile.bs:stripped_palm_log_slab.name=Laje de Tronco Descascado de Palmeira
 
+
 ## =============================================================================
 ## ITEMS & CONSUMABLES
 ## =============================================================================
@@ -314,8 +315,12 @@ item.bs:stripped_palm_log=Tronco Descascado de Palmeira
 item.bs:stripped_palm_log_stair=Escada de Tronco Descascado de Palmeira
 item.bs:stripped_palm_log_fence=Cerca de Tronco Descascado de Palmeira
 item.bs:stripped_palm_log_slab=Laje de Tronco Descascado de Palmeira
-
+## =============================================================================
+## Crops
+## =============================================================================###
+tile.bs:bluebery_bush.name=Arbusto de mirtilo
 ## Food Items
+item.bs:onion=Cebola
 item.bs:blubery=Mirtilo
 item.bs:turnip_seeds=Sementes de Nabo
 item.bs:turnip=Nabo

@@ -1,0 +1,161 @@
+{
+  "format_version": "1.27.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "bs:chest",
+      "menu_category": {
+        "category": "items",
+        "group": "minecraft:itemGroup.name.chest"
+      },
+      "states": {
+        "bs:open": [false, true],
+        "bs:pair": ["none", "north", "south", "east", "west"],
+        "bs:comparator_signal": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": ["minecraft:cardinal_direction"],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:redstone_producer": {
+        "power": 0,
+        "transform_favorability": false
+      },
+      "minecraft:movable": {
+        "movement_type": "push_pull"
+      },
+      "bs:entity_block": {
+        "entity": "bs:chest_visual",
+        "model": 0,
+        "container": true,
+        "comparator": true,
+        "redstone": "off",
+        "access": "public",
+        "sound_open": "random.chestopen",
+        "sound_close": "random.chestclosed",
+        "variants": 1,
+        "connect": true,
+        "pair_slots": 54,
+        "pair_model": 1,
+        "pair_title": "container.chestDouble",
+        "hoppers": true,
+        "hopper_ticks": 8,
+        "hopper_amount": 1,
+        "rename": true,
+        "chest_obstruction": true
+      },
+      "minecraft:collision_box": [
+        {
+          "min": [1, 0, 1],
+          "max": [15, 15, 15]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [-7, 0, -7],
+        "size": [14, 16, 14]
+      },
+      "minecraft:chest_obstruction": {
+        "obstruction_rule": "never"
+      },
+      "minecraft:block_entity": {
+        "dynamic_properties": true,
+        "container": {
+          "show_ui_on_interaction": true,
+          "slot_count": 27,
+          "title": "chest"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 15
+      },
+      "minecraft:flammable": {
+        "destroy_chance_modifier": 20,
+        "catch_chance_modifier": 6
+      },
+      "minecraft:geometry": "geometry.bs.block_slim",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "bs_invisible",
+          "render_method": "blend"
+        },
+        "particle": {
+          "texture": "bs_chest_item",
+          "render_method": "blend"
+        }
+      },
+      "minecraft:destruction_particles": {
+        "texture": "particle",
+        "tint_method": "none",
+        "particle_count": 20
+      },
+      "minecraft:map_color": "#5f4a2b",
+      "minecraft:tags": ["minecraft:is_axe_item_destructible"],
+      "minecraft:redstone_consumer": {
+        "min_power": 0,
+        "propagates_power": false
+      },
+      "minecraft:item_visual": {
+        "geometry": {
+          "identifier": "geometry.bs.chest_item"
+        },
+        "material_instances": {
+          "*": {
+            "texture": "bs_chest_item",
+            "render_method": "alpha_test"
+          }
+        }
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('bs:pair') == 'north'",
+        "components": {
+          "minecraft:collision_box": [{ "min": [1, 0, 0], "max": [15, 15, 15] }],
+          "minecraft:selection_box": { "origin": [-7, 0, -8], "size": [14, 16, 15] }
+        }
+      },
+      {
+        "condition": "q.block_state('bs:pair') == 'south'",
+        "components": {
+          "minecraft:collision_box": [{ "min": [1, 0, 1], "max": [15, 15, 16] }],
+          "minecraft:selection_box": { "origin": [-7, 0, -7], "size": [14, 16, 15] }
+        }
+      },
+      {
+        "condition": "q.block_state('bs:pair') == 'east'",
+        "components": {
+          "minecraft:collision_box": [{ "min": [1, 0, 1], "max": [16, 15, 15] }],
+          "minecraft:selection_box": { "origin": [-7, 0, -7], "size": [15, 16, 14] }
+        }
+      },
+      {
+        "condition": "q.block_state('bs:pair') == 'west'",
+        "components": {
+          "minecraft:collision_box": [{ "min": [0, 0, 1], "max": [15, 15, 15] }],
+          "minecraft:selection_box": { "origin": [-8, 0, -7], "size": [15, 16, 14] }
+        }
+      },
+      { "condition": "q.block_state('bs:comparator_signal') == 1", "components": { "minecraft:redstone_producer": { "power": 1 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 2", "components": { "minecraft:redstone_producer": { "power": 2 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 3", "components": { "minecraft:redstone_producer": { "power": 3 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 4", "components": { "minecraft:redstone_producer": { "power": 4 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 5", "components": { "minecraft:redstone_producer": { "power": 5 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 6", "components": { "minecraft:redstone_producer": { "power": 6 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 7", "components": { "minecraft:redstone_producer": { "power": 7 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 8", "components": { "minecraft:redstone_producer": { "power": 8 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 9", "components": { "minecraft:redstone_producer": { "power": 9 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 10", "components": { "minecraft:redstone_producer": { "power": 10 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 11", "components": { "minecraft:redstone_producer": { "power": 11 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 12", "components": { "minecraft:redstone_producer": { "power": 12 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 13", "components": { "minecraft:redstone_producer": { "power": 13 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 14", "components": { "minecraft:redstone_producer": { "power": 14 } } },
+      { "condition": "q.block_state('bs:comparator_signal') == 15", "components": { "minecraft:redstone_producer": { "power": 15 } } }
+    ]
+  }
+}

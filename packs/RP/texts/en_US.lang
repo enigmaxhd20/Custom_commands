@@ -358,8 +358,12 @@ item.bs:stripped_palm_log=Stripped Palm Log
 item.bs:stripped_palm_log_stair=Stripped Palm Log Stair
 item.bs:stripped_palm_log_fence=Stripped Palm Log Fence
 item.bs:stripped_palm_log_slab=Stripped Palm Log Slab
-
+## =============================================================================
+## Crops
+## =============================================================================###
+tile.bs:onion_crop.name=Onion Crop
 ## Food Items
+item.bs:onion=Onion
 item.bs:blubery=Blubery
 item.bs:turnip_seeds=Turnip Seeds
 item.bs:turnip=Turnip

@@ -1,0 +1,9 @@
+{
+  "cushion": {
+    "component": "minecraft:variant",
+    "values": {
+      "15": "minecraft:red_cushion"
+    },
+    "default": "minecraft:red_cushion"
+  }
+}

@@ -1,0 +1,13 @@
+import "./components/growth";
+import "./components/fertilizable";
+import "./components/fruiting";
+import "./components/edible";
+import "./components/slowdown";
+import "./components/contactDamage";
+import "./components/support";
+import "./components/lightSurvival";
+import "./components/spreading";
+import "./components/stacking";
+import "./components/revert";
+import "./hands/router";
+import "./components/entityGrowth";

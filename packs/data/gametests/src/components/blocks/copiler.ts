@@ -1,3 +1,3 @@
-import './crops/copiler';
 import './glass/copiler';
-import './bush/copiler';
+import './entity/copiler';
+import './plants/main';

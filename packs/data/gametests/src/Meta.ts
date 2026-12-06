@@ -19,7 +19,7 @@ const Meta = {
     },
   },
   github: {
-    commit: "0736e7f51c404d6f4c8d96c9e522661378bd9782",
+    commit: "db4ea0971e8250389c3cbdf05942ff3364b94712",
     tag: "v0.0.5",
   },
 } as const;

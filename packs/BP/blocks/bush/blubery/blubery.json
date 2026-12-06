@@ -8,41 +8,36 @@
       }
     },
     "components": {
-      "minecraft:tags": ["plant"],
+      "minecraft:tags": ["plants","plant"],
       "minecraft:collision_box": false,
-      // Random tick growth and Bone Meal
-      "bs:bush_growth": {
-        "growth_state": "bs:growth",
-        "max_growth": 3,
-        // Chance per random tick (vanilla berry bush: 1 in 5)
-        "growth_chance": 0.2,
-        "min_light_level": 5,
-        // Stages added per Bone Meal use
-        "fertilize_amount": 1
+      "bs:growth": {
+        "state": "bs:growth",
+        "max_stage": 3,
+        "chance": 0.2,
+        "min_light": 5
       },
-      // Harvest on interact and slowdown on contact
-      "bs:bush": {
-        "growth_state": "bs:growth",
-        "max_growth": 3,
-        "harvested_growth": 1,
-        "slowness_factor": 0.2,
-        "jump_factor": 0,
-        "harvest_item": "bs:blubery",
-        // Indexed by growth stage (0-3). max 0 = not harvestable at that stage
-        "harvest_min": [0, 0, 1, 2],
-        "harvest_max": [0, 0, 2, 3],
+      "bs:fertilizable": { "amount": 1 },
+      "bs:fruiting": {
+        "item": "bs:blubery",
+        "min": [0, 0, 1, 2],
+        "max": [0, 0, 2, 3],
+        "harvested_stage": 1,
         "pick_sound": "block.sweet_berry_bush.pick",
-        // Optional: first growth stage that slows entities down (default 0)
-        "slowness_min_growth": 0,
-        // Fraction of horizontal speed kept EACH TICK inside the bush (1 = no change)
-        // Ticks the slowdown keeps going after leaving every bush (20 ticks = 1s)
-        "slowness_release_delay": 5,
-        // 0 = no damage
-        "contact_damage": 0,
-        // Optional: first growth stage that deals damage (default 0)
-        "damage_min_growth": 0,
-        // Played when the bush damages an entity (optional)
-        "damage_sound": "block.sweet_berry_bush.hurt",
+        "projectile_harvest": true
+      },
+      "bs:entity_growth": {
+        "events": ["bs:grow"],
+        "entity_types": ["minecraft:bee"],
+        "amount": 1,
+        "cooldown_seconds": 10
+      },
+      "bs:slowdown": {
+        "min_stage": 0,
+        "factor": 0.2,
+        "fall_factor": 0.3,
+        "jump_factor": 0,
+        "sprint_subtract_enabled": true,
+        "sprint_subtract": 0.04,
         "immune_types": [
           "minecraft:item",
           "minecraft:xp_orb",
@@ -50,12 +45,11 @@
           "minecraft:bee"
         ]
       },
-      // Drives the contact check in bs:bush (must be faster than the release timeout)
+      "minecraft:light_dampening": 0,
       "minecraft:tick": {
         "interval_range": [2, 2],
         "looping": true
       },
-      // Visuals
       "minecraft:destruction_particles": { "particle_count": 48 },
       "minecraft:geometry": "minecraft:geometry.cross",
       "minecraft:material_instances": {
@@ -66,7 +60,6 @@
           "face_dimming": false
         }
       },
-      // Dirt-like blocks, farmland and moss
       "minecraft:placement_filter": {
         "conditions": [
           {
@@ -87,7 +80,6 @@
       "minecraft:precipitation_interactions": {
         "precipitation_behavior": "none"
       },
-      // Break when water flows into it
       "minecraft:liquid_detection": {
         "detection_rules": [
           { "liquid_type": "water", "on_liquid_touches": "popped" }

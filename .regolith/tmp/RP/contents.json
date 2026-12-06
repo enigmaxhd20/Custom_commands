@@ -2,16 +2,25 @@
   "version": 1,
   "content": [
     {
+      "path": "animation_controllers/entity/blocks/visual/chest/chest.json"
+    },
+    {
       "path": "animation_controllers/entity/duck/duck_animation_controller.json"
     },
     {
       "path": "animation_controllers/entity/raccoon/raccoon.controller.json"
     },
     {
+      "path": "animations/entity/blocks/visual/chest/chest.json"
+    },
+    {
       "path": "animations/entity/capybara/capybara.animation.json"
     },
     {
       "path": "animations/entity/duck/duck.animation.json"
+    },
+    {
+      "path": "animations/entity/player/bs_offhand_swing.animation.json"
     },
     {
       "path": "animations/entity/raccoon/raccoon.json"
@@ -44,6 +53,9 @@
       "path": "contents.json"
     },
     {
+      "path": "entity/blocks/visual/chest/default_chest.json"
+    },
+    {
       "path": "entity/hostile/zombie/bouldering_zombie.entity.json"
     },
     {
@@ -74,7 +86,13 @@
       "path": "materials/entity.material"
     },
     {
-      "path": "models/blocks/crops/napo/napo.geo.json"
+      "path": "models/blocks/chest/chest.geo.json"
+    },
+    {
+      "path": "models/blocks/crops/onion/onion.geo.json"
+    },
+    {
+      "path": "models/blocks/crops/turnip/turnip.geo.json"
     },
     {
       "path": "models/blocks/dir/compact_dirt.geo.json"
@@ -155,6 +173,9 @@
       "path": "models/blocks/universal_models/stairs_slim/stair.geo.json"
     },
     {
+      "path": "models/entity/blocks/visual/chest/chest.json"
+    },
+    {
       "path": "models/entity/items/ui/game.geo.json"
     },
     {
@@ -189,6 +210,9 @@
     },
     {
       "path": "pack_icon.png"
+    },
+    {
+      "path": "render_controllers/entity/blocks/visual/chest/chest.json"
     },
     {
       "path": "render_controllers/entity/capybara/capybara.json"
@@ -689,40 +713,40 @@
       "path": "textures/blocks/bush/blueberries_bush/blueberries_bush_stage_3_mer.png"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_0.png"
+      "path": "textures/blocks/crops/onion/onion_stage_0.png"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_0.texture_set.json"
+      "path": "textures/blocks/crops/onion/onion_stage_0.texture_set.json"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_0_mers.tga"
+      "path": "textures/blocks/crops/onion/onion_stage_0_mers.tga"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_1.png"
+      "path": "textures/blocks/crops/onion/onion_stage_1.png"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_1.texture_set.json"
+      "path": "textures/blocks/crops/onion/onion_stage_1.texture_set.json"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_1_mers.tga"
+      "path": "textures/blocks/crops/onion/onion_stage_1_mers.tga"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_2.png"
+      "path": "textures/blocks/crops/onion/onion_stage_2.png"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_2.texture_set.json"
+      "path": "textures/blocks/crops/onion/onion_stage_2.texture_set.json"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_2_mers.tga"
+      "path": "textures/blocks/crops/onion/onion_stage_2_mers.tga"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_3.png"
+      "path": "textures/blocks/crops/onion/onion_stage_3.png"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_3.texture_set.json"
+      "path": "textures/blocks/crops/onion/onion_stage_3.texture_set.json"
     },
     {
-      "path": "textures/blocks/crops/test/beetroots_stage_3_mers.tga"
+      "path": "textures/blocks/crops/onion/onion_stage_3_mers.tga"
     },
     {
       "path": "textures/blocks/crops/turnip/turnip_stage_0.png"
@@ -3305,6 +3329,9 @@
       "path": "textures/blocks/glass/yellow_vg_46.png"
     },
     {
+      "path": "textures/blocks/invisible/invisible.png"
+    },
+    {
       "path": "textures/blocks/portal/pale_florest/bs_portal.png"
     },
     {
@@ -3327,6 +3354,12 @@
     },
     {
       "path": "textures/blocks/wood/palm_tree/palm_log_stair.png"
+    },
+    {
+      "path": "textures/entity/chest/large_0.png"
+    },
+    {
+      "path": "textures/entity/chest/small_0.png"
     },
     {
       "path": "textures/entity/mob/hostile/zombie/bouldering_zombie.baby.png"
@@ -3468,6 +3501,15 @@
     },
     {
       "path": "textures/items/foods/capybara/capybara_raw.png"
+    },
+    {
+      "path": "textures/items/foods/crops/onion/onion.png"
+    },
+    {
+      "path": "textures/items/foods/crops/onion/onion.texture_set.json"
+    },
+    {
+      "path": "textures/items/foods/crops/onion/onion_mers.tga"
     },
     {
       "path": "textures/items/foods/crops/turnip/turnip.png"

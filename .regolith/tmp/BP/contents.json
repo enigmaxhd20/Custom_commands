@@ -11,6 +11,12 @@
       "path": "blocks/bush/blubery/blubery.json"
     },
     {
+      "path": "blocks/chest/test/chest.json"
+    },
+    {
+      "path": "blocks/crops/onion/onion.json"
+    },
+    {
       "path": "blocks/crops/turnip/turnip.json"
     },
     {
@@ -122,55 +128,61 @@
       "path": "blocks/glass/pane/yellow.json"
     },
     {
-      "path": "blocks/palm_tree/fence/palm_log_fence.json"
-    },
-    {
-      "path": "blocks/palm_tree/fence/palm_planks_fence.json"
-    },
-    {
-      "path": "blocks/palm_tree/fence/stripped_palm_log_fence.json"
-    },
-    {
-      "path": "blocks/palm_tree/leaves/dry_palm_leaves.json"
-    },
-    {
-      "path": "blocks/palm_tree/leaves/palm_leaves.json"
-    },
-    {
-      "path": "blocks/palm_tree/log/palm_log.json"
-    },
-    {
-      "path": "blocks/palm_tree/log/stripped_palm_log.json"
-    },
-    {
-      "path": "blocks/palm_tree/palm_plank/palm_plank.json"
-    },
-    {
-      "path": "blocks/palm_tree/slab/palm_log_slab.json"
-    },
-    {
-      "path": "blocks/palm_tree/slab/palm_planks_slab.json"
-    },
-    {
-      "path": "blocks/palm_tree/slab/stripped_palm_log_slab.json"
-    },
-    {
-      "path": "blocks/palm_tree/stairs/palm_log_stair.json"
-    },
-    {
-      "path": "blocks/palm_tree/stairs/palm_planks_stair.json"
-    },
-    {
-      "path": "blocks/palm_tree/stairs/stripped_palm_log_stair.json"
-    },
-    {
       "path": "blocks/portal/paleFlorestDimension/portal.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/fence/palm_log_fence.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/fence/palm_planks_fence.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/fence/stripped_palm_log_fence.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/leaves/dry_palm_leaves.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/leaves/palm_leaves.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/log/palm_log.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/log/stripped_palm_log.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/palm_plank/palm_plank.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/slab/palm_log_slab.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/slab/palm_planks_slab.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/slab/stripped_palm_log_slab.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/stairs/palm_log_stair.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/stairs/palm_planks_stair.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/stairs/stripped_palm_log_stair.json"
+    },
+    {
+      "path": "blocks/twine/chest.json"
     },
     {
       "path": "contents.json"
     },
     {
       "path": "dimensions/paleflorest_dimension.json"
+    },
+    {
+      "path": "entities/blocks/visual/chest/default_chest.json"
     },
     {
       "path": "entities/despawn/despawn.json"
@@ -201,6 +213,12 @@
     },
     {
       "path": "item_catalog/crafting_item_catalog.json"
+    },
+    {
+      "path": "items/blocks/palm_tree/chest/chest.json"
+    },
+    {
+      "path": "items/blocks/palm_tree/chest/double_chest.json"
     },
     {
       "path": "items/blocks/palm_tree/fence/palm_log_fence.json"
@@ -257,7 +275,10 @@
       "path": "items/foods/capybara/capybara_raw.json"
     },
     {
-      "path": "items/foods/crops/napo/turnip_food.json"
+      "path": "items/foods/crops/onion/turnip_food.json"
+    },
+    {
+      "path": "items/foods/crops/turnip/turnip_food.json"
     },
     {
       "path": "items/foods/duck/duck_cooked.json"
@@ -318,6 +339,15 @@
     },
     {
       "path": "loot_tables/blocks/bush/blubery/stage_3.json"
+    },
+    {
+      "path": "loot_tables/blocks/chest/bs_chest.json"
+    },
+    {
+      "path": "loot_tables/blocks/crops/onion/onion.json"
+    },
+    {
+      "path": "loot_tables/blocks/crops/onion/onion_matured.json"
     },
     {
       "path": "loot_tables/blocks/crops/turnip/turnip.json"

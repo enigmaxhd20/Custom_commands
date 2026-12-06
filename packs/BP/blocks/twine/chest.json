@@ -1,0 +1,90 @@
+{
+  "format_version": "1.27.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "bs:chest",
+      "menu_category": {
+        "category": "nature",
+        "group": "minecraft:itemGroup.name.log"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": ["minecraft:cardinal_direction"],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:collision_box": [
+        {
+          "min": [1, 0, 1],
+          "max": [15, 15, 15]
+        }
+      ],
+      "minecraft:selection_box": true,
+      "minecraft:chest_obstruction": {
+        "obstruction_rule": "never"
+      },
+      "minecraft:block_entity": {
+        "container": {
+          "show_ui_on_interaction": true,
+          "slot_count": 34,
+          "title": "test"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 15
+      },
+      "minecraft:flammable": {
+        "destroy_chance_modifier": 20,
+        "catch_chance_modifier": 6
+      },
+      "minecraft:geometry": "geometry.bs.block_slim",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "bs_palm_log",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:map_color": "#5f4a2b",
+      "minecraft:tags": ["minecraft:is_axe_item_destructible"]
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 180, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 90, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, -90, 0]
+          }
+        }
+      }
+    ]
+  }
+}

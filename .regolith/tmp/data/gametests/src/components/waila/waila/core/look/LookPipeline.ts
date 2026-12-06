@@ -1,5 +1,6 @@
 import { ItemStack, Player } from "@minecraft/server";
 
+import entityIconAliases from "../../datasets/entityIconAliases.json";
 import frameBlockIds from "../../datasets/frameBlockIds.json";
 import iconAliases from "../../datasets/iconAliases.json";
 import nameAliases from "../../datasets/nameAliases.json";
@@ -60,6 +61,7 @@ export class LookPipeline {
 				health: `${context.renderData.hp}/${context.renderData.maxHp}`,
 				effects: context.renderData.effectsRenderer.effectString,
 				itemContext: context.itemContextIdentifier ?? "",
+				entityIconAlias: context.entityIconAlias ?? "",
 			};
 
 			return {
@@ -79,6 +81,7 @@ export class LookPipeline {
 				name: context.displayName,
 				toolIcons: context.renderData.toolIcons,
 				blockStates: context.extendedInfoActive ? context.renderData.blockStates ?? "" : "",
+				blockIconAlias: context.blockIconAlias ?? "",
 				inventory: context.inventorySignature,
 				overflow: context.renderData.inventoryOverflow ?? 0,
 				frameItem: context.itemInsideFrameTranslationKey ?? "",
@@ -170,6 +173,7 @@ export class LookPipeline {
 			nameTagContextTranslationKey,
 			itemContextIdentifier,
 			itemStack,
+			entityIconAlias: this.resolveEntityIconAlias(entity),
 			isPlayer: entity.typeId === "minecraft:player",
 		};
 	}
@@ -236,6 +240,7 @@ export class LookPipeline {
 			renderData,
 			inventorySignature,
 			extendedInfoActive,
+			blockIconAlias: this.resolveBlockIconAlias(blockTypeId, block),
 			itemInsideFrameTranslationKey: frameItemTranslationKey,
 		};
 	}
@@ -256,8 +261,18 @@ export class LookPipeline {
 		};
 
 		const iconRequests: IconSlotRequest[] = [];
-		if (context.itemStack) {
-			iconRequests.push(InventoryMirror.createPrimaryIconRequest(context.itemStack));
+		let entityIcon = context.itemStack;
+		if (context.entityIconAlias) {
+			try {
+				entityIcon = new ItemStack(context.entityIconAlias);
+			} catch (error) {
+				this.log.warn(
+					`Failed to resolve entity icon alias ${context.entityIconAlias}: ${error}`,
+				);
+			}
+		}
+		if (entityIcon) {
+			iconRequests.push(InventoryMirror.createPrimaryIconRequest(entityIcon));
 		}
 
 		return {
@@ -280,16 +295,13 @@ export class LookPipeline {
 		};
 
 		let primaryIconRequest = InventoryMirror.createPrimaryIconRequest(context.block);
-		const iconAlias = (iconAliases as Record<string, string>)[
-			context.blockTypeId.replace(/.*:/g, "")
-		];
-		if (iconAlias) {
+		if (context.blockIconAlias) {
 			try {
 				primaryIconRequest = InventoryMirror.createPrimaryIconRequest(
-					new ItemStack(iconAlias),
+					new ItemStack(context.blockIconAlias),
 				);
 			} catch (error) {
-				this.log.warn(`Failed to resolve icon alias ${iconAlias}: ${error}`);
+				this.log.warn(`Failed to resolve icon alias ${context.blockIconAlias}: ${error}`);
 			}
 		}
 
@@ -306,6 +318,86 @@ export class LookPipeline {
 			iconRequests,
 			extendedInfoActive: context.extendedInfoActive,
 		};
+	}
+
+	private resolveBlockIconAlias(
+		blockTypeId: string,
+		block: LookAtBlockInterface["block"],
+	): string | undefined {
+		const aliases = iconAliases as Record<string, BlockIconAliasDefinition>;
+		const aliasKey = blockTypeId.replace(/.*:/g, "");
+		if (!Object.prototype.hasOwnProperty.call(aliases, aliasKey)) return undefined;
+
+		const definition = aliases[aliasKey];
+		if (typeof definition === "string") return definition;
+
+		const fallback = definition.default;
+		if (!definition.state) return fallback;
+
+		let states: Record<string, boolean | number | string>;
+		try {
+			states = block.permutation.getAllStates();
+		} catch (error) {
+			this.log.warn(`Failed to read block states for ${blockTypeId}: ${error}`);
+			return fallback;
+		}
+
+		const shortStateName = definition.state.replace(/.*:/g, "");
+		const stateName = Object.prototype.hasOwnProperty.call(states, definition.state)
+			? definition.state
+			: shortStateName;
+		const stateValue = states[stateName];
+		if (stateValue === undefined || !definition.values) return fallback;
+
+		const stateKey = String(stateValue);
+		if (!Object.prototype.hasOwnProperty.call(definition.values, stateKey)) {
+			return fallback;
+		}
+		return definition.values[stateKey];
+	}
+
+	private resolveEntityIconAlias(entity: LookAtEntityInterface["entity"]): string | undefined {
+		const aliases = entityIconAliases as Record<string, EntityIconAliasDefinition>;
+		const aliasKey = Object.prototype.hasOwnProperty.call(aliases, entity.typeId)
+			? entity.typeId
+			: entity.typeId.replace(/.*:/g, "");
+		if (!Object.prototype.hasOwnProperty.call(aliases, aliasKey)) return undefined;
+
+		const definition = aliases[aliasKey];
+		if (typeof definition === "string") return definition;
+
+		const fallback = definition.default;
+		if (!definition.property && !definition.component) return fallback;
+
+		let stateValue: boolean | number | string | undefined;
+		try {
+			if (definition.component) {
+				const component = entity.getComponent(definition.component);
+				const componentValue =
+					component && "value" in component ? component.value : undefined;
+				if (
+					typeof componentValue === "boolean" ||
+					typeof componentValue === "number" ||
+					typeof componentValue === "string"
+				) {
+					stateValue = componentValue;
+				}
+			} else if (definition.property) {
+				stateValue = entity.getProperty(definition.property);
+			}
+		} catch (error) {
+			this.log.warn(
+				`Failed to read entity icon state for ${entity.typeId}: ${error}`,
+			);
+			return fallback;
+		}
+
+		if (stateValue === undefined || !definition.values) return fallback;
+		const stateKey = String(stateValue);
+		if (!Object.prototype.hasOwnProperty.call(definition.values, stateKey)) {
+			return fallback;
+		}
+		return definition.values[stateKey];
 	}
 
 	private resolveNamespace(hitIdentifier: string): string {
@@ -360,6 +452,7 @@ interface BlockLookContext extends BaseLookContext {
 	renderData: BlockRenderDataInterface;
 	inventorySignature: string;
 	extendedInfoActive: boolean;
+	blockIconAlias?: string;
 	itemInsideFrameTranslationKey?: string;
 }
 
@@ -370,10 +463,28 @@ interface EntityLookContext extends BaseLookContext {
 	nameTagContextTranslationKey?: string;
 	itemContextIdentifier?: string;
 	itemStack?: ItemStack;
+	entityIconAlias?: string;
 	isPlayer: boolean;
 }
 
 type LookContext = BlockLookContext | EntityLookContext;
+
+type EntityIconAliasDefinition =
+	| string
+	| {
+			property?: string;
+			component?: string;
+			values?: Record<string, string>;
+			default?: string;
+	  };
+
+type BlockIconAliasDefinition =
+	| string
+	| {
+			state?: string;
+			values?: Record<string, string>;
+			default?: string;
+	  };
 
 export interface LookAssessment {
 	hasTarget: boolean;

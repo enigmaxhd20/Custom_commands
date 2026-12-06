@@ -18,6 +18,9 @@
     "bs_turnip": {
       "textures": "textures/items/foods/crops/turnip/turnip"
     },
+    "bs_onion": {
+      "textures": "textures/items/foods/crops/onion/onion"
+    },
     //=========================================================
     "spawn_egg_raccoon": {
       "textures": "textures/items/spawn_eggs/raccoon/spawn_egg_raccoon"

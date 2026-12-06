@@ -12,30 +12,40 @@
         "components": {
             "minecraft:tags": ["minecraft:crop"],
             "minecraft:collision_box": false,
-            // Trigger growth on random ticks and when interacting with Bone Meal
-            "bs:crop_growth": {
-                "growth_state": "bs:growth",
-                "max_growth": 7,
-                // Require a light level of 9 or above in order to grow on random ticks
-                "min_light_level": 9,
+            // Natural growth on random ticks
+            "bs:growth": {
+                "state": "bs:growth",
+                "max_stage": 7,
+                // Require a light level of 9 or above in order to grow
+                "min_light": 9,
                 // Match the growth speed of vanilla crops
-                "farmland_search_range": 1,
-                "farmland_speed_modifier": 1,
-                "farmland_moisture_speed_modifier": 2,
-                "neighboring_farmland_speed_multiplier": 0.25,
-                "crowding_speed_multiplier": 0.5,
-                // Add 2-5 growth stages at random when a non-creative mode player uses Bone Meal on the crop
-                "growth_on_fertilize": [2, 5],
-                // Mobs that can eat the crop through the "bs:eat" event ("*" = any mob)
+                "farmland_range": 1,
+                "farmland_speed": 1,
+                "moisture_speed": 2,
+                "neighbor_multiplier": 0.25,
+                "crowding_multiplier": 0.5
+            },
+            // Bone Meal from players, dispensers and the "bs:fertilize" entity event
+            "bs:fertilizable": {
+                // Random: adds 2-5 growth stages. Use a single number for a fixed amount
+                "amount": [2, 5],
+                // Creative mode players grow the crop fully in one use
+                "instant_in_creative": true
+            },
+            // Mobs can eat the crop through the "bs:eat" entity event
+            "bs:edible": {
+                // "*" = any mob
                 "eater_types": ["*"],
                 // Growth stages lost per bite
-                "eat_growth_amount": 1,
+                "amount": 1,
                 // Destroy the crop if eaten at stage 0
-                "eat_destroys_at_zero": true,
-                // Break at light level 0 (false disables it)
-                "break_in_darkness": true
+                "destroy_at_zero": true
             },
-            // Required for dispenser support and the darkness check
+            // Break the crop when the light level is this value or lower
+            "bs:light_survival": { "break_at_light": 0 },
+            // Let light pass through the crop
+            "minecraft:light_dampening": 0,
+            // Required for dispenser support and the light check
             "minecraft:tick": {
                 "interval_range": [10, 10],
                 "looping": true
@@ -44,7 +54,7 @@
             "minecraft:destruction_particles": {
                 "particle_count": 48
             },
-            "minecraft:geometry": "geometry.bs.napo",
+            "minecraft:geometry": "geometry.bs.turnip",
             "minecraft:material_instances": {
                 "*": {
                     "texture": "bs_turnip_stage_0",

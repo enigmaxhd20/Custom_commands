@@ -1,0 +1,63 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.bs.offhand_swing": {
+      "animation_length": 0.3,
+      "bones": {
+        "leftArm": {
+          "rotation": [
+            "!variable.is_first_person ? (-80.0 * math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180.0)) : 0.0",
+            "!variable.is_first_person ? (15.0 * math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180.0)) : 0.0",
+            0
+          ]
+        }
+      }
+    },
+    "animation.bs.mainhand_swing": {
+      "animation_length": 0.3,
+      "bones": {
+        "rightArm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -80,
+              -15,
+              0
+            ],
+            "0.2": [
+              -45,
+              -8,
+              0
+            ],
+            "0.3": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.bs.offhand_swing_fp": {
+      "animation_length": 0.3,
+      "bones": {
+        "leftArm": {
+          "position": [
+            "variable.is_first_person ? (4.0 * math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180.0)) : 0.0",
+            "variable.is_first_person ? (3.0 * math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180.0)) : 0.0",
+            "variable.is_first_person ? (-4.0 * math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180.0)) : 0.0"
+          ],
+          "rotation": [
+            "variable.is_first_person ? (-40.0 * math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180.0)) : 0.0",
+            "variable.is_first_person ? (-20.0 * math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180.0)) : 0.0",
+            "variable.is_first_person ? (15.0 * math.sin(math.clamp(query.anim_time / 0.3, 0.0, 1.0) * 180.0)) : 0.0"
+          ]
+        }
+      }
+    }
+  }
+}
