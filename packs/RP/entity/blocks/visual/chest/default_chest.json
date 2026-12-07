@@ -8,8 +8,8 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "small_0": "textures/entity/chest/small_0",
-        "large_0": "textures/entity/chest/large_0"
+        "small_0": "textures/entity/chest/palm_chest/small_0",
+        "large_0": "textures/entity/chest/palm_chest/large_0"
       },
       "geometry": {
         "model_0": "geometry.bs.chest",
@@ -23,10 +23,7 @@
         "controller": "controller.animation.bs.chest"
       },
       "scripts": {
-        "animate": [
-          "face",
-          "controller"
-        ]
+        "animate": ["face", "controller"]
       },
       "render_controllers": [
         // mc-disable-next-line behaviorpack.trading.missing

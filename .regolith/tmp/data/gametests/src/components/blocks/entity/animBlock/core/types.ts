@@ -25,6 +25,8 @@ export interface Config {
   pair: boolean;
   /** Opens on interact (never toggles); a script closes it when the UI is left. */
   container: boolean;
+  /** Drives bs:comparator_signal from the block inventory; can be disabled per component. */
+  comparator: boolean;
   /** Toggle mode: a player cannot close a structure that another player opened. */
   keep_open: boolean;
   /** Connects with an adjacent identical structure (double chest). */

@@ -1,6 +1,6 @@
 import { system } from "@minecraft/server";
-import { controller } from "./controller";
-import { store } from "./store";
+import { controller } from "../core/controller";
+import { store } from "../core/store";
 
 /** /scriptevent bs:<open|close|toggle|lock|unlock|info> x y z */
 export function registerCommands(): void {

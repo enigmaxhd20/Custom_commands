@@ -163,6 +163,53 @@ export function toLarge(idA: string, idB: string): void {
   ]);
 }
 
+export const isLarge = (type: string): boolean => type in SINGLE;
+
+/**
+ * Turns large parts back into single blocks in place, keeping records and items
+ * (manual unlink, or a partner left behind by a piston). `done` runs after the release,
+ * so it may call tryConnect safely.
+ */
+export function toSingle(ids: string[], done?: () => void): void {
+  const parts = ids.flatMap((id) => {
+    const r = store.get(id);
+    const single = r ? SINGLE[r.type] : undefined;
+    if (!r || !single || converting.has(id)) return [];
+    const dim = world.getDimension(r.dim);
+    const p = r.parts[0]!;
+    const block = dim.getBlock(p);
+    if (!block) return [];
+    const facing = String(blockState(block, 'bs:facing'));
+    return [{ id, r, dim, p, single, facing, items: [] as Items }];
+  });
+  if (parts.length === 0) {
+    done?.();
+    return;
+  }
+  const locked = parts.map((x) => x.id);
+  locked.forEach((id) => converting.add(id));
+  try {
+    for (const x of parts) x.items = take(x.dim, x.p);
+    // every part to air first: a native multi-block may remove its other part
+    for (const x of parts) setBlock(x.dim, x.p, 'minecraft:air');
+    for (const x of parts) {
+      setBlock(x.dim, x.p, x.single, { [CARDINAL]: x.facing });
+      x.r.type = x.single;
+      store.save(x.id, x.r);
+    }
+  } catch (error) {
+    console.warn(`[animBlock] toSingle: ${error}`);
+  }
+  system.runTimeout(() => {
+    for (const x of parts) {
+      put(x.dim, x.p, x.items);
+      sync(x.id, x.r);
+    }
+    release(locked);
+    if (done) system.runTimeout(done, 3); // after the release
+  }, 1);
+}
+
 /**
  * Breaks one half: it drops, the other one becomes a single block again.
  * dropSelf is false when mined in creative.

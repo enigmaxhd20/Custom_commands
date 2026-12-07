@@ -1,5 +1,6 @@
 /build/
 /nigth/
+/.regolith/tpm/
 node_modules
 node_modules
 node_modules

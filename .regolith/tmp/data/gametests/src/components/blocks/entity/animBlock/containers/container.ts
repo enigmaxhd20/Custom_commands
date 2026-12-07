@@ -1,9 +1,9 @@
 import { system, world, type Block, type Dimension, type Player, type Vector3 } from "@minecraft/server";
-import { controller } from "./controller";
-import { on } from "./events";
+import { controller } from "../core/controller";
+import { on } from "../core/events";
 import { hasView } from "./merged";
-import { store } from "./store";
-import { State } from "./types";
+import { store } from "../core/store";
+import { State } from "../core/types";
 
 /** Block names (typeId) whose container events are tracked by the native API. */
 export const CONTAINER_BLOCKS: string[] = ["bs:chest"];

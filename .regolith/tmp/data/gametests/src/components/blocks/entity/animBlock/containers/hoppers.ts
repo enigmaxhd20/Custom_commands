@@ -1,10 +1,10 @@
 import { system, world, type Container, type ItemStack, type Vector3 } from "@minecraft/server";
-import { chunkReady } from "./chunks";
-import { on } from "./events";
-import { blockState, keyOf, offset, VECTOR } from "./geometry";
+import { chunkReady } from "../mechanics/chunks";
+import { on } from "../core/events";
+import { blockState, keyOf, offset, VECTOR } from "../core/geometry";
 import { slotsOf, syncView, type SlotRef } from "./merged";
-import { store } from "./store";
-import type { BlockRecord, Direction } from "./types";
+import { store } from "../core/store";
+import type { BlockRecord, Direction } from "../core/types";
 
 /**
  * Hopper emulation, modelled on the vanilla hopper: native block containers do not

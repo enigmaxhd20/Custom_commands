@@ -1,4 +1,4 @@
-import { system, world, type Block, type Dimension, type Player, type Vector3 } from "@minecraft/server";
+import { system, world, HandSlot, type Block, type Dimension, type Player, type Vector3 } from "@minecraft/server";
 import { tryReadConfig } from "./core/config";
 import { track } from "./containers/container";
 import { controller } from "./core/controller";
@@ -12,6 +12,7 @@ import { State, type BlockRecord, type Config } from "./core/types";
 import { sync } from "./core/visual";
 
 export const COMPONENT_ID = "bs:entity_block";
+export const REDSTONE_COMPONENT_ID = "bs:entity_block_redstone";
 const NAME_TAG = "minecraft:name_tag";
 const pendingOwners = new Map<string, string>();
 /** Name of the item being placed (anvil rename), by block position. */
@@ -72,14 +73,13 @@ function nameDrops(dim: Dimension, loc: Vector3, type: string, title: string): v
   }, 1);
 }
 
-function interact(block: Block, player: Player, cfg: Config): void {
+function interact(block: Block, player: Player, cfg: Config, hand: HandSlot): void {
   const id = idOrRegister(block, cfg);
   const r = id ? store.get(id) : undefined;
   if (!id || !r || clicks.get(id + player.id) === system.currentTick) return;
   clicks.set(id + player.id, system.currentTick);
 
-  const inv = player.getComponent("minecraft:inventory")?.container;
-  const held = inv?.getItem(player.selectedSlotIndex);
+  const held = player.getItemInHandSlot(hand);
   const item = held?.typeId;
   const tell = (m: string) => player.onScreenDisplay.setActionBar(m);
 
@@ -102,12 +102,12 @@ function interact(block: Block, player: Player, cfg: Config): void {
     if (r.owner && player.id !== r.owner) return tell("Only the owner can rename this");
     controller.setTitle(id, held.nameTag);
     dropView(primaryOf(id)); // the screen is recreated with the new title
-    if (inv && String(player.getGameMode()).toLowerCase() !== "creative") {
+    if (String(player.getGameMode()).toLowerCase() !== "creative") {
       if (held.amount > 1) {
         held.amount--;
-        inv.setItem(player.selectedSlotIndex, held);
+        player.setItemInHandSlot(hand, held);
       } else {
-        inv.setItem(player.selectedSlotIndex, undefined);
+        player.setItemInHandSlot(hand, undefined);
       }
     }
     return tell(`Renamed: ${held.nameTag}`);
@@ -149,14 +149,26 @@ export function registerComponent(): void {
     const { block, player } = ev;
     const id = store.idAt(block.dimension.id, block.location);
     const r = id ? store.get(id) : undefined;
-    if (!id || !r?.cfg.container) return;
+    const item = ev.itemStack?.typeId;
+    if (!id || !r) return;
+    const pairTool = r.cfg.connect && item === "minecraft:stick";
+    const stateItem = item === r.cfg.key_item
+      || (r.cfg.variants > 1 && item === r.cfg.variant_tool && !pairTool);
+    if (player.isSneaking && stateItem) {
+      ev.cancel = true;
+      system.run(() => {
+        if (block.isValid && player.isValid) interact(block, player, r.cfg, ev.handSlot);
+      });
+      return;
+    }
+    if (!r.cfg.container) return;
     if (player.isSneaking && ev.itemStack) return;
     const tag = r.cfg.rename && ev.itemStack?.typeId === NAME_TAG && !!ev.itemStack.nameTag;
     const custom = !!r.link || (!!r.title && hasVirtual());
     if (!tag && !custom && !controller.obstructed(id)) return;
     ev.cancel = true;
     system.run(() => {
-      if (block.isValid && player.isValid) interact(block, player, r.cfg);
+      if (block.isValid && player.isValid) interact(block, player, r.cfg, ev.handSlot);
     });
   });
 
@@ -205,21 +217,24 @@ export function registerComponent(): void {
           if (id) tryConnect(id);
         });
       },
-      onPlayerInteract({ block, player }, { params }) {
+      onPlayerInteract({ block, player, handSlot }, { params }) {
         const cfg = tryReadConfig(params);
-        if (player && cfg) interact(block, player, cfg);
-      },
-      onRedstoneUpdate({ block, powerLevel }, { params }) {
-        const cfg = tryReadConfig(params);
-        if (!cfg) return;
-        const id = idOrRegister(block, cfg);
-        if (id) controller.redstone(id, keyOf(block.dimension.id, block.location), powerLevel);
+        if (player && cfg) interact(block, player, cfg, handSlot);
       },
       onBreak({ block }) {
         const id = store.idAt(block.dimension.id, block.location);
         if (!id || isPushing(id)) return;
         // pistons also "break" the block at its old spot: wait for it to land next door
         system.runTimeout(() => settle(id, block.dimension, 10), 6);
+      },
+    });
+    blockComponentRegistry.registerCustomComponent(REDSTONE_COMPONENT_ID, {
+      onRedstoneUpdate({ block, powerLevel }) {
+        const params = block.getComponent(COMPONENT_ID)?.customComponentParameters.params;
+        const cfg = tryReadConfig(params);
+        if (!cfg) return;
+        const id = idOrRegister(block, cfg);
+        if (id) controller.redstone(id, keyOf(block.dimension.id, block.location), powerLevel);
       },
     });
   });

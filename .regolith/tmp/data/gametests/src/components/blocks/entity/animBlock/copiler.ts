@@ -1,11 +1,14 @@
-import './commands';
+import './commands/commands';
 import './component';
-import './config';
-import './controller';
-import './events';
-import './geometry';
+import './core/config';
+import './core/controller';
+import './core/events';
+import './core/geometry';
 import './index';
-import './store';
-import './types';
-import './visual';
-
+import './core/store';
+import './core/types';
+import './core/visual';
+import './mechanics/ulink'
+import './mechanics/piston'
+import './component'
+import './index'

@@ -8,4 +8,7 @@ import './index';
 import './core/store';
 import './core/types';
 import './core/visual';
-
+import './mechanics/ulink'
+import './mechanics/piston'
+import './component'
+import './index'

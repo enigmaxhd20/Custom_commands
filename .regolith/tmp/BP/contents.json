@@ -11,9 +11,6 @@
       "path": "blocks/bush/blubery/blubery.json"
     },
     {
-      "path": "blocks/chest/test/chest.json"
-    },
-    {
       "path": "blocks/crops/onion/onion.json"
     },
     {
@@ -131,6 +128,12 @@
       "path": "blocks/portal/paleFlorestDimension/portal.json"
     },
     {
+      "path": "blocks/tree/palm_tree/chest/chest.json"
+    },
+    {
+      "path": "blocks/tree/palm_tree/door/door.json"
+    },
+    {
       "path": "blocks/tree/palm_tree/fence/palm_log_fence.json"
     },
     {
@@ -173,9 +176,6 @@
       "path": "blocks/tree/palm_tree/stairs/stripped_palm_log_stair.json"
     },
     {
-      "path": "blocks/twine/chest.json"
-    },
-    {
       "path": "contents.json"
     },
     {
@@ -216,9 +216,6 @@
     },
     {
       "path": "items/blocks/palm_tree/chest/chest.json"
-    },
-    {
-      "path": "items/blocks/palm_tree/chest/double_chest.json"
     },
     {
       "path": "items/blocks/palm_tree/fence/palm_log_fence.json"

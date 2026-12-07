@@ -341,7 +341,7 @@ tile.bs:cpane_blue.name=Blue Stained Glass Pane
 tile.bs:cpane_purple.name=Purple Stained Glass Pane
 tile.bs:cpane_magenta.name=Magenta Stained Glass Pane
 tile.bs:cpane_pink.name=Pink Stained Glass Pane
-
+tile.bs:palm_door.name=Palm Door
 ## =============================================================================
 ## ITEMS & CONSUMABLES
 ## =============================================================================
@@ -358,9 +358,10 @@ item.bs:stripped_palm_log=Stripped Palm Log
 item.bs:stripped_palm_log_stair=Stripped Palm Log Stair
 item.bs:stripped_palm_log_fence=Stripped Palm Log Fence
 item.bs:stripped_palm_log_slab=Stripped Palm Log Slab
+
 ## =============================================================================
 ## Crops
-## =============================================================================###
+## =============================================================================
 tile.bs:onion_crop.name=Onion Crop
 ## Food Items
 item.bs:onion=Onion
@@ -376,7 +377,13 @@ item.bs:capybara_cooked=Capybara Cooked
 ## Miscellaneous Items & Music Discs
 item.bs:games=Games
 item.bs:bach_ar_luo=Bach Ar Luo
-
+## =============================================================================
+## Chest
+## =============================================================================
+tile.bs:palm_chest.name=Palm Chest
+item.bs:palm_chest=Palm Chest
+container.palm_chest=Palm Chest
+container.palm_chest_double=Palm Chest Double
 ## =============================================================================
 ## TOOLS & WEAPONS
 ## =============================================================================

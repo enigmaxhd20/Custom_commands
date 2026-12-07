@@ -92,6 +92,9 @@
     },
     "bs_spawn_egg_capybara": {
       "textures": "textures/items/spawn_eggs/capybara/spawn_egg_capybara"
+    },
+    "bs_chest_item": {
+      "textures": "textures/entity/chest/palm_chest/small_0"
     }
   }
 }

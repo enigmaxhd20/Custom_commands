@@ -1,8 +1,8 @@
 import { system, world, type Block } from "@minecraft/server";
-import { chunkReady } from "./chunks";
+import { chunkReady } from "../mechanics/chunks";
 import { emit } from "./events";
 import { blockState, keyOf, offset, resolveParts, VECTOR } from "./geometry";
-import { adoptOrphan, inTransit } from "./piston";
+import { adoptOrphan, inTransit } from "../mechanics/piston";
 import { store } from "./store";
 import { State, type BlockRecord, type Cause, type Config } from "./types";
 import { despawn, newUid, sync } from "./visual";

@@ -36,6 +36,7 @@ export function readConfig(raw: unknown): Config {
     proximity_exit: num(p.proximity_exit, enter + 1, enter, 40),
     pair: p.pair === true,
     container: p.container === true,
+    comparator: p.comparator !== false,
     keep_open: p.keep_open === true,
     connect: p.connect === true,
     pair_slots: Math.floor(num(p.pair_slots, 54, 1, 54)),

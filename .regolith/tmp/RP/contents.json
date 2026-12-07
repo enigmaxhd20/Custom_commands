@@ -98,6 +98,9 @@
       "path": "models/blocks/dir/compact_dirt.geo.json"
     },
     {
+      "path": "models/blocks/door/door.json"
+    },
+    {
       "path": "models/blocks/glass/panel/bs_pane_native.geo.json"
     },
     {
@@ -3344,6 +3347,12 @@
       "path": "textures/blocks/test/test.png"
     },
     {
+      "path": "textures/blocks/wood/palm_tree/door/door_bottom.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/door/door_top.png"
+    },
+    {
       "path": "textures/blocks/wood/palm_tree/palm_log.png"
     },
     {
@@ -3356,10 +3365,10 @@
       "path": "textures/blocks/wood/palm_tree/palm_log_stair.png"
     },
     {
-      "path": "textures/entity/chest/large_0.png"
+      "path": "textures/entity/chest/palm_chest/large_0.png"
     },
     {
-      "path": "textures/entity/chest/small_0.png"
+      "path": "textures/entity/chest/palm_chest/small_0.png"
     },
     {
       "path": "textures/entity/mob/hostile/zombie/bouldering_zombie.baby.png"

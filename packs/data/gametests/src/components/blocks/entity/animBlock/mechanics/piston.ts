@@ -28,7 +28,7 @@ export const isPushing = (id: string): boolean => recent.has(id);
  * is short on purpose: a piston clock pushing the chest again right away must be followed.
  */
 const movedAt = new Map<string, number>();
-const SAME_PUSH_TICKS = 2;
+const SAME_PUSH_TICKS = 1;
 
 interface PistonEvent { block: Block; dimension?: Dimension; isExpanding: boolean; piston: any }
 interface Move { id: string; parts: Vector3[] }
@@ -54,13 +54,16 @@ export function inTransit(r: BlockRecord): boolean {
 
 /** Ticks to wait for a pushed block to land before the checks take over again. */
 const LAND_TICKS = 30;
+const SETTLE_TICKS = 4;
 
 /** Recreates the visual as soon as every part of the record is a real block again. */
 function respawn(id: string, tries: number): void {
   const r = store.get(id);
   if (!r) return;
   const dim = world.getDimension(r.dim);
-  if (r.parts.every((p) => dim.getBlock(p)?.typeId === r.type)) {
+  const lastMoved = movedAt.get(id);
+  const settled = lastMoved === undefined || system.currentTick - lastMoved >= SETTLE_TICKS;
+  if (settled && !inTransit(r) && r.parts.every((p) => dim.getBlock(p)?.typeId === r.type)) {
     controller.release(id);
     sync(id, r);
     return;
@@ -102,15 +105,20 @@ function relocate(input: Move[]): void {
     store.save(m.newId, m.r);
     emit("moved", { oldId: m.id, id: m.newId, record: m.r, link: m.link });
   }
-  // phase 3: a pushed chest becomes a normal chest and never connects again (solo), even
-  // if both halves of a pair were pushed together. A partner left behind is freed: it
-  // becomes a normal chest too, and may connect with another neighbour (not a solo one).
+  // phase 3: preserve a pair if both halves moved. A half pushed on its own becomes solo;
+  // its partner is freed and may connect with another neighbour.
   const freed: string[] = [];
   for (const m of moves) {
+    const partnerNewId = m.link ? map.get(m.link.other) : undefined;
+    if (m.link && partnerNewId) {
+      m.r.link = { role: m.link.role, other: partnerNewId };
+      store.save(m.newId, m.r);
+      continue;
+    }
     m.r.solo = true;
     delete m.r.link;
     store.save(m.newId, m.r);
-    if (!m.link || map.has(m.link.other)) continue; // a partner that moved is handled in its own turn
+    if (!m.link) continue;
     const partner = store.get(m.link.other);
     if (partner?.link) {
       delete partner.link;

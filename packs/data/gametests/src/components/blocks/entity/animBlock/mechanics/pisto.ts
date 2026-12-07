@@ -28,7 +28,7 @@ export const isPushing = (id: string): boolean => recent.has(id);
  * is short on purpose: a piston clock pushing the chest again right away must be followed.
  */
 const movedAt = new Map<string, number>();
-const SAME_PUSH_TICKS = 2;
+const SAME_PUSH_TICKS = 1;
 
 interface PistonEvent { block: Block; dimension?: Dimension; isExpanding: boolean; piston: any }
 interface Move { id: string; parts: Vector3[] }
@@ -54,13 +54,16 @@ export function inTransit(r: BlockRecord): boolean {
 
 /** Ticks to wait for a pushed block to land before the checks take over again. */
 const LAND_TICKS = 30;
+const SETTLE_TICKS = 4;
 
 /** Recreates the visual as soon as every part of the record is a real block again. */
 function respawn(id: string, tries: number): void {
   const r = store.get(id);
   if (!r) return;
   const dim = world.getDimension(r.dim);
-  if (r.parts.every((p) => dim.getBlock(p)?.typeId === r.type)) {
+  const lastMoved = movedAt.get(id);
+  const settled = lastMoved === undefined || system.currentTick - lastMoved >= SETTLE_TICKS;
+  if (settled && !inTransit(r) && r.parts.every((p) => dim.getBlock(p)?.typeId === r.type)) {
     controller.release(id);
     sync(id, r);
     return;

@@ -9,6 +9,7 @@ import { startHoppers } from "./containers/hoppers";
 import { startMerged } from "./containers/merged";
 import { startPiston } from "./mechanics/piston";
 import { startPairing } from "./mechanics/pairing";
+import { startUnlink } from "./mechanics/ulink";
 import { store } from "./core/store";
 import { centerOf, entityKey, FAMILY, uidOf } from "./core/visual";
 
@@ -23,6 +24,7 @@ startComparator();
 registerCommands();
 startContainerWatcher();
 startPairing();
+startUnlink();
 startMerged();
 startHoppers();
 startPiston();

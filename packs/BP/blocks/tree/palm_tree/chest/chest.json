@@ -2,7 +2,7 @@
   "format_version": "1.27.0",
   "minecraft:block": {
     "description": {
-      "identifier": "bs:chest",
+      "identifier": "bs:palm_chest",
       "menu_category": {
         "category": "items",
         "group": "minecraft:itemGroup.name.chest"
@@ -21,8 +21,7 @@
     },
     "components": {
       "minecraft:redstone_producer": {
-        "power": 0,
-        "transform_favorability": false
+        "power": 0
       },
       "minecraft:movable": {
         "movement_type": "push_pull"
@@ -40,7 +39,7 @@
         "connect": true,
         "pair_slots": 54,
         "pair_model": 1,
-        "pair_title": "container.chestDouble",
+        "pair_title": "container.palm_chest_double",
         "hoppers": true,
         "hopper_ticks": 8,
         "hopper_amount": 1,
@@ -65,7 +64,7 @@
         "container": {
           "show_ui_on_interaction": true,
           "slot_count": 27,
-          "title": "chest"
+          "title": "container.palm_chest"
         }
       },
       "minecraft:destructible_by_mining": {
@@ -90,16 +89,12 @@
         }
       },
       "minecraft:destruction_particles": {
-        "texture": "particle",
+        "texture": "bs_chest_item",
         "tint_method": "none",
         "particle_count": 20
       },
       "minecraft:map_color": "#5f4a2b",
       "minecraft:tags": ["minecraft:is_axe_item_destructible"],
-      "minecraft:redstone_consumer": {
-        "min_power": 0,
-        "propagates_power": false
-      },
       "minecraft:item_visual": {
         "geometry": {
           "identifier": "geometry.bs.chest_item"

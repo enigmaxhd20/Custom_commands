@@ -1,8 +1,8 @@
 import { system, world, type Container, type ItemStack, type Player } from "@minecraft/server";
-import { controller } from "./controller";
-import { on } from "./events";
-import { store } from "./store";
-import { State } from "./types";
+import { controller } from "../core/controller";
+import { on } from "../core/events";
+import { store } from "../core/store";
+import { State } from "../core/types";
 
 /**
  * Virtual-container screen of a structure: used by a connected pair (both halves as a

@@ -2017,8 +2017,14 @@
       "textures": "textures/blocks/invisible/invisible"
     },
     "bs_chest_item": {
-      "textures": "textures/entity/chest/small_0"
+      "textures": "textures/entity/chest/palm_chest/small_0"
     },
-    "bs_portal": { "textures": "textures/blocks/portal/pale_florest/bs_portal" }
+    "bs_portal": { "textures": "textures/blocks/portal/pale_florest/bs_portal" },
+    "bs_palm_door_top": {
+      "textures":  "textures/blocks/wood/palm_tree/door/door_top"
+    },
+    "bs_palm_door_bottom": {
+      "textures":  "textures/blocks/wood/palm_tree/door/door_bottom"
+    }
   }
 }
