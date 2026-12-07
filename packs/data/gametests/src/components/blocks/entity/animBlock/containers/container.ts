@@ -5,15 +5,12 @@ import { hasView } from "./merged";
 import { store } from "../core/store";
 import { State } from "../core/types";
 
-/** Block names (typeId) whose container events are tracked by the native API. */
-export const CONTAINER_BLOCKS: string[] = ["bs:chest"];
-
 /**
  * Closes "container" blocks when their native UI is closed.
  *
  * Preferred path: native blockContainerOpened / blockContainerClosed events,
- * filtered by block name (blockFilter.includeTypes). Fallback for versions
- * without them: movement/camera/distance heuristic.
+ * filtered by the component's `container` setting. Fallback for versions without
+ * them: movement/camera/distance heuristic.
  *
  * Heuristic path details:
  * The Script API has no event for that, so a player counts as "left the UI"
@@ -103,8 +100,6 @@ function subscribeNative(): boolean {
   const opened = after.blockContainerOpened;
   const closed = after.blockContainerClosed;
   if (!opened?.subscribe || !closed?.subscribe) return false;
-  const options = { blockFilter: { includeTypes: CONTAINER_BLOCKS } };
-
   const resolve = (dimId: string, location: Vector3): string | undefined => {
     const id = store.idAt(dimId, location);
     return id && store.get(id)?.cfg.container ? id : undefined;
@@ -115,7 +110,7 @@ function subscribeNative(): boolean {
     if (!id) return;
     viewers.set(id, (viewers.get(id) ?? 0) + 1);
     controller.setOpen(id, true, "container");
-  }, options);
+  });
 
   closed.subscribe(({ block, dimension }: { block: Block; dimension: Dimension }) => {
     const id = resolve(dimension.id, block.location);
@@ -127,7 +122,7 @@ function subscribeNative(): boolean {
     }
     viewers.delete(id);
     controller.setOpen(id, false, "container");
-  }, options);
+  });
   return true;
 }
 

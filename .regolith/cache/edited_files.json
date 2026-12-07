@@ -218,6 +218,8 @@
 			"__brarchive/trading/economy_trades.brarchive",
 			"__brarchive/trading.brarchive",
 			"contents.json",
+			"feature_rules/bush/blubery_rules.json",
+			"features/bush/blubery_feature.json",
 			"functions/events/welcome.mcfunction",
 			"functions/teleportation/atomics/atomics_big.mcfunction",
 			"functions/teleportation/atomics/atomics_large.mcfunction",

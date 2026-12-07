@@ -209,6 +209,12 @@
       "path": "entities/ui_queue/ui_queue_checker.json"
     },
     {
+      "path": "feature_rules/bush/blubery_rules.json"
+    },
+    {
+      "path": "features/bush/blubery_feature.json"
+    },
+    {
       "path": "functions/tick.json"
     },
     {

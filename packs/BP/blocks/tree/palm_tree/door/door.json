@@ -26,6 +26,9 @@
       "minecraft:movable": {
         "movement_type": "popped"
       },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
       "bs:door_toggle": {
         "block_state": "bs:open",
         "enable_sound": "open.wooden_door",
@@ -33,13 +36,13 @@
       },
       "minecraft:collision_box": [
         {
-          "origin": [-8, 0, -8],
-          "size": [16, 16, 3]
+          "min": [0, 0, 0],
+          "max": [16, 16, 2]
         }
       ],
       "minecraft:selection_box": {
         "origin": [-8, 0, -8],
-        "size": [16, 16, 3]
+        "size": [16, 16, 2]
       },
       "minecraft:geometry": "geometry.custom_door_bottom",
       "minecraft:material_instances": {
@@ -68,7 +71,16 @@
       {
         "condition": "q.block_state('bs:open')",
         "components": {
-          "minecraft:collision_box": []
+          "minecraft:collision_box": [
+            {
+              "min": [0, 0, 0],
+              "max": [2, 16, 16]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [-8, 0, -8],
+            "size": [2, 16, 16]
+          }
         }
       },
       {
