@@ -131,17 +131,13 @@ portals.watchWorld();
 
 // ---- startup / events ----------------------------------------------------
 
-// Registration (custom dimension + dimension clock) runs once, in world.beforeEvents.worldInitialize.
+// The dimension is declared in the behavior pack; startup registration is for the clock and portal component.
 // Newer API versions replaced that event with system.beforeEvents.startup, so it is used as a fallback.
 let registered = false;
 
 function onInitialize(event: unknown): void {
   if (registered) return;
   registered = true;
-  try {
-    (event as { dimensionRegistry: { registerCustomDimension(id: string): void } })
-      .dimensionRegistry.registerCustomDimension(dimensionCfg.id);
-  } catch (err) { logError("register dimension", err); }
   try { ambience.registerClock(event); } catch (err) { logError("register clock", err); }
   // the portal block is a custom component: sound, time, destination... are parameters of the block JSON
   registerPortalComponent(event, PORTAL_COMPONENT_ID, {

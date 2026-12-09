@@ -2,7 +2,7 @@
   "format_version": "1.21.40",
   "minecraft:single_block_feature": {
     "description": {
-      "identifier": "bs:bluebery_bush_feature"
+      "identifier": "bs:bluebery_feature"
     },
     "places_block": "bs:bluebery_bush",
     "enforce_placement_rules": false,

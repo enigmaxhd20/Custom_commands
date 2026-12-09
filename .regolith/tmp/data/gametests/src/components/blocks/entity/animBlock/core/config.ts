@@ -37,6 +37,7 @@ export function readConfig(raw: unknown): Config {
     pair: p.pair === true,
     container: p.container === true,
     comparator: p.comparator !== false,
+    redstone_output: p.redstone_output === true,
     keep_open: p.keep_open === true,
     connect: p.connect === true,
     pair_slots: Math.floor(num(p.pair_slots, 54, 1, 54)),

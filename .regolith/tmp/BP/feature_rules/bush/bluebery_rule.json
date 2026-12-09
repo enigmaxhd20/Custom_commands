@@ -2,8 +2,8 @@
   "format_version": "1.21.40",
   "minecraft:feature_rules": {
     "description": {
-      "identifier": "bs:bluebery_bush_rule",
-      "places_feature": "bs:bluebery_bush_feature"
+      "identifier": "bs:bluebery_rule",
+      "places_feature": "bs:bluebery_feature"
     },
     "conditions": {
       "placement_pass": "surface_pass",

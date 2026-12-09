@@ -128,52 +128,55 @@
       "path": "blocks/portal/paleFlorestDimension/portal.json"
     },
     {
-      "path": "blocks/tree/palm_tree/chest/chest.json"
+      "path": "blocks/wood/palm_tree/chest/chest.json"
     },
     {
-      "path": "blocks/tree/palm_tree/door/door.json"
+      "path": "blocks/wood/palm_tree/door/door.json"
     },
     {
-      "path": "blocks/tree/palm_tree/fence/palm_log_fence.json"
+      "path": "blocks/wood/palm_tree/fence/palm_log_fence.json"
     },
     {
-      "path": "blocks/tree/palm_tree/fence/palm_planks_fence.json"
+      "path": "blocks/wood/palm_tree/fence/palm_planks_fence.json"
     },
     {
-      "path": "blocks/tree/palm_tree/fence/stripped_palm_log_fence.json"
+      "path": "blocks/wood/palm_tree/fence/stripped_palm_log_fence.json"
     },
     {
-      "path": "blocks/tree/palm_tree/leaves/dry_palm_leaves.json"
+      "path": "blocks/wood/palm_tree/leaves/dry_palm_leaves.json"
     },
     {
-      "path": "blocks/tree/palm_tree/leaves/palm_leaves.json"
+      "path": "blocks/wood/palm_tree/leaves/palm_leaves.json"
     },
     {
-      "path": "blocks/tree/palm_tree/log/palm_log.json"
+      "path": "blocks/wood/palm_tree/log/palm_log.json"
     },
     {
-      "path": "blocks/tree/palm_tree/log/stripped_palm_log.json"
+      "path": "blocks/wood/palm_tree/log/stripped_palm_log.json"
     },
     {
-      "path": "blocks/tree/palm_tree/palm_plank/palm_plank.json"
+      "path": "blocks/wood/palm_tree/palm_plank/palm_plank.json"
     },
     {
-      "path": "blocks/tree/palm_tree/slab/palm_log_slab.json"
+      "path": "blocks/wood/palm_tree/slab/palm_log_slab.json"
     },
     {
-      "path": "blocks/tree/palm_tree/slab/palm_planks_slab.json"
+      "path": "blocks/wood/palm_tree/slab/palm_planks_slab.json"
     },
     {
-      "path": "blocks/tree/palm_tree/slab/stripped_palm_log_slab.json"
+      "path": "blocks/wood/palm_tree/slab/stripped_palm_log_slab.json"
     },
     {
-      "path": "blocks/tree/palm_tree/stairs/palm_log_stair.json"
+      "path": "blocks/wood/palm_tree/stairs/palm_log_stair.json"
     },
     {
-      "path": "blocks/tree/palm_tree/stairs/palm_planks_stair.json"
+      "path": "blocks/wood/palm_tree/stairs/palm_planks_stair.json"
     },
     {
-      "path": "blocks/tree/palm_tree/stairs/stripped_palm_log_stair.json"
+      "path": "blocks/wood/palm_tree/stairs/stripped_palm_log_stair.json"
+    },
+    {
+      "path": "blocks/wood/palm_tree/trapdoor/trapdoor.json"
     },
     {
       "path": "contents.json"
@@ -209,7 +212,7 @@
       "path": "entities/ui_queue/ui_queue_checker.json"
     },
     {
-      "path": "feature_rules/bush/blubery_rules.json"
+      "path": "feature_rules/bush/bluebery_rule.json"
     },
     {
       "path": "features/bush/blubery_feature.json"
@@ -222,6 +225,9 @@
     },
     {
       "path": "items/blocks/palm_tree/chest/chest.json"
+    },
+    {
+      "path": "items/blocks/palm_tree/door/door.json"
     },
     {
       "path": "items/blocks/palm_tree/fence/palm_log_fence.json"
@@ -453,6 +459,9 @@
     },
     {
       "path": "spawn_rules/mobs/peaciful/duck/duck.json"
+    },
+    {
+      "path": "spawn_rules/mobs/peaciful/raccon/raccon.json"
     },
     {
       "path": "structures/Untitled-1.json"

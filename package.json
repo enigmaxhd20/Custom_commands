@@ -2,8 +2,8 @@
   "name": "regolith",
   "module": "index.ts",
   "devDependencies": {
-    "@minecraft/server": "^2.14.0-beta.1.27.0-preview.20",
-    "@minecraft/server-ui": "^2.6.0-beta.1.27.0-preview.20",
+    "@minecraft/server": "^2.14.0-beta.1.27.0-preview.22",
+    "@minecraft/server-ui": "^2.6.0-beta.1.27.0-preview.22",
     "@types/bun": "latest",
     "archiver": "7",
     "esbuild": "latest",
@@ -21,7 +21,7 @@
     "@bedrock-oss/add-on-registry": "^1.0.30",
     "@bedrock-oss/bedrock-boost": "^2.2.0",
     "@bedrock-oss/stylish": "^0.0.5",
-    "@minecraft/server-gametest": "1.0.0-beta.1.27.0-preview.20",
+    "@minecraft/server-gametest": "1.0.0-beta.1.27.0-preview.22",
     "all": "^0.0.0"
   }
 }

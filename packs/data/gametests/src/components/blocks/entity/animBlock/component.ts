@@ -7,6 +7,7 @@ import { keyOf } from "./core/geometry";
 import { dropView, hasVirtual, openMerged, primaryOf } from "./containers/merged";
 import { adoptAt, adoptOrphan, inTransit, isPushing } from "./mechanics/piston";
 import { tryConnect } from "./mechanics/pairing";
+import { consumeUnlinkInteraction } from "./mechanics/ulink";
 import { store } from "./core/store";
 import { State, type BlockRecord, type Config } from "./core/types";
 import { sync } from "./core/visual";
@@ -76,12 +77,17 @@ function nameDrops(dim: Dimension, loc: Vector3, type: string, title: string): v
 function interact(block: Block, player: Player, cfg: Config, hand: HandSlot): void {
   const id = idOrRegister(block, cfg);
   const r = id ? store.get(id) : undefined;
-  if (!id || !r || clicks.get(id + player.id) === system.currentTick) return;
+  if (!id || !r) return;
+  if (consumeUnlinkInteraction(id, player.id)) return;
+  if (clicks.get(id + player.id) === system.currentTick) return;
   clicks.set(id + player.id, system.currentTick);
 
   const held = player.getItemInHandSlot(hand);
   const item = held?.typeId;
   const tell = (m: string) => player.onScreenDisplay.setActionBar(m);
+
+  // The sneaking stick is reserved for connecting/disconnecting chests.
+  if (player.isSneaking && r.cfg.connect && item === "minecraft:stick") return;
 
   // sneaking: key item locks, tool changes the variant
   if (player.isSneaking && item === r.cfg.key_item) {

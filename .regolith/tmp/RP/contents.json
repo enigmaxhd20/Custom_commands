@@ -44,7 +44,13 @@
       "path": "biomes_client.json"
     },
     {
+      "path": "block_culling/door/door.json"
+    },
+    {
       "path": "block_culling/leaves.block_culling_rules.json"
+    },
+    {
+      "path": "block_culling/trapdoor/trapdoor.json"
     },
     {
       "path": "blocks.json"
@@ -156,6 +162,9 @@
     },
     {
       "path": "models/blocks/test/test.geo.json"
+    },
+    {
+      "path": "models/blocks/trapdoor/trapdor.json"
     },
     {
       "path": "models/blocks/universal_models/block_slim/model.geo.json"
@@ -3365,6 +3374,9 @@
       "path": "textures/blocks/wood/palm_tree/palm_log_stair.png"
     },
     {
+      "path": "textures/blocks/wood/palm_tree/trapdoor/trapdoor.png"
+    },
+    {
       "path": "textures/entity/chest/palm_chest/large_0.png"
     },
     {
@@ -3591,6 +3603,9 @@
     },
     {
       "path": "textures/items/ui/profile.png"
+    },
+    {
+      "path": "textures/items/wood/palm_tree/door/door_palm.png"
     },
     {
       "path": "textures/r4isen1920/waila/arrow.png"

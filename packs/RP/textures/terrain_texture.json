@@ -2025,6 +2025,9 @@
     },
     "bs_palm_door_bottom": {
       "textures":  "textures/blocks/wood/palm_tree/door/door_bottom"
+    },
+    "bs_palm_trapdoor": {
+      "textures": "textures/blocks/wood/palm_tree/trapdoor/trapdoor"
     }
   }
 }

@@ -95,6 +95,9 @@
     },
     "bs_chest_item": {
       "textures": "textures/entity/chest/palm_chest/small_0"
+    },
+    "bs_door_palm": {
+      "textures": "textures/items/wood/palm_tree/door/door_palm"
     }
   }
 }

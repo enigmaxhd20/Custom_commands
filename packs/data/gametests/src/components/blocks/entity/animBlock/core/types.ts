@@ -27,6 +27,8 @@ export interface Config {
   container: boolean;
   /** Drives bs:comparator_signal from the block inventory; can be disabled per component. */
   comparator: boolean;
+  /** Emits the inventory signal directly to adjacent blocks; disabled unless explicitly enabled. */
+  redstone_output: boolean;
   /** Toggle mode: a player cannot close a structure that another player opened. */
   keep_open: boolean;
   /** Connects with an adjacent identical structure (double chest). */
