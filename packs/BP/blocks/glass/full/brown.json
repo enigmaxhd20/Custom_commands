@@ -2028,7 +2028,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_left_dot_down",
+              "texture": "brown_left_dot_top",
               "render_method": "blend_to_opaque"
             }
           }
@@ -2271,7 +2271,7 @@
               "render_method": "blend_to_opaque"
             },
             "north": {
-              "texture": "brown_top_dot_left",
+              "texture": "brown_top_dot_right",
               "render_method": "blend_to_opaque"
             },
             "up": {
@@ -2328,7 +2328,7 @@
               "render_method": "blend_to_opaque"
             },
             "north": {
-              "texture": "brown_right_dot_top",
+              "texture": "brown_right_dot_down",
               "render_method": "blend_to_opaque"
             },
             "west": {
@@ -2347,7 +2347,7 @@
               "render_method": "blend_to_opaque"
             },
             "north": {
-              "texture": "brown_top_dot_right",
+              "texture": "brown_top_dot_left",
               "render_method": "blend_to_opaque"
             },
             "up": {
@@ -2404,7 +2404,7 @@
               "render_method": "blend_to_opaque"
             },
             "north": {
-              "texture": "brown_right_dot_down",
+              "texture": "brown_right_dot_top",
               "render_method": "blend_to_opaque"
             },
             "west": {
@@ -3786,7 +3786,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_right_dots",
+              "texture": "brown_right_dot_top",
               "render_method": "blend_to_opaque"
             }
           }
@@ -3809,7 +3809,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_right_side",
+              "texture": "brown_right_dot_down",
               "render_method": "blend_to_opaque"
             }
           }
@@ -3874,7 +3874,7 @@
               "render_method": "blend_to_opaque"
             },
             "up": {
-              "texture": "brown_down_dot_right",
+              "texture": "brown_down_dot_left",
               "render_method": "blend_to_opaque"
             },
             "down": {
@@ -3897,7 +3897,7 @@
               "render_method": "blend_to_opaque"
             },
             "up": {
-              "texture": "brown_down_dot_left",
+              "texture": "brown_down_dot_right",
               "render_method": "blend_to_opaque"
             },
             "down": {
@@ -4456,7 +4456,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_left_dot_top",
+              "texture": "brown_right_dot_top",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4608,7 +4608,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_right_dot_top",
+              "texture": "brown_right_dot_down",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4623,7 +4623,7 @@
               "render_method": "blend_to_opaque"
             },
             "south": {
-              "texture": "brown_top_dot_right",
+              "texture": "brown_top_dot_left",
               "render_method": "blend_to_opaque"
             },
             "up": {
@@ -4665,7 +4665,7 @@
               "render_method": "blend_to_opaque"
             },
             "down": {
-              "texture": "brown_down_dot_right",
+              "texture": "brown_down_dot_left",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4680,11 +4680,11 @@
               "render_method": "blend_to_opaque"
             },
             "south": {
-              "texture": "brown_left_dot_top",
+              "texture": "brown_left_dot_down",
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_right_dot_top",
+              "texture": "brown_right_dot_down",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4699,7 +4699,7 @@
               "render_method": "blend_to_opaque"
             },
             "south": {
-              "texture": "brown_top_dot_left",
+              "texture": "brown_top_dot_right",
               "render_method": "blend_to_opaque"
             },
             "up": {
@@ -4741,7 +4741,7 @@
               "render_method": "blend_to_opaque"
             },
             "down": {
-              "texture": "brown_down_dot_right",
+              "texture": "brown_down_dot_left",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4756,11 +4756,11 @@
               "render_method": "blend_to_opaque"
             },
             "south": {
-              "texture": "brown_left_dot_down",
+              "texture": "brown_left_dot_top",
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_right_dot_top",
+              "texture": "brown_right_dot_down",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4817,7 +4817,7 @@
               "render_method": "blend_to_opaque"
             },
             "down": {
-              "texture": "brown_down_dot_right",
+              "texture": "brown_down_dot_left",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4836,7 +4836,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_right_dot_top",
+              "texture": "brown_right_dot_down",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4912,7 +4912,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_left_dots",
+              "texture": "brown_right_dots",
               "render_method": "blend_to_opaque"
             }
           }
@@ -4988,7 +4988,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_left_dots",
+              "texture": "brown_right_dots",
               "render_method": "blend_to_opaque"
             }
           }
@@ -5064,7 +5064,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_left_dots",
+              "texture": "brown_right_dots",
               "render_method": "blend_to_opaque"
             }
           }
@@ -5865,7 +5865,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_down_dot_right",
+              "texture": "brown_down_dot_left",
               "render_method": "blend_to_opaque"
             },
             "down": {
@@ -5941,7 +5941,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_down_dot_right",
+              "texture": "brown_down_dot_left",
               "render_method": "blend_to_opaque"
             },
             "down": {
@@ -6017,7 +6017,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_down_dot_right",
+              "texture": "brown_down_dot_left",
               "render_method": "blend_to_opaque"
             },
             "down": {
@@ -6093,7 +6093,7 @@
               "render_method": "blend_to_opaque"
             },
             "west": {
-              "texture": "brown_down_dot_right",
+              "texture": "brown_down_dot_left",
               "render_method": "blend_to_opaque"
             },
             "down": {

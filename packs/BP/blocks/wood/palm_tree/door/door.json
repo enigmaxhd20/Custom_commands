@@ -101,34 +101,146 @@
         }
       },
       {
-        "condition": "(!q.block_state('bs:open') && q.block_state('minecraft:cardinal_direction') == 'north') || (q.block_state('bs:open') && !q.block_state('bs:hinge_right') && q.block_state('minecraft:cardinal_direction') == 'west') || (q.block_state('bs:open') && q.block_state('bs:hinge_right') && q.block_state('minecraft:cardinal_direction') == 'east')",
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north' && !q.block_state('bs:open') && !q.block_state('bs:hinge_right')",
         "components": {
           "minecraft:transformation": {
-            "rotation": [0, 0, 0]
+            "rotation": [0, 0, 0],
+            "translation": [0, 0, 0]
           }
         }
       },
       {
-        "condition": "(!q.block_state('bs:open') && q.block_state('minecraft:cardinal_direction') == 'west') || (q.block_state('bs:open') && !q.block_state('bs:hinge_right') && q.block_state('minecraft:cardinal_direction') == 'south') || (q.block_state('bs:open') && q.block_state('bs:hinge_right') && q.block_state('minecraft:cardinal_direction') == 'north')",
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north' && !q.block_state('bs:open') && q.block_state('bs:hinge_right')",
         "components": {
           "minecraft:transformation": {
-            "rotation": [0, 90, 0]
+            "rotation": [0, 180, 0],
+            "translation": [0, 0, -0.8125]
           }
         }
       },
       {
-        "condition": "(!q.block_state('bs:open') && q.block_state('minecraft:cardinal_direction') == 'south') || (q.block_state('bs:open') && !q.block_state('bs:hinge_right') && q.block_state('minecraft:cardinal_direction') == 'east') || (q.block_state('bs:open') && q.block_state('bs:hinge_right') && q.block_state('minecraft:cardinal_direction') == 'west')",
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('bs:open') && !q.block_state('bs:hinge_right')",
         "components": {
           "minecraft:transformation": {
-            "rotation": [0, 180, 0]
+            "rotation": [0, 270, 0],
+            "translation": [-0.8125, 0, 0]
           }
         }
       },
       {
-        "condition": "(!q.block_state('bs:open') && q.block_state('minecraft:cardinal_direction') == 'east') || (q.block_state('bs:open') && !q.block_state('bs:hinge_right') && q.block_state('minecraft:cardinal_direction') == 'north') || (q.block_state('bs:open') && q.block_state('bs:hinge_right') && q.block_state('minecraft:cardinal_direction') == 'south')",
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north' && q.block_state('bs:open') && q.block_state('bs:hinge_right')",
         "components": {
           "minecraft:transformation": {
-            "rotation": [0, 270, 0]
+            "rotation": [0, 270, 0],
+            "translation": [0, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south' && !q.block_state('bs:open') && !q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 180, 0],
+            "translation": [0, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south' && !q.block_state('bs:open') && q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 0, 0],
+            "translation": [0, 0, 0.8125]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('bs:open') && !q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 90, 0],
+            "translation": [0.8125, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south' && q.block_state('bs:open') && q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 90, 0],
+            "translation": [0, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west' && !q.block_state('bs:open') && !q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 90, 0],
+            "translation": [0, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west' && !q.block_state('bs:open') && q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 270, 0],
+            "translation": [-0.8125, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('bs:open') && !q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 0, 0],
+            "translation": [0, 0, 0.8125]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west' && q.block_state('bs:open') && q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 0, 0],
+            "translation": [0, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east' && !q.block_state('bs:open') && !q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 270, 0],
+            "translation": [0, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east' && !q.block_state('bs:open') && q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 90, 0],
+            "translation": [0.8125, 0, 0]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('bs:open') && !q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 180, 0],
+            "translation": [0, 0, -0.8125]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east' && q.block_state('bs:open') && q.block_state('bs:hinge_right')",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [0, 180, 0],
+            "translation": [0, 0, 0]
           }
         }
       }

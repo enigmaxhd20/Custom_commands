@@ -2028,7 +2028,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_left_dot_down",
+              "texture": "magenta_left_dot_top",
               "render_method": "blend"
             }
           }
@@ -2271,7 +2271,7 @@
               "render_method": "blend"
             },
             "north": {
-              "texture": "magenta_top_dot_left",
+              "texture": "magenta_top_dot_right",
               "render_method": "blend"
             },
             "up": {
@@ -2328,7 +2328,7 @@
               "render_method": "blend"
             },
             "north": {
-              "texture": "magenta_right_dot_top",
+              "texture": "magenta_right_dot_down",
               "render_method": "blend"
             },
             "west": {
@@ -2347,7 +2347,7 @@
               "render_method": "blend"
             },
             "north": {
-              "texture": "magenta_top_dot_right",
+              "texture": "magenta_top_dot_left",
               "render_method": "blend"
             },
             "up": {
@@ -2404,7 +2404,7 @@
               "render_method": "blend"
             },
             "north": {
-              "texture": "magenta_right_dot_down",
+              "texture": "magenta_right_dot_top",
               "render_method": "blend"
             },
             "west": {
@@ -3786,7 +3786,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_right_dots",
+              "texture": "magenta_right_dot_top",
               "render_method": "blend"
             }
           }
@@ -3809,7 +3809,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_right_side",
+              "texture": "magenta_right_dot_down",
               "render_method": "blend"
             }
           }
@@ -3874,7 +3874,7 @@
               "render_method": "blend"
             },
             "up": {
-              "texture": "magenta_down_dot_right",
+              "texture": "magenta_down_dot_left",
               "render_method": "blend"
             },
             "down": {
@@ -3897,7 +3897,7 @@
               "render_method": "blend"
             },
             "up": {
-              "texture": "magenta_down_dot_left",
+              "texture": "magenta_down_dot_right",
               "render_method": "blend"
             },
             "down": {
@@ -4456,7 +4456,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_left_dot_top",
+              "texture": "magenta_right_dot_top",
               "render_method": "blend"
             }
           }
@@ -4608,7 +4608,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_right_dot_top",
+              "texture": "magenta_right_dot_down",
               "render_method": "blend"
             }
           }
@@ -4623,7 +4623,7 @@
               "render_method": "blend"
             },
             "south": {
-              "texture": "magenta_top_dot_right",
+              "texture": "magenta_top_dot_left",
               "render_method": "blend"
             },
             "up": {
@@ -4665,7 +4665,7 @@
               "render_method": "blend"
             },
             "down": {
-              "texture": "magenta_down_dot_right",
+              "texture": "magenta_down_dot_left",
               "render_method": "blend"
             }
           }
@@ -4680,11 +4680,11 @@
               "render_method": "blend"
             },
             "south": {
-              "texture": "magenta_left_dot_top",
+              "texture": "magenta_left_dot_down",
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_right_dot_top",
+              "texture": "magenta_right_dot_down",
               "render_method": "blend"
             }
           }
@@ -4699,7 +4699,7 @@
               "render_method": "blend"
             },
             "south": {
-              "texture": "magenta_top_dot_left",
+              "texture": "magenta_top_dot_right",
               "render_method": "blend"
             },
             "up": {
@@ -4741,7 +4741,7 @@
               "render_method": "blend"
             },
             "down": {
-              "texture": "magenta_down_dot_right",
+              "texture": "magenta_down_dot_left",
               "render_method": "blend"
             }
           }
@@ -4756,11 +4756,11 @@
               "render_method": "blend"
             },
             "south": {
-              "texture": "magenta_left_dot_down",
+              "texture": "magenta_left_dot_top",
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_right_dot_top",
+              "texture": "magenta_right_dot_down",
               "render_method": "blend"
             }
           }
@@ -4817,7 +4817,7 @@
               "render_method": "blend"
             },
             "down": {
-              "texture": "magenta_down_dot_right",
+              "texture": "magenta_down_dot_left",
               "render_method": "blend"
             }
           }
@@ -4836,7 +4836,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_right_dot_top",
+              "texture": "magenta_right_dot_down",
               "render_method": "blend"
             }
           }
@@ -4912,7 +4912,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_left_dots",
+              "texture": "magenta_right_dots",
               "render_method": "blend"
             }
           }
@@ -4988,7 +4988,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_left_dots",
+              "texture": "magenta_right_dots",
               "render_method": "blend"
             }
           }
@@ -5064,7 +5064,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_left_dots",
+              "texture": "magenta_right_dots",
               "render_method": "blend"
             }
           }
@@ -5865,7 +5865,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_down_dot_right",
+              "texture": "magenta_down_dot_left",
               "render_method": "blend"
             },
             "down": {
@@ -5941,7 +5941,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_down_dot_right",
+              "texture": "magenta_down_dot_left",
               "render_method": "blend"
             },
             "down": {
@@ -6017,7 +6017,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_down_dot_right",
+              "texture": "magenta_down_dot_left",
               "render_method": "blend"
             },
             "down": {
@@ -6093,7 +6093,7 @@
               "render_method": "blend"
             },
             "west": {
-              "texture": "magenta_down_dot_right",
+              "texture": "magenta_down_dot_left",
               "render_method": "blend"
             },
             "down": {

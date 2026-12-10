@@ -47,63 +47,67 @@
 // Binary: environment variable BRARCHIVE_BIN (full path to brarchive.exe)
 //         or "brarchive" on the PATH.
 
-const { execFileSync } = require("node:child_process");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 
-const settings = JSON.parse(process.argv[2] || "{}");
-const packs = settings.packs ?? ["RP", "BP"];
+const settings = JSON.parse(process.argv[2] || '{}');
+const packs = settings.packs ?? ['RP', 'BP'];
 const dedup = settings.dedup === true;
 const optVersion =
-  settings.optimizationVersion === undefined ? "0.1.0" : settings.optimizationVersion;
-const bin = process.env.BRARCHIVE_BIN || "brarchive";
+  settings.optimizationVersion === undefined
+    ? '0.1.0'
+    : settings.optimizationVersion;
+const bin = process.env.BRARCHIVE_BIN || 'brarchive';
 const doSubpacks = settings.subpacks !== false;
-const subpacksDir = settings.subpacksDir ?? "subpacks";
+const subpacksDir = settings.subpacksDir ?? 'subpacks';
 
 const registry = settings.registry ?? [
-  "entities",
-  "items",
-  "blocks",
-  "recipes",
-  "models",
-  "biomes",
-  "item_catalog",
-  "entity",
-  "dimensions",
-  "trading",
-  "spawn_rules",
-  "shapes",
+  'entities',
+  'items',
+  'blocks',
+  'recipes',
+  'models',
+  'biomes',
+  'item_catalog',
+  'entity',
+  'dimensions',
+  'trading',
+  'spawn_rules',
+  'feature_rules',
+  'feature',
+  'shapes',
   // RP resources
-  "animation_controllers",
-  "animations",
-  "attachables",
-  "render_controllers",
-  "particles",
-  "fogs",
-  "block_culling",
-  "lighting",
-  "ui",
+  'animation_controllers',
+  'animations',
+  'attachables',
+  'render_controllers',
+  'particles',
+  'fogs',
+  'block_culling',
+  'lighting',
+  'ui',
 ];
 
 // Files (relative to the pack/subpack root) that stay loose even inside an archived folder.
 // The community converter also leaves ui/_global_variables.json out.
-const keepFiles = settings.keepFiles ?? ["ui/_global_variables.json"];
+const keepFiles = settings.keepFiles ?? ['ui/_global_variables.json'];
 // How path-addressed folders are handled:
 //   "full" (default): archived completely and the loose originals/folders are removed,
 //                     so nothing that was archived is exported.
 //   "stub"          : original BEPack behavior, real files stay loose with empty stubs.
-const pathMode = settings.pathAddressedMode === "stub" ? "stub" : "full";
+const pathMode = settings.pathAddressedMode === 'stub' ? 'stub' : 'full';
 // "functions" (.mcfunction) and "structures" are NOT archived: they stay loose.
 const pathAddressed = settings.pathAddressed ?? [
-  "loot_tables",
-  "texts",
-  "textures",
-  "sounds",
-  "font"
+  'loot_tables',
+  'texts',
+  'textures',
+  'sounds',
+  'font',
 ];
 
-const indexFile = path.resolve(".brarchive_index.json");
+const indexFile = path.resolve('.brarchive_index.json');
 
 // Original paths of the files moved into archives (read by generate_contents).
 const archived = {};
@@ -111,22 +115,22 @@ const archived = {};
 const madeArchive = new Set();
 
 // Where archiveDir records the original paths of the root being processed.
-let indexKey = "";
-let indexPrefix = "";
+let indexKey = '';
+let indexPrefix = '';
 
 // Fail early with a clear message if the binary is not found.
 try {
-  execFileSync(bin, ["--help"], { stdio: "ignore" });
+  execFileSync(bin, ['--help'], { stdio: 'ignore' });
 } catch (err) {
   console.error(
     `[brarchive] could not run "${bin}". ` +
-      `Set BRARCHIVE_BIN to the full path of brarchive.exe or add it to the PATH.`
+      `Set BRARCHIVE_BIN to the full path of brarchive.exe or add it to the PATH.`,
   );
   process.exit(1);
 }
 
 // Staging folder in the OS temp directory, so nothing is left in the project.
-const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "brarchive-"));
+const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'brarchive-'));
 
 // Recursively removes empty directories (including the given one).
 function pruneEmpty(dir) {
@@ -140,7 +144,8 @@ function pruneEmpty(dir) {
 // Removes every empty folder directly under root (except __brarchive), at any depth.
 function sweepEmpty(root) {
   for (const e of fs.readdirSync(root, { withFileTypes: true })) {
-    if (e.isDirectory() && e.name !== "__brarchive") pruneEmpty(path.join(root, e.name));
+    if (e.isDirectory() && e.name !== '__brarchive')
+      pruneEmpty(path.join(root, e.name));
   }
 }
 
@@ -151,64 +156,68 @@ function archiveDir(pack, rel, mode) {
   const src = path.join(pack, rel);
   const entries = fs
     .readdirSync(src, { withFileTypes: true })
-    .filter((e) => e.name !== "__brarchive");
+    .filter((e) => e.name !== '__brarchive');
   // Resolve symlinks/junctions too, so a linked folder is not silently skipped.
   const kind = (e) => {
-    if (!e.isSymbolicLink()) return e.isDirectory() ? "dir" : e.isFile() ? "file" : "other";
+    if (!e.isSymbolicLink())
+      return e.isDirectory() ? 'dir' : e.isFile() ? 'file' : 'other';
     try {
       const st = fs.statSync(path.join(src, e.name));
-      return st.isDirectory() ? "dir" : st.isFile() ? "file" : "other";
+      return st.isDirectory() ? 'dir' : st.isFile() ? 'file' : 'other';
     } catch {
-      return "other";
+      return 'other';
     }
   };
   const files = entries
-    .filter((e) => kind(e) === "file")
+    .filter((e) => kind(e) === 'file')
     .map((e) => e.name)
     .filter(
       (name) =>
-        mode === "stub" || !keepFiles.includes(path.join(rel, name).split(path.sep).join("/"))
+        mode === 'stub' ||
+        !keepFiles.includes(path.join(rel, name).split(path.sep).join('/')),
     );
-  const subdirs = entries.filter((e) => kind(e) === "dir").map((e) => e.name);
+  const subdirs = entries.filter((e) => kind(e) === 'dir').map((e) => e.name);
 
   if (files.length > 0) {
     // Builds a temporary folder with only the files at the root of this directory.
-    const stage = path.join(workRoot, "stage", pack, rel);
+    const stage = path.join(workRoot, 'stage', pack, rel);
     fs.rmSync(stage, { recursive: true, force: true });
     fs.mkdirSync(stage, { recursive: true });
     for (const f of files) {
-      if (mode === "stub") fs.writeFileSync(path.join(stage, f), "");
+      if (mode === 'stub') fs.writeFileSync(path.join(stage, f), '');
       else fs.copyFileSync(path.join(src, f), path.join(stage, f));
     }
 
-    const out = path.join(pack, "__brarchive", `${rel}.brarchive`);
+    const out = path.join(pack, '__brarchive', `${rel}.brarchive`);
     fs.mkdirSync(path.dirname(out), { recursive: true });
 
-    const args = ["encode", stage, out];
-    if (dedup) args.push("--dedup");
-    execFileSync(bin, args, { stdio: "inherit" });
+    const args = ['encode', stage, out];
+    if (dedup) args.push('--dedup');
+    execFileSync(bin, args, { stdio: 'inherit' });
 
     // Safety check: only touch the originals if the archive has every entry.
-    const listed = execFileSync(bin, ["list", out], { encoding: "utf8" })
+    const listed = execFileSync(bin, ['list', out], { encoding: 'utf8' })
       .split(/\r?\n/)
       .filter((l) => l.trim()).length;
 
     if (listed < files.length) {
       console.warn(
         `[brarchive] ${src}: the archive has ${listed} entries but the folder has ${files.length} files. ` +
-          `Keeping the files loose.`
+          `Keeping the files loose.`,
       );
       fs.rmSync(out, { force: true });
     } else {
       madeArchive.add(pack);
-      if (mode === "full") {
+      if (mode === 'full') {
         for (const f of files) fs.rmSync(path.join(src, f), { force: true });
         (archived[indexKey] ??= []).push(
-          ...files.map((f) => indexPrefix + path.join(rel, f).split(path.sep).join("/"))
+          ...files.map(
+            (f) => indexPrefix + path.join(rel, f).split(path.sep).join('/'),
+          ),
         );
       }
       console.log(
-        `[brarchive] ${src} -> ${out} (${files.length} files, ${mode === "full" ? "full" : "names only"})`
+        `[brarchive] ${src} -> ${out} (${files.length} files, ${mode === 'full' ? 'full' : 'names only'})`,
       );
     }
   }
@@ -217,19 +226,27 @@ function archiveDir(pack, rel, mode) {
 }
 
 function setOptimizationVersion(pack) {
-  const file = path.join(pack, "manifest.json");
+  const file = path.join(pack, 'manifest.json');
   if (!fs.existsSync(file)) {
-    console.warn(`[brarchive] ${file} does not exist, could not write pack_optimization_version`);
+    console.warn(
+      `[brarchive] ${file} does not exist, could not write pack_optimization_version`,
+    );
     return;
   }
   try {
-    const json = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+    const json = JSON.parse(
+      fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''),
+    );
     json.header = json.header ?? {};
     json.header.pack_optimization_version = optVersion;
-    fs.writeFileSync(file, JSON.stringify(json, null, 2) + "\n");
-    console.log(`[brarchive] ${file}: pack_optimization_version = ${JSON.stringify(optVersion)}`);
+    fs.writeFileSync(file, JSON.stringify(json, null, 2) + '\n');
+    console.log(
+      `[brarchive] ${file}: pack_optimization_version = ${JSON.stringify(optVersion)}`,
+    );
   } catch (err) {
-    console.warn(`[brarchive] could not read ${file} (${err.message}). Add the field by hand.`);
+    console.warn(
+      `[brarchive] could not read ${file} (${err.message}). Add the field by hand.`,
+    );
   }
 }
 
@@ -242,7 +259,7 @@ function processRoot(root, key, prefix) {
   for (const name of registry) {
     const dir = path.join(root, name);
     if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
-      archiveDir(root, name, "full");
+      archiveDir(root, name, 'full');
       // Remove any folder left empty after moving everything into the archive.
       pruneEmpty(dir);
     }
@@ -251,7 +268,7 @@ function processRoot(root, key, prefix) {
     const dir = path.join(root, name);
     if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
       archiveDir(root, name, pathMode);
-      if (pathMode === "full") pruneEmpty(dir);
+      if (pathMode === 'full') pruneEmpty(dir);
     }
   }
 
@@ -259,7 +276,10 @@ function processRoot(root, key, prefix) {
   sweepEmpty(root);
 
   // Audit: anything still loose inside a fully archived folder is not exported.
-  const fullNames = [...registry, ...(pathMode === "full" ? pathAddressed : [])];
+  const fullNames = [
+    ...registry,
+    ...(pathMode === 'full' ? pathAddressed : []),
+  ];
   const leftovers = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -273,7 +293,7 @@ function processRoot(root, key, prefix) {
     if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) walk(dir);
   }
   for (const p of leftovers) {
-    const rel = path.relative(root, p).split(path.sep).join("/");
+    const rel = path.relative(root, p).split(path.sep).join('/');
     if (keepFiles.includes(rel)) continue;
     console.warn(`[brarchive] not archived, removing from export: ${p}`);
     fs.rmSync(p, { force: true });
@@ -290,15 +310,19 @@ try {
     }
 
     // Main pack.
-    processRoot(pack, pack, "");
+    processRoot(pack, pack, '');
     if (optVersion && madeArchive.has(pack)) setOptimizationVersion(pack);
 
     // Subpacks: each folder inside <pack>/<subpacksDir> is its own root with its own
     // __brarchive (e.g. RP/subpacks/wt/__brarchive), containing only its own resources.
     const subRoot = path.join(pack, subpacksDir);
-    if (doSubpacks && fs.existsSync(subRoot) && fs.statSync(subRoot).isDirectory()) {
+    if (
+      doSubpacks &&
+      fs.existsSync(subRoot) &&
+      fs.statSync(subRoot).isDirectory()
+    ) {
       for (const e of fs.readdirSync(subRoot, { withFileTypes: true })) {
-        if (!e.isDirectory() || e.name === "__brarchive") continue;
+        if (!e.isDirectory() || e.name === '__brarchive') continue;
         const sub = path.join(subRoot, e.name);
         console.log(`[brarchive] subpack: ${sub}`);
         processRoot(sub, pack, `${subpacksDir}/${e.name}/`);

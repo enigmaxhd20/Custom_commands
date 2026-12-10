@@ -22,14 +22,6 @@
         }
       },
       {
-        "direction": "north",
-        "geometry_part": {
-          "bone": "door",
-          "cube": 0,
-          "face": "north"
-        }
-      },
-      {
         "direction": "east",
         "geometry_part": {
           "bone": "door",

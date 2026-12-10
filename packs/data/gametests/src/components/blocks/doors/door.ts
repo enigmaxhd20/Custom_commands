@@ -48,12 +48,6 @@ const STEP: Record<Card, [number, number]> = {
   east: [1, 0],
   west: [-1, 0],
 };
-const OPP: Record<Card, Card> = {
-  north: 'south',
-  south: 'north',
-  east: 'west',
-  west: 'east',
-};
 const CW: Record<Card, Card> = {
   north: 'east',
   east: 'south',
@@ -66,6 +60,55 @@ const CCW: Record<Card, Card> = {
   south: 'east',
   east: 'north',
 };
+
+// ---------- door orientation ----------
+//
+// Must match the block JSON (single "door" bone, panel on the model's north
+// edge, rotated by minecraft:transformation):
+//   - closed: the panel lies on the edge named by minecraft:cardinal_direction
+//   - opening swings the panel to the hinge side:
+//       hinge left  (bs:hinge_right = false) → CCW side of the cardinal
+//       hinge right (bs:hinge_right = true)  → CW side of the cardinal
+//   - the hinge sits in the corner between the closed edge and that side.
+
+interface DoorOrientation {
+  /** Edge the panel lies on while closed. */
+  closed: Card;
+  /** Edge the panel lies on while open (= hinge side). */
+  open: Card;
+  /** Side where the hinge is. */
+  hingeSide: Card;
+  /** Side opposite to the hinge. */
+  latchSide: Card;
+}
+
+function hingeSideOf(cardinal: Card, hingeRight: boolean): Card {
+  return hingeRight ? CW[cardinal] : CCW[cardinal];
+}
+
+function doorOrientation(cardinal: Card, hingeRight: boolean): DoorOrientation {
+  const hingeSide = hingeSideOf(cardinal, hingeRight);
+  return {
+    closed: cardinal,
+    open: hingeSide,
+    hingeSide,
+    latchSide: hingeSideOf(cardinal, !hingeRight),
+  };
+}
+
+/** Edge the panel currently occupies, for any open/hinge combination. */
+function panelSide(cardinal: Card, open: boolean, hingeRight: boolean): Card {
+  const o = doorOrientation(cardinal, hingeRight);
+  return open ? o.open : o.closed;
+}
+
+function readCardinal(value: unknown): Card {
+  check(
+    CARDS.includes(value as Card),
+    `invalid ${CARDINAL}: ${String(value)} (is minecraft:placement_direction enabled?)`,
+  );
+  return value as Card;
+}
 
 // ---------- error system ----------
 
@@ -295,30 +338,95 @@ function isSolid(b: Block | undefined): boolean {
   return (b as Block & { isSolid?: boolean }).isSolid ?? true;
 }
 
-function isLowerDoor(b: Block | undefined, typeId: string): boolean {
-  return b?.typeId === typeId && partIndex(b) === 0;
+/** Lower part of a door of the same type with the same cardinal direction. */
+function isMatchingLowerDoor(
+  b: Block | undefined,
+  typeId: string,
+  cardinal: Card,
+): boolean {
+  return (
+    b?.typeId === typeId &&
+    partIndex(b) === 0 &&
+    getState(b, CARDINAL) === cardinal
+  );
 }
 
-/** Tie-breaker: which half of the block the player clicked. */
-function clickedRightHalf(
+/** Tie-breaker: true if the player clicked the half closer to `side`. */
+function clickedTowards(
   player: Player | undefined,
-  facing: Card,
+  side: Card,
   pos: Vector3,
 ): boolean {
   const hit = player?.getBlockFromViewDirection({ maxDistance: 8 });
   if (!hit) return false;
-  const fx = hit.block.location.x + hit.faceLocation.x - pos.x;
-  const fz = hit.block.location.z + hit.faceLocation.z - pos.z;
-  switch (facing) {
-    case 'north':
-      return fx > 0.5;
-    case 'south':
-      return fx < 0.5;
-    case 'east':
-      return fz > 0.5;
-    case 'west':
-      return fz < 0.5;
+  const fx = hit.block.location.x + hit.faceLocation.x - pos.x - 0.5;
+  const fz = hit.block.location.z + hit.faceLocation.z - pos.z - 0.5;
+  const [sx, sz] = STEP[side];
+  return fx * sx + fz * sz > 0;
+}
+
+/**
+ * Picks bs:hinge_right for a new door (vanilla rules):
+ *  1. a door on one side with its hinge on the far side → mirror it (double door)
+ *  2. more solid blocks on one side → hinge goes against that wall
+ *  3. otherwise → hinge on the half the player clicked
+ */
+function pickHingeRight(
+  dim: Block['dimension'],
+  pos: Vector3,
+  typeId: string,
+  cardinal: Card,
+  hingeStateName: string,
+  player: Player | undefined,
+): boolean {
+  const rightSide = hingeSideOf(cardinal, true);
+  const leftSide = hingeSideOf(cardinal, false);
+  const at = (d: Card, dy: number) =>
+    dim.getBlock({
+      x: pos.x + STEP[d][0],
+      y: pos.y + dy,
+      z: pos.z + STEP[d][1],
+    });
+
+  // 1. double door: neighbor whose hinge points away from us
+  const leftDoor = at(leftSide, 0);
+  const rightDoor = at(rightSide, 0);
+  const leftIsPartner =
+    isMatchingLowerDoor(leftDoor, typeId, cardinal) &&
+    getState(leftDoor!, hingeStateName) === false;
+  const rightIsPartner =
+    isMatchingLowerDoor(rightDoor, typeId, cardinal) &&
+    getState(rightDoor!, hingeStateName) === true;
+
+  let result: boolean;
+  let why: string;
+  if (leftIsPartner !== rightIsPartner) {
+    // partner on the left (hinge left) → we take hinge right, and vice versa
+    result = leftIsPartner;
+    why = 'double door';
+  } else {
+    // 2. walls
+    const walls =
+      Number(isSolid(at(rightSide, 0))) +
+      Number(isSolid(at(rightSide, 1))) -
+      Number(isSolid(at(leftSide, 0))) -
+      Number(isSolid(at(leftSide, 1)));
+    if (walls !== 0) {
+      result = walls > 0;
+      why = `walls=${walls}`;
+    } else {
+      // 3. click position
+      result = clickedTowards(player, rightSide, pos);
+      why = 'click';
+    }
   }
+
+  debug(
+    `hinge ${typeId} @ ${pos.x} ${pos.y} ${pos.z} cardinal=${cardinal} ` +
+      `left=${leftSide} right=${rightSide} → hingeRight=${result} (${why}) ` +
+      `open side=${panelSide(cardinal, true, result)}`,
+  );
+  return result;
 }
 
 // ---------- bs:door_toggle ----------
@@ -363,41 +471,14 @@ const DoorToggleComponent: BlockCustomComponent = {
         `state "${hingeState}" does not exist on ${typeId}`,
       );
 
-      // y_rotation_offset 180 → cardinal state points toward the player
-      const toward = perm.getState(CARDINAL as never) as unknown as Card;
-      check(
-        CARDS.includes(toward),
-        `invalid ${CARDINAL}: ${String(toward)} (is minecraft:placement_direction enabled?)`,
-      );
-
-      const facing = OPP[toward];
-      const left = CCW[facing];
-      const right = CW[facing];
-      const at = (d: Card, dy: number) =>
-        dim.getBlock({
-          x: pos.x + STEP[d][0],
-          y: pos.y + dy,
-          z: pos.z + STEP[d][1],
-        });
-
-      const walls =
-        Number(isSolid(at(right, 0))) +
-        Number(isSolid(at(right, 1))) -
-        Number(isSolid(at(left, 0))) -
-        Number(isSolid(at(left, 1)));
-      const leftDoor = isLowerDoor(at(left, 0), typeId);
-      const rightDoor = isLowerDoor(at(right, 0), typeId);
-
-      let hingeRight: boolean;
-      if ((leftDoor && !rightDoor) || walls > 0)
-        hingeRight = true; // double door / wall on right
-      else if ((rightDoor && !leftDoor) || walls < 0)
-        hingeRight = false; // door / wall on left
-      else hingeRight = clickedRightHalf(e.player, facing, pos); // click position
-
-      debug(
-        `place ${describeBlock(e.block)} facing=${facing} walls=${walls} ` +
-          `leftDoor=${leftDoor} rightDoor=${rightDoor} → hingeRight=${hingeRight}`,
+      const cardinal = readCardinal(perm.getState(CARDINAL as never));
+      const hingeRight = pickHingeRight(
+        dim,
+        pos,
+        typeId,
+        cardinal,
+        hingeState,
+        e.player,
       );
 
       e.permutationToPlace = perm.withState(
