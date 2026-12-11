@@ -26,6 +26,15 @@
       }
     },
     "components": {
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": true,
+            "on_liquid_touches": "blocking"
+          }
+        ]
+      },
       "bs:door_toggle": {
         "block_state": "bs:open",
         "hinge_state": "bs:hinge_right",

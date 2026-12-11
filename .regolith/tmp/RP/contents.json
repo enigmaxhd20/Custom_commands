@@ -20,6 +20,9 @@
       "path": "animations/entity/duck/duck.animation.json"
     },
     {
+      "path": "animations/entity/items/item.aimatiom.json"
+    },
+    {
       "path": "animations/entity/player/bs_offhand_swing.animation.json"
     },
     {
@@ -57,6 +60,9 @@
     },
     {
       "path": "contents.json"
+    },
+    {
+      "path": "entity/blocks/item/item.json"
     },
     {
       "path": "entity/blocks/visual/chest/default_chest.json"
@@ -105,6 +111,9 @@
     },
     {
       "path": "models/blocks/door/door.json"
+    },
+    {
+      "path": "models/blocks/fenceGate/fenceGate.json"
     },
     {
       "path": "models/blocks/glass/panel/bs_pane_native.geo.json"
@@ -156,6 +165,15 @@
     },
     {
       "path": "models/blocks/glass/panel/vxg_p13.json"
+    },
+    {
+      "path": "models/blocks/shelf/shelf.geo.json"
+    },
+    {
+      "path": "models/blocks/shelf/shelfItem.geo.json"
+    },
+    {
+      "path": "models/blocks/shelf/texture.png"
     },
     {
       "path": "models/blocks/table/table_decorantion/table_decoration.geo.json"
@@ -3362,6 +3380,9 @@
       "path": "textures/blocks/wood/palm_tree/door/door_top.png"
     },
     {
+      "path": "textures/blocks/wood/palm_tree/fenceGate/fenceGate.png"
+    },
+    {
       "path": "textures/blocks/wood/palm_tree/palm_log.png"
     },
     {
@@ -3372,6 +3393,12 @@
     },
     {
       "path": "textures/blocks/wood/palm_tree/palm_log_stair.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/shelf/shelf.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/shelf/shelf_powered.png"
     },
     {
       "path": "textures/blocks/wood/palm_tree/trapdoor/trapdoor.png"

@@ -1,0 +1,178 @@
+import { Block, Container, ItemStack } from '@minecraft/server';
+import { SLOT_COUNT } from './constants';
+import { getState } from './shelfGeometry';
+import { getSlotItem, setSlotItem } from './shelfDisplay';
+
+/**
+ * Funis com a prateleira, como no vanilla:
+ *   - funil apontando para a prateleira (em cima ou dos lados) -> coloca itens nela
+ *   - funil embaixo da prateleira                              -> tira itens dela
+ * Funil travado por redstone (toggle_bit) é ignorado.
+ * O destino recebe antes de a origem perder o item, no mesmo tick: nada duplica.
+ */
+const HOPPER_ID = 'minecraft:hopper';
+
+/** facing_direction do funil -> deslocamento para onde ele aponta. */
+const HOPPER_FACING: Record<number, { x: number; y: number; z: number }> = {
+  0: { x: 0, y: -1, z: 0 },
+  2: { x: 0, y: 0, z: -1 },
+  3: { x: 0, y: 0, z: 1 },
+  4: { x: -1, y: 0, z: 0 },
+  5: { x: 1, y: 0, z: 0 },
+};
+
+/** Vizinhos que podem empurrar itens para dentro (em cima e lados). */
+const INPUT_SIDES = [
+  { x: 0, y: 1, z: 0 },
+  { x: 0, y: 0, z: -1 },
+  { x: 0, y: 0, z: 1 },
+  { x: -1, y: 0, z: 0 },
+  { x: 1, y: 0, z: 0 },
+];
+
+function neighbor(
+  block: Block,
+  x: number,
+  y: number,
+  z: number,
+): Block | undefined {
+  try {
+    return block.offset({ x, y, z });
+  } catch {
+    return undefined;
+  }
+}
+
+/** Container do funil, se for um funil destravado. */
+function hopperContainer(block: Block | undefined): Container | undefined {
+  if (block?.typeId !== HOPPER_ID) return undefined;
+  if (getState(block.permutation, 'toggle_bit') === true) return undefined;
+  return block.getComponent('minecraft:inventory')?.container;
+}
+
+/** Coloca até `want` itens iguais a `stack` na prateleira (completa pilhas, depois slots vazios). */
+function insertIntoShelf(shelf: Block, stack: ItemStack, want: number): number {
+  let left = want;
+
+  for (let slot = 0; slot < SLOT_COUNT && left > 0; slot++) {
+    const cur = getSlotItem(shelf, slot);
+    if (!cur || cur.amount >= cur.maxAmount || !cur.isStackableWith(stack))
+      continue;
+    const n = Math.min(cur.maxAmount - cur.amount, left);
+    cur.amount += n;
+    setSlotItem(shelf, slot, cur);
+    left -= n;
+  }
+
+  for (let slot = 0; slot < SLOT_COUNT && left > 0; slot++) {
+    if (getSlotItem(shelf, slot)) continue;
+    const put = stack.clone();
+    put.amount = Math.min(left, stack.maxAmount);
+    setSlotItem(shelf, slot, put);
+    left -= put.amount;
+  }
+
+  return want - left;
+}
+
+
+function insertIntoContainer(
+  container: Container,
+  stack: ItemStack,
+  want: number,
+): number {
+  let left = want;
+
+  for (let i = 0; i < container.size && left > 0; i++) {
+    const cur = container.getItem(i);
+    if (!cur || cur.amount >= cur.maxAmount || !cur.isStackableWith(stack))
+      continue;
+    const n = Math.min(cur.maxAmount - cur.amount, left);
+    cur.amount += n;
+    container.setItem(i, cur);
+    left -= n;
+  }
+
+  for (let i = 0; i < container.size && left > 0; i++) {
+    if (container.getItem(i)) continue;
+    const put = stack.clone();
+    put.amount = Math.min(left, stack.maxAmount);
+    container.setItem(i, put);
+    left -= put.amount;
+  }
+
+  return want - left;
+}
+
+
+function pushFromHopper(hopper: Container, shelf: Block, max: number): boolean {
+  for (let i = 0; i < hopper.size; i++) {
+    const stack = hopper.getItem(i);
+    if (!stack) continue;
+    const moved = insertIntoShelf(shelf, stack, Math.min(max, stack.amount));
+    if (moved === 0) continue;
+
+    if (moved >= stack.amount) {
+      hopper.setItem(i, undefined);
+    } else {
+      stack.amount -= moved;
+      hopper.setItem(i, stack);
+    }
+    return true;
+  }
+  return false;
+}
+
+
+function pullIntoHopper(shelf: Block, hopper: Container, max: number): boolean {
+  for (let slot = 0; slot < SLOT_COUNT; slot++) {
+    const stack = getSlotItem(shelf, slot);
+    if (!stack) continue;
+    const moved = insertIntoContainer(
+      hopper,
+      stack,
+      Math.min(max, stack.amount),
+    );
+    if (moved === 0) continue;
+
+    if (moved >= stack.amount) {
+      setSlotItem(shelf, slot, undefined);
+    } else {
+      stack.amount -= moved;
+      setSlotItem(shelf, slot, stack);
+    }
+    return true;
+  }
+  return false;
+}
+
+
+export function runHoppers(shelf: Block, amount: number): boolean {
+  let changed = false;
+
+
+  for (const side of INPUT_SIDES) {
+    const block = neighbor(shelf, side.x, side.y, side.z);
+    const container = hopperContainer(block);
+    if (!block || !container) continue;
+
+    const facing =
+      HOPPER_FACING[Number(getState(block.permutation, 'facing_direction'))];
+
+    if (
+      !facing ||
+      facing.x !== -side.x ||
+      facing.y !== -side.y ||
+      facing.z !== -side.z
+    )
+      continue;
+
+    if (pushFromHopper(container, shelf, amount)) changed = true;
+  }
+
+
+  const below = hopperContainer(neighbor(shelf, 0, -1, 0));
+  if (below && pullIntoHopper(shelf, below, amount)) changed = true;
+
+  return changed;
+}

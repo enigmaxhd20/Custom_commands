@@ -1,0 +1,18 @@
+{
+    "format_version": "1.8.0",
+    "animations": {
+        "animation.bs_shelf_item.pose": {
+            "loop": true,
+            "bones": {
+                "root": {
+                    "rotation": [0, "q.property('bs:facing') * 90", 0]
+                },
+                "rightItem": {
+                    "position": [0, 0, 0],
+                    "rotation": [0, 0, 0],
+                    "scale": 0.75
+                }
+            }
+        }
+    }
+}

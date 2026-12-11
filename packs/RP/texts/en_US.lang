@@ -342,10 +342,15 @@ tile.bs:cpane_purple.name=Purple Stained Glass Pane
 tile.bs:cpane_magenta.name=Magenta Stained Glass Pane
 tile.bs:cpane_pink.name=Pink Stained Glass Pane
 tile.bs:palm_door.name=Palm Door
+tile.bs:palm_trapdoor.name=Palm Trapdoor
+tile.bs:palm_fence_gate.name=Palm Fence Gate
 ## =============================================================================
 ## ITEMS & CONSUMABLES
 ## =============================================================================
 ## Palm Tree Items
+item.palm_fence_gate=Palm Fence Gate
+item.spawn_egg.entity.bs:chest_visual.name=Chest Visual Spawn Egg
+item.spawn_egg.entity.bs:duck_egg_projectile.name=Duck Egg Projectile Spawn Egg
 item.bs:palm_log=Palm Log
 item.bs:palm_log_fence=Palm Log Fence
 item.bs:palm_log_slab=Palm Log Slab
@@ -358,7 +363,10 @@ item.bs:stripped_palm_log=Stripped Palm Log
 item.bs:stripped_palm_log_stair=Stripped Palm Log Stair
 item.bs:stripped_palm_log_fence=Stripped Palm Log Fence
 item.bs:stripped_palm_log_slab=Stripped Palm Log Slab
-
+item.bs:dry_palm_leaves=Dry Palm Leaves
+item.bs:palm_door=Palm Door
+item.bs:palm_leaves=Palm Leaves
+item.bs:palm_trapdoor=Palm Trapdoor
 ## =============================================================================
 ## Crops
 ## =============================================================================

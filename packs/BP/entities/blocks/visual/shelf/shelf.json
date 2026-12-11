@@ -1,0 +1,37 @@
+{
+  "format_version": "1.27.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "bs:shelf_item",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "bs:facing": {
+          "type": "int",
+          "range": [0, 3],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": { "family": ["bs_shelf_item", "inanimate"] },
+      "minecraft:inventory": { "inventory_size": 1, "private": true },
+      "minecraft:equipment": { "table": "loot_tables/empty.json" },
+      "minecraft:equippable": {
+        "slots": [{ "slot": 0 }]
+      },
+      "minecraft:collision_box": { "width": 0.0001, "height": 0.0001 },
+      "minecraft:physics": { "has_gravity": false, "has_collision": false },
+      "minecraft:damage_sensor": {
+        "triggers": { "cause": "all", "deals_damage": "no" }
+      },
+      "minecraft:knockback_resistance": { "value": 1 },
+      "minecraft:breathable": { "breathes_air": true, "breathes_water": true },
+      "minecraft:body_rotation_blocked": {},
+      "minecraft:fire_immune": {},
+      "minecraft:persistent": {},
+      "minecraft:health": { "value": 1, "max": 1 }
+    }
+  }
+}

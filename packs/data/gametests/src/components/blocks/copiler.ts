@@ -1,4 +1,4 @@
 import './glass/copiler';
-import './entity/copiler';
+import './container/copiler';
 import './plants/main';
 import './doors/door'

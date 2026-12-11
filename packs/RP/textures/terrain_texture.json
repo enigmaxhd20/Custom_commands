@@ -2019,15 +2019,26 @@
     "bs_chest_item": {
       "textures": "textures/entity/chest/palm_chest/small_0"
     },
-    "bs_portal": { "textures": "textures/blocks/portal/pale_florest/bs_portal" },
+    "bs_portal": {
+      "textures": "textures/blocks/portal/pale_florest/bs_portal"
+    },
     "bs_palm_door_top": {
-      "textures":  "textures/blocks/wood/palm_tree/door/door_top"
+      "textures": "textures/blocks/wood/palm_tree/door/door_top"
     },
     "bs_palm_door_bottom": {
-      "textures":  "textures/blocks/wood/palm_tree/door/door_bottom"
+      "textures": "textures/blocks/wood/palm_tree/door/door_bottom"
     },
     "bs_palm_trapdoor": {
       "textures": "textures/blocks/wood/palm_tree/trapdoor/trapdoor"
+    },
+    "bs_palm_fencegate": {
+      "textures": "textures/blocks/wood/palm_tree/fenceGate/fenceGate"
+    },
+    "bs_palm_shelf": {
+      "textures": "textures/blocks/wood/palm_tree/shelf/shelf"
+    },
+    "bs_palm_shelf_powered": {
+      "textures": "textures/blocks/wood/palm_tree/shelf/shelf_powered"
     }
   }
 }
