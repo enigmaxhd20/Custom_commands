@@ -1,6 +1,10 @@
 {
   "entity_sounds": {
     "entities": {
+      "bs:shelf_item": {
+        "volume": 0,
+        "pitch": 1
+      },
       "bs:bouldering_zombie": {
         "events": {
           "ambient": "mob.zombie.say",

@@ -39,7 +39,7 @@
           "min": [
             0,
             0,
-            12
+            11
           ],
           "max": [
             16,
@@ -52,12 +52,12 @@
         "origin": [
           -8,
           0,
-          4
+          3
         ],
         "size": [
           16,
           16,
-          4
+          5
         ]
       },
       "minecraft:block_entity": {
@@ -66,7 +66,34 @@
       "bs:shelf_logic": {
         "hoppers": true,
         "hopper_amount": 1,
-        "comparator": true
+        "comparator": true,
+        "item_height": 0.5,
+        "item_depth": -0.18,
+        "mirror_slots": false,
+        "item_spacing": 5,
+        "item_scale": 0.62,
+        "item_rotation": [
+          -14,
+          -136,
+          -5
+        ],
+        "item_offset": [
+          -2.8,
+          0.4,
+          -1.6
+        ],
+        "flat_item_depth": -0.1,
+        "flat_item_scale": 0.6,
+        "flat_item_rotation": [
+          0,
+          89,
+          0
+        ],
+        "flat_item_offset": [
+          0,
+          0,
+          -0.4
+        ]
       },
       "minecraft:tick": {
         "interval_range": [

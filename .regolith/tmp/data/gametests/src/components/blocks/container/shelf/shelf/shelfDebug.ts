@@ -11,6 +11,10 @@ import {
   world,
 } from '@minecraft/server';
 import { DISPLAY_ID, FACING_PROPERTY } from './constants';
+import { parseDisplayTag } from './shelfGeometry';
+import { ItemPose, applyPose, loadPose, savePose } from './shelfPose';
+import { loadItem } from './shelfStorage';
+import { registerShelfMenu } from './shelfMenu';
 
 /** Debug output is OFF by default. Toggle it with /bs:shelfdebug. */
 let debugEnabled = false;
@@ -24,12 +28,18 @@ export function debugLog(message: string): void {
   world.sendMessage(text);
 }
 
-/** One-line description of a display entity: stored item, hand item, position, facing. */
+/** One-line description of a display entity: stored item (script storage), hand item, position, facing. */
 export function describeDisplay(entity: Entity): string {
-  let stored = 'no inventory component';
+  let stored = 'no slot tag';
   try {
-    const container = entity.getComponent('minecraft:inventory')?.container;
-    if (container) stored = container.getItem(0)?.typeId ?? 'empty';
+    const info = entity
+      .getTags()
+      .map(parseDisplayTag)
+      .find((t) => t !== undefined);
+    if (info) {
+      const item = loadItem(entity.dimension, info.location, info.slot);
+      stored = item ? `${item.typeId} x${item.amount}` : 'empty';
+    }
   } catch (e) {
     stored = `error: ${e}`;
   }
@@ -54,16 +64,22 @@ export function describeDisplay(entity: Entity): string {
   const { x, y, z } = entity.location;
   return (
     `id=${entity.id} pos=${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)} ` +
-    `inventory=${stored} mainhand=${hand} facing=${String(facing)}`
+    `stored=${stored} mainhand=${hand} facing=${String(facing)}`
   );
 }
+
+const DIMENSIONS = ['overworld', 'nether', 'the_end'];
 
 /**
  * Registers the debug commands. Call inside system.beforeEvents.startup:
  *   /bs:shelfdebug [true|false]  toggles (or sets) debug output
  *   /bs:shelfinspect             prints every display entity within 6 blocks
+ *   /bs:shelfpose rx ry rz [scale] [px] [py] [pz]
+ *                                adjusts the item pose live on every loaded display
+ *                                (rotation in degrees, offset in pixels); saved in the world
  */
 export function registerShelfCommands(registry: CustomCommandRegistry): void {
+  registerShelfMenu(registry);
   registry.registerCommand(
     {
       name: 'bs:shelfdebug',
@@ -78,6 +94,68 @@ export function registerShelfCommands(registry: CustomCommandRegistry): void {
       return {
         status: CustomCommandStatus.Success,
         message: `Shelf debug ${debugEnabled ? 'enabled' : 'disabled'}.`,
+      };
+    },
+  );
+
+  registry.registerCommand(
+    {
+      name: 'bs:shelfpose',
+      description:
+        'Adjust the pose of the shelf items live (rotation in degrees, offset in pixels).',
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      mandatoryParameters: [
+        { type: CustomCommandParamType.Float, name: 'rotX' },
+        { type: CustomCommandParamType.Float, name: 'rotY' },
+        { type: CustomCommandParamType.Float, name: 'rotZ' },
+      ],
+      optionalParameters: [
+        { type: CustomCommandParamType.Float, name: 'scale' },
+        { type: CustomCommandParamType.Float, name: 'posX' },
+        { type: CustomCommandParamType.Float, name: 'posY' },
+        { type: CustomCommandParamType.Float, name: 'posZ' },
+      ],
+    },
+    (
+      _origin: CustomCommandOrigin,
+      rx: number,
+      ry: number,
+      rz: number,
+      scale?: number,
+      px?: number,
+      py?: number,
+      pz?: number,
+    ) => {
+      system.run(() => {
+        const cur = loadPose();
+        const adj = {
+          rx,
+          ry,
+          rz,
+          scale: scale ?? cur.block.scale,
+          px: px ?? cur.block.px,
+          py: py ?? cur.block.py,
+          pz: pz ?? cur.block.pz,
+        };
+        const pose: ItemPose = { ...cur, block: { ...adj }, flat: { ...adj } };
+        savePose(pose);
+
+        let count = 0;
+        for (const id of DIMENSIONS) {
+          for (const entity of world
+            .getDimension(id)
+            .getEntities({ type: DISPLAY_ID })) {
+            applyPose(entity, pose);
+            count++;
+          }
+        }
+        world.sendMessage(
+          `§b[shelf-pose]§r rot=${adj.rx},${adj.ry},${adj.rz} scale=${adj.scale} pos=${adj.px},${adj.py},${adj.pz} (${count} itens)`,
+        );
+      });
+      return {
+        status: CustomCommandStatus.Success,
+        message: 'Applying pose...',
       };
     },
   );

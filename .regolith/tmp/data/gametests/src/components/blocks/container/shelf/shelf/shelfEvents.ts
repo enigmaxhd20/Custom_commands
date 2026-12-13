@@ -4,16 +4,12 @@ import {
   system,
   world,
 } from '@minecraft/server';
-import {
-  DISPLAY_ID,
-  FACING_PROPERTY,
-  SHELF_COMPONENT_ID,
-  isShelfId,
-} from './constants';
-import { dropAllDisplays, dropDisplay } from './shelfDisplay';
-import { facingIndex, getFacing, parseDisplayTag } from './shelfGeometry';
+import { DISPLAY_ID, SHELF_COMPONENT_ID, isShelfId } from './constants';
+import { dropAllDisplays, dropOrphan } from './shelfDisplay';
+import { parseDisplayTag } from './shelfGeometry';
 import { shelfComponent } from './shelfComponent';
 import { registerShelfCommands } from './shelfDebug';
+import { applyPose } from './shelfPose';
 
 export { registerShelfCommands };
 
@@ -46,6 +42,30 @@ export function startShelfEvents(): void {
     },
   );
 
+  // varredura: remove entidades de exibição cuja prateleira sumiu por qualquer motivo
+  // (quebrada, pistão, /setblock, /fill, fogo...) e dropa o item que estava guardado
+  system.runInterval(() => {
+    for (const id of ['overworld', 'nether', 'the_end']) {
+      for (const entity of world
+        .getDimension(id)
+        .getEntities({ type: DISPLAY_ID })) {
+        if (!entity.isValid) continue;
+        const info = entity
+          .getTags()
+          .map(parseDisplayTag)
+          .find((t) => t !== undefined);
+        if (!info) {
+          entity.remove();
+          continue;
+        }
+        const block = entity.dimension.getBlock(info.location);
+        if (block && !isShelfId(block.typeId)) {
+          dropOrphan(entity, info.location, info.slot);
+        }
+      }
+    }
+  }, 20);
+
   world.afterEvents.entityLoad.subscribe(({ entity }) => {
     if (!entity.isValid || entity.typeId !== DISPLAY_ID) return;
 
@@ -59,17 +79,16 @@ export function startShelfEvents(): void {
     }
 
     const block = entity.dimension.getBlock(info.location);
-    if (block && isShelfId(block.typeId)) {
-      // fix the rotation of old entities (created before the bs:facing property)
-      const index = facingIndex(getFacing(block.permutation));
-      if (entity.getProperty(FACING_PROPERTY) !== index)
-        entity.setProperty(FACING_PROPERTY, index);
+    if (!block) return; // chunk not loaded yet: decide later
+
+    if (isShelfId(block.typeId)) {
+      // slot, direção e pose da entidade (propriedades lidas pela animação)
+      applyPose(entity);
       return;
     }
 
-    // the shelf is gone (/setblock, /fill, fire...): drop the item and remove the entity
-    const { x, y, z } = info.location;
-    dropDisplay(entity, { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
+    // the shelf is gone (/setblock, /fill, fire...): drop the stored item and remove the entity
+    dropOrphan(entity, info.location, info.slot);
   });
 }
 

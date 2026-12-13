@@ -18,25 +18,36 @@ import {
   SOUND_REMOVE,
   isShelfId,
 } from './constants';
-import { readConfig } from './shelfConfing'
+import { placementOf, readConfig } from './shelfConfing';
 import { updateComparator } from './shelfComparator';
 import { runHoppers } from './shelfHopper';
 import {
   Facing,
+  ItemPlacement,
   LEFT,
   getFacing,
   isPowered,
   slotFromFace,
   withState,
 } from './shelfGeometry';
-import { dropAllDisplays, getSlotItem, setSlotItem } from './shelfDisplay';
+import {
+  dropAllDisplays,
+  getSlotItem,
+  restoreDisplays,
+  setSlotItem,
+} from './shelfDisplay';
 
 function getPlayerContainer(player: Player): Container | undefined {
   return player.getComponent('minecraft:inventory')?.container;
 }
 
 /** Clique normal: troca o item da mão com o item do slot clicado. */
-function swapSingle(block: Block, player: Player, slot: number): boolean {
+function swapSingle(
+  block: Block,
+  player: Player,
+  slot: number,
+  placement: ItemPlacement,
+): boolean {
   const container = getPlayerContainer(player);
   if (!container) return false;
 
@@ -45,7 +56,8 @@ function swapSingle(block: Block, player: Player, slot: number): boolean {
   const stored = getSlotItem(block, slot);
   if (!held && !stored) return false;
 
-  setSlotItem(block, slot, held);
+  // se a prateleira não conseguiu guardar o item, ele continua com o jogador (nada some nem duplica)
+  if (!setSlotItem(block, slot, held, placement)) return false;
   container.setItem(handSlot, stored);
 
   block.dimension.playSound(held ? SOUND_ADD : SOUND_REMOVE, block.center());
@@ -130,7 +142,12 @@ function collectRow(block: Block, facing: Facing): Block[] {
  * Clique com a prateleira energizada: troca todos os itens da fileira com a hotbar.
  * Prateleira k (da esquerda), slot j  <->  hotbar 3k + j.
  */
-function swapRow(block: Block, player: Player, facing: Facing): Block[] {
+function swapRow(
+  block: Block,
+  player: Player,
+  facing: Facing,
+  placement: ItemPlacement,
+): Block[] {
   const container = getPlayerContainer(player);
   if (!container) return [];
 
@@ -146,7 +163,7 @@ function swapRow(block: Block, player: Player, facing: Facing): Block[] {
       const fromShelf = getSlotItem(shelf, j);
       if (!fromPlayer && !fromShelf) continue;
 
-      setSlotItem(shelf, j, fromPlayer);
+      if (!setSlotItem(shelf, j, fromPlayer, placement)) continue;
       container.setItem(hotbarSlot, fromShelf);
       changed = true;
     }
@@ -167,11 +184,14 @@ export const shelfComponent: BlockCustomComponent = {
     if (face.toLowerCase() !== facing) return; // só a frente da prateleira
 
     const cfg = readConfig(args);
+    const placement = placementOf(cfg);
     if (isPowered(block.permutation)) {
       // as vizinhas da fileira também mudaram: atualiza o comparador de todas
-      for (const shelf of swapRow(block, player, facing))
+      for (const shelf of swapRow(block, player, facing, placement))
         updateComparator(shelf, cfg.comparator);
-    } else if (swapSingle(block, player, slotFromFace(facing, faceLocation))) {
+    } else if (
+      swapSingle(block, player, slotFromFace(facing, faceLocation), placement)
+    ) {
       updateComparator(block, cfg.comparator);
     }
   },
@@ -180,16 +200,21 @@ export const shelfComponent: BlockCustomComponent = {
   onTick({ block }: BlockComponentTickEvent, args: CustomComponentParameters) {
     const powered = measurePower(block) > 0;
     if (isPowered(block.permutation) !== powered) {
-      block.setPermutation(withState(block.permutation, POWERED_STATE, powered));
+      block.setPermutation(
+        withState(block.permutation, POWERED_STATE, powered),
+      );
     }
     const cfg = readConfig(args);
-    if (cfg.hoppers) runHoppers(block, cfg.hopper_amount);
+    const placement = placementOf(cfg);
+    // recria a entidade visual se ela sumiu (os itens estão guardados por script)
+    restoreDisplays(block, placement);
+    if (cfg.hoppers) runHoppers(block, cfg.hopper_amount, placement);
     // também roda sem mudança de itens: detecta comparador colocado/removido ao lado
     updateComparator(block, cfg.comparator);
   },
 
   onPlayerBreak({ block, dimension }: BlockComponentPlayerBreakEvent) {
-    // o block entity já foi removido aqui; as entidades são achadas pela tag
+    // os itens estão guardados por script (chave = dimensão + posição), então ainda dá para dropar
     dropAllDisplays(dimension, block.location);
   },
 };

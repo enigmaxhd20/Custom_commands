@@ -15,6 +15,50 @@ interface Vec2 {
   z: number;
 }
 
+/** Onde o item fica dentro do bloco (vem dos parâmetros do componente). */
+export interface ItemPlacement {
+  /** Altura do item (0 = chão do bloco, 1 = topo). */
+  height: number;
+  /** Distância do centro do bloco, na direção da frente (negativo = fundo). */
+  depth: number;
+  /** Inverte esquerda/direita na posição dos itens (parâmetro mirror_slots). */
+  mirror: boolean;
+  /** Distância entre o centro de um slot e o do vizinho, em pixels do modelo (16 = 1 bloco). */
+  spacing: number;
+  /** Tamanho do item (1 = tamanho de mão). */
+  scale: number;
+  /** Rotação do item em graus [x, y, z]. */
+  rotation: [number, number, number];
+  /** Deslocamento fino do item [x, y, z] em pixels do modelo. */
+  offset: [number, number, number];
+  /** Itens planos (sprites: espada, porta, graveto...) se comportam diferente dos blocos 3D. */
+  flat: FlatPlacement;
+}
+
+/** Posição própria dos itens planos (não são blocos). */
+export interface FlatPlacement {
+  depth: number;
+  scale: number;
+  rotation: [number, number, number];
+  offset: [number, number, number];
+}
+
+export const DEFAULT_PLACEMENT: ItemPlacement = {
+  height: ITEM_HEIGHT,
+  depth: ITEM_FRONT_OFFSET,
+  mirror: false,
+  spacing: 5,
+  scale: 0.62,
+  rotation: [-14, -136, -5],
+  offset: [-2.8, 0.4, -1.6],
+  flat: {
+    depth: -0.1,
+    scale: 0.6,
+    rotation: [0, 89, 0],
+    offset: [0, 0, -0.4],
+  },
+};
+
 /** Direção para onde a frente da prateleira aponta. */
 const FRONT: Record<Facing, Vec2> = {
   north: { x: 0, z: -1 },
@@ -79,21 +123,23 @@ export function slotFromFace(facing: Facing, faceLocation: Vector3): number {
   return Math.min(SLOT_COUNT - 1, Math.max(0, Math.floor(u * SLOT_COUNT)));
 }
 
-/** Posição no mundo onde a entidade de exibição do slot fica. */
+/** Posição no mundo onde a entidade de exibição do slot fica (centralizada no slot). */
 export function slotWorldPosition(
   blockLoc: Vector3,
   facing: Facing,
   slot: number,
+  placement: ItemPlacement = DEFAULT_PLACEMENT,
 ): Vector3 {
   const left = LEFT[facing];
   const front = FRONT[facing];
   // distância do centro do bloco até o centro do slot, no eixo lateral
-  const lateral = 0.5 - (slot + 0.5) / SLOT_COUNT; // +1/3, 0, -1/3
+  const side = placement.mirror ? -1 : 1;
+  const lateral = side * (0.5 - (slot + 0.5) / SLOT_COUNT); // +1/3, 0, -1/3
 
   return {
-    x: blockLoc.x + 0.5 + left.x * lateral + front.x * ITEM_FRONT_OFFSET,
-    y: blockLoc.y + ITEM_HEIGHT,
-    z: blockLoc.z + 0.5 + left.z * lateral + front.z * ITEM_FRONT_OFFSET,
+    x: blockLoc.x + 0.5 + left.x * lateral + front.x * placement.depth,
+    y: blockLoc.y + placement.height,
+    z: blockLoc.z + 0.5 + left.z * lateral + front.z * placement.depth,
   };
 }
 
@@ -113,4 +159,13 @@ export function parseDisplayTag(
     location: { x: Number(m[1]), y: Number(m[2]), z: Number(m[3]) },
     slot: Number(m[4]),
   };
+}
+
+/**
+ * Onde a entidade de exibição fica: no centro do bloco, no chão, com rotação 0.
+ * A posição do item dentro do bloco (slot, altura, profundidade) é feita pela
+ * ANIMAÇÃO do cliente, a partir das propriedades da entidade.
+ */
+export function displayOrigin(blockLoc: Vector3): Vector3 {
+  return { x: blockLoc.x + 0.5, y: blockLoc.y, z: blockLoc.z + 0.5 };
 }

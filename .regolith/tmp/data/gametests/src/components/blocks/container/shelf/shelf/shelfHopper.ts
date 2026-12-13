@@ -1,6 +1,6 @@
 import { Block, Container, ItemStack } from '@minecraft/server';
 import { SLOT_COUNT } from './constants';
-import { getState } from './shelfGeometry';
+import { DEFAULT_PLACEMENT, ItemPlacement, getState } from './shelfGeometry';
 import { getSlotItem, setSlotItem } from './shelfDisplay';
 
 /**
@@ -51,7 +51,12 @@ function hopperContainer(block: Block | undefined): Container | undefined {
 }
 
 /** Coloca até `want` itens iguais a `stack` na prateleira (completa pilhas, depois slots vazios). */
-function insertIntoShelf(shelf: Block, stack: ItemStack, want: number): number {
+function insertIntoShelf(
+  shelf: Block,
+  stack: ItemStack,
+  want: number,
+  placement: ItemPlacement,
+): number {
   let left = want;
 
   for (let slot = 0; slot < SLOT_COUNT && left > 0; slot++) {
@@ -60,7 +65,7 @@ function insertIntoShelf(shelf: Block, stack: ItemStack, want: number): number {
       continue;
     const n = Math.min(cur.maxAmount - cur.amount, left);
     cur.amount += n;
-    setSlotItem(shelf, slot, cur);
+    if (!setSlotItem(shelf, slot, cur, placement)) return want - left;
     left -= n;
   }
 
@@ -68,13 +73,12 @@ function insertIntoShelf(shelf: Block, stack: ItemStack, want: number): number {
     if (getSlotItem(shelf, slot)) continue;
     const put = stack.clone();
     put.amount = Math.min(left, stack.maxAmount);
-    setSlotItem(shelf, slot, put);
+    if (!setSlotItem(shelf, slot, put, placement)) return want - left;
     left -= put.amount;
   }
 
   return want - left;
 }
-
 
 function insertIntoContainer(
   container: Container,
@@ -104,12 +108,21 @@ function insertIntoContainer(
   return want - left;
 }
 
-
-function pushFromHopper(hopper: Container, shelf: Block, max: number): boolean {
+function pushFromHopper(
+  hopper: Container,
+  shelf: Block,
+  max: number,
+  placement: ItemPlacement,
+): boolean {
   for (let i = 0; i < hopper.size; i++) {
     const stack = hopper.getItem(i);
     if (!stack) continue;
-    const moved = insertIntoShelf(shelf, stack, Math.min(max, stack.amount));
+    const moved = insertIntoShelf(
+      shelf,
+      stack,
+      Math.min(max, stack.amount),
+      placement,
+    );
     if (moved === 0) continue;
 
     if (moved >= stack.amount) {
@@ -123,8 +136,12 @@ function pushFromHopper(hopper: Container, shelf: Block, max: number): boolean {
   return false;
 }
 
-
-function pullIntoHopper(shelf: Block, hopper: Container, max: number): boolean {
+function pullIntoHopper(
+  shelf: Block,
+  hopper: Container,
+  max: number,
+  placement: ItemPlacement,
+): boolean {
   for (let slot = 0; slot < SLOT_COUNT; slot++) {
     const stack = getSlotItem(shelf, slot);
     if (!stack) continue;
@@ -136,20 +153,22 @@ function pullIntoHopper(shelf: Block, hopper: Container, max: number): boolean {
     if (moved === 0) continue;
 
     if (moved >= stack.amount) {
-      setSlotItem(shelf, slot, undefined);
+      setSlotItem(shelf, slot, undefined, placement);
     } else {
       stack.amount -= moved;
-      setSlotItem(shelf, slot, stack);
+      setSlotItem(shelf, slot, stack, placement);
     }
     return true;
   }
   return false;
 }
 
-
-export function runHoppers(shelf: Block, amount: number): boolean {
+export function runHoppers(
+  shelf: Block,
+  amount: number,
+  placement: ItemPlacement = DEFAULT_PLACEMENT,
+): boolean {
   let changed = false;
-
 
   for (const side of INPUT_SIDES) {
     const block = neighbor(shelf, side.x, side.y, side.z);
@@ -167,12 +186,11 @@ export function runHoppers(shelf: Block, amount: number): boolean {
     )
       continue;
 
-    if (pushFromHopper(container, shelf, amount)) changed = true;
+    if (pushFromHopper(container, shelf, amount, placement)) changed = true;
   }
 
-
   const below = hopperContainer(neighbor(shelf, 0, -1, 0));
-  if (below && pullIntoHopper(shelf, below, amount)) changed = true;
+  if (below && pullIntoHopper(shelf, below, amount, placement)) changed = true;
 
   return changed;
 }

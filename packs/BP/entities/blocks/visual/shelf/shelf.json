@@ -11,12 +11,77 @@
           "range": [0, 3],
           "default": 0,
           "client_sync": true
+        },
+        "bs:slot": {
+          "type": "int",
+          "range": [0, 2],
+          "default": 0,
+          "client_sync": true
+        },
+        "bs:spacing": {
+          "type": "float",
+          "range": [-32.0, 32.0],
+          "default": 5.0,
+          "client_sync": true
+        },
+        "bs:base_y": {
+          "type": "float",
+          "range": [-32.0, 32.0],
+          "default": 8.0,
+          "client_sync": true
+        },
+        "bs:base_z": {
+          "type": "float",
+          "range": [-32.0, 32.0],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "bs:rot_x": {
+          "type": "float",
+          "range": [-360.0, 360.0],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "bs:rot_y": {
+          "type": "float",
+          "range": [-360.0, 360.0],
+          "default": 90.0,
+          "client_sync": true
+        },
+        "bs:rot_z": {
+          "type": "float",
+          "range": [-360.0, 360.0],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "bs:item_scale": {
+          "type": "float",
+          "range": [0.05, 4.0],
+          "default": 0.5,
+          "client_sync": true
+        },
+        "bs:pos_x": {
+          "type": "float",
+          "range": [-32.0, 32.0],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "bs:pos_y": {
+          "type": "float",
+          "range": [-32.0, 32.0],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "bs:pos_z": {
+          "type": "float",
+          "range": [-32.0, 32.0],
+          "default": 0.0,
+          "client_sync": true
         }
       }
     },
     "components": {
       "minecraft:type_family": { "family": ["bs_shelf_item", "inanimate"] },
-      "minecraft:inventory": { "inventory_size": 1, "private": true },
       "minecraft:equipment": { "table": "loot_tables/empty.json" },
       "minecraft:equippable": {
         "slots": [{ "slot": 0 }]
