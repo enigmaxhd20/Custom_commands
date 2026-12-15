@@ -41,7 +41,7 @@ function getPlayerContainer(player: Player): Container | undefined {
   return player.getComponent('minecraft:inventory')?.container;
 }
 
-/** Clique normal: troca o item da mão com o item do slot clicado. */
+/** Normal click: swaps the held item with the item in the clicked slot. */
 function swapSingle(
   block: Block,
   player: Player,
@@ -56,7 +56,7 @@ function swapSingle(
   const stored = getSlotItem(block, slot);
   if (!held && !stored) return false;
 
-  // se a prateleira não conseguiu guardar o item, ele continua com o jogador (nada some nem duplica)
+  // if the shelf could not store the item, the player keeps it (nothing vanishes or duplicates)
   if (!setSlotItem(block, slot, held, placement)) return false;
   container.setItem(handSlot, stored);
 
@@ -64,7 +64,7 @@ function swapSingle(
   return true;
 }
 
-/** Vizinha conectável: mesma prateleira, mesma direção e também energizada. */
+/** Connectable neighbor: same shelf, same direction and also powered. */
 function isConnectable(
   block: Block | undefined,
   facing: Facing,
@@ -81,7 +81,7 @@ function safeOffset(block: Block, dx: number, dz: number): Block | undefined {
   try {
     return block.offset({ x: dx, y: 0, z: dz });
   } catch {
-    return undefined; // chunk não carregado
+    return undefined; // chunk not loaded
   }
 }
 
@@ -109,7 +109,7 @@ function measurePower(block: Block): number {
   return max;
 }
 
-/** Monta a fileira de prateleiras energizadas (máx. 3), da esquerda para a direita. */
+/** Builds the row of powered shelves (max 3), left to right. */
 function collectRow(block: Block, facing: Facing): Block[] {
   const left = LEFT[facing];
   const lefts: Block[] = [];
@@ -132,15 +132,15 @@ function collectRow(block: Block, facing: Facing): Block[] {
   const row = [...lefts.reverse(), block, ...rights];
   if (row.length <= MAX_CONNECTED) return row;
 
-  // fileira maior que 3: pega a janela de 3 que contém a prateleira clicada
+  // row longer than 3: take the window of 3 that contains the clicked shelf
   const index = lefts.length;
   const start = Math.min(Math.max(index - 1, 0), row.length - MAX_CONNECTED);
   return row.slice(start, start + MAX_CONNECTED);
 }
 
 /**
- * Clique com a prateleira energizada: troca todos os itens da fileira com a hotbar.
- * Prateleira k (da esquerda), slot j  <->  hotbar 3k + j.
+ * Click on a powered shelf: swaps every item of the row with the hotbar.
+ * Shelf k (from the left), slot j  <->  hotbar 3k + j.
  */
 function swapRow(
   block: Block,
@@ -181,12 +181,13 @@ export const shelfComponent: BlockCustomComponent = {
     if (!player || !faceLocation) return;
 
     const facing = getFacing(block.permutation);
-    if (face.toLowerCase() !== facing) return; // só a frente da prateleira
+    if (face.toLowerCase() !== facing) return; // front of the shelf only
 
     const cfg = readConfig(args);
     const placement = placementOf(cfg);
+
     if (isPowered(block.permutation)) {
-      // as vizinhas da fileira também mudaram: atualiza o comparador de todas
+      // the neighbors in the row changed too: update the comparator of all of them
       for (const shelf of swapRow(block, player, facing, placement))
         updateComparator(shelf, cfg.comparator);
     } else if (
@@ -196,25 +197,23 @@ export const shelfComponent: BlockCustomComponent = {
     }
   },
 
-  /** Ciclo dos funis + checagem de comparador (intervalo = "minecraft:tick" do bloco). */
+  /** Hopper cycle + comparator check (interval = the block's "minecraft:tick"). */
   onTick({ block }: BlockComponentTickEvent, args: CustomComponentParameters) {
     const powered = measurePower(block) > 0;
     if (isPowered(block.permutation) !== powered) {
-      block.setPermutation(
-        withState(block.permutation, POWERED_STATE, powered),
-      );
+      block.setPermutation(withState(block.permutation, POWERED_STATE, powered));
     }
     const cfg = readConfig(args);
     const placement = placementOf(cfg);
-    // recria a entidade visual se ela sumiu (os itens estão guardados por script)
+    // recreate the visual entity if it disappeared (items are stored by script)
     restoreDisplays(block, placement);
     if (cfg.hoppers) runHoppers(block, cfg.hopper_amount, placement);
-    // também roda sem mudança de itens: detecta comparador colocado/removido ao lado
+    // also runs without item changes: detects a comparator placed/removed next to it
     updateComparator(block, cfg.comparator);
   },
 
   onPlayerBreak({ block, dimension }: BlockComponentPlayerBreakEvent) {
-    // os itens estão guardados por script (chave = dimensão + posição), então ainda dá para dropar
+    // items are stored by script (key = dimension + position), so they can still be dropped
     dropAllDisplays(dimension, block.location);
   },
 };

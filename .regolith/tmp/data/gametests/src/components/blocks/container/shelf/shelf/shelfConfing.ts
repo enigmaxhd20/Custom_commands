@@ -3,30 +3,30 @@ import { ITEM_FRONT_OFFSET, ITEM_HEIGHT } from './constants';
 import { DEFAULT_PLACEMENT, ItemPlacement } from './shelfGeometry';
 
 /**
- * Parâmetros do componente no JSON do bloco (a posição do item é definida AQUI):
+ * Component parameters in the block JSON (the item position is defined HERE):
  *
  * "bs:shelf_logic": {
- *     "hoppers": true,        // funis colocam e tiram itens da prateleira
- *     "hopper_amount": 1,     // itens movidos por funil a cada ciclo
- *     "comparator": true,     // emite sinal para comparadores
- *     "item_height": 0.5,     // altura do item no bloco (0 = chão, 1 = topo)
- *     "item_depth": -0.18,    // distância do centro do bloco até o item (negativo = para o fundo)
- *     "item_spacing": 5,      // pixels entre o centro de um slot e o do vizinho (16 = 1 bloco)
- *     "item_scale": 0.62,     // tamanho do item
- *     "item_rotation": [-14, -136, -5], // rotação do item em graus [x, y, z]
- *     "item_offset": [-2.8, 0.4, -1.6], // deslocamento fino [x, y, z] em pixels
- *     "mirror_slots": false,  // inverte esquerda/direita
+ *     "hoppers": true,        // hoppers insert and take items from the shelf
+ *     "hopper_amount": 1,     // items moved per hopper each cycle
+ *     "comparator": true,     // emits a signal for comparators
+ *     "item_height": 0.5,     // item height in the block (0 = floor, 1 = top)
+ *     "item_depth": -0.18,    // distance from the block center to the item (negative = toward the back)
+ *     "item_spacing": 5,      // pixels between the center of a slot and its neighbor (16 = 1 block)
+ *     "item_scale": 0.62,     // item size
+ *     "item_rotation": [-14, -136, -5], // item rotation in degrees [x, y, z]
+ *     "item_offset": [-2.8, 0.4, -1.6], // fine offset [x, y, z] in pixels
+ *     "mirror_slots": false,  // swaps left/right
  *
- *     // itens PLANOS (sprites: espada, porta, graveto...) têm posição própria, porque
- *     // o bloco 3D e o sprite têm profundidades diferentes:
+ *     // FLAT items (sprites: sword, door, stick...) have their own position, because
+ *     // the 3D block and the sprite have different depths:
  *     "flat_item_depth": -0.1,
  *     "flat_item_scale": 0.6,
  *     "flat_item_rotation": [0, 89, 0],
  *     "flat_item_offset": [0, 0, -0.4]
  * }
  *
- * O intervalo do ciclo dos funis é o "minecraft:tick" do bloco (vanilla: 8 ticks).
- * Mudanças nesses valores valem também para os itens já colocados.
+ * The hopper cycle interval is the block's "minecraft:tick" (vanilla: 8 ticks).
+ * Changes to these values also apply to items already placed.
  */
 export interface ShelfConfig {
   hoppers: boolean;
@@ -84,42 +84,17 @@ export function readConfig(
     item_depth: readNumber(p.item_depth, ITEM_FRONT_OFFSET, -0.5, 0.5),
     item_spacing: readNumber(p.item_spacing, DEFAULT_PLACEMENT.spacing, 0, 16),
     item_scale: readNumber(p.item_scale, DEFAULT_PLACEMENT.scale, 0.05, 4),
-    item_rotation: readVec3(
-      p.item_rotation,
-      DEFAULT_PLACEMENT.rotation,
-      -360,
-      360,
-    ),
+    item_rotation: readVec3(p.item_rotation, DEFAULT_PLACEMENT.rotation, -360, 360),
     item_offset: readVec3(p.item_offset, DEFAULT_PLACEMENT.offset, -16, 16),
     mirror_slots: p.mirror_slots === true,
-    flat_item_depth: readNumber(
-      p.flat_item_depth,
-      DEFAULT_PLACEMENT.flat.depth,
-      -0.5,
-      0.5,
-    ),
-    flat_item_scale: readNumber(
-      p.flat_item_scale,
-      DEFAULT_PLACEMENT.flat.scale,
-      0.05,
-      4,
-    ),
-    flat_item_rotation: readVec3(
-      p.flat_item_rotation,
-      DEFAULT_PLACEMENT.flat.rotation,
-      -360,
-      360,
-    ),
-    flat_item_offset: readVec3(
-      p.flat_item_offset,
-      DEFAULT_PLACEMENT.flat.offset,
-      -16,
-      16,
-    ),
+    flat_item_depth: readNumber(p.flat_item_depth, DEFAULT_PLACEMENT.flat.depth, -0.5, 0.5),
+    flat_item_scale: readNumber(p.flat_item_scale, DEFAULT_PLACEMENT.flat.scale, 0.05, 4),
+    flat_item_rotation: readVec3(p.flat_item_rotation, DEFAULT_PLACEMENT.flat.rotation, -360, 360),
+    flat_item_offset: readVec3(p.flat_item_offset, DEFAULT_PLACEMENT.flat.offset, -16, 16),
   };
 }
 
-/** Posição do item vinda da configuração do bloco. */
+/** Item placement coming from the block configuration. */
 export function placementOf(cfg: ShelfConfig): ItemPlacement {
   return {
     height: cfg.item_height,

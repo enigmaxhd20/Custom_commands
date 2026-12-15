@@ -15,27 +15,27 @@ interface Vec2 {
   z: number;
 }
 
-/** Onde o item fica dentro do bloco (vem dos parâmetros do componente). */
+/** Where the item sits inside the block (comes from the component parameters). */
 export interface ItemPlacement {
-  /** Altura do item (0 = chão do bloco, 1 = topo). */
+  /** Item height (0 = block floor, 1 = top). */
   height: number;
-  /** Distância do centro do bloco, na direção da frente (negativo = fundo). */
+  /** Distance from the block center, toward the front (negative = back). */
   depth: number;
-  /** Inverte esquerda/direita na posição dos itens (parâmetro mirror_slots). */
+  /** Swaps left/right in the item positions (mirror_slots parameter). */
   mirror: boolean;
-  /** Distância entre o centro de um slot e o do vizinho, em pixels do modelo (16 = 1 bloco). */
+  /** Distance between the center of a slot and its neighbor, in model pixels (16 = 1 block). */
   spacing: number;
-  /** Tamanho do item (1 = tamanho de mão). */
+  /** Item size (1 = hand size). */
   scale: number;
-  /** Rotação do item em graus [x, y, z]. */
+  /** Item rotation in degrees [x, y, z]. */
   rotation: [number, number, number];
-  /** Deslocamento fino do item [x, y, z] em pixels do modelo. */
+  /** Fine item offset [x, y, z] in model pixels. */
   offset: [number, number, number];
-  /** Itens planos (sprites: espada, porta, graveto...) se comportam diferente dos blocos 3D. */
+  /** Flat items (sprites: sword, door, stick...) behave differently from 3D blocks. */
   flat: FlatPlacement;
 }
 
-/** Posição própria dos itens planos (não são blocos). */
+/** Own placement of flat items (they are not blocks). */
 export interface FlatPlacement {
   depth: number;
   scale: number;
@@ -59,7 +59,7 @@ export const DEFAULT_PLACEMENT: ItemPlacement = {
   },
 };
 
-/** Direção para onde a frente da prateleira aponta. */
+/** Direction the front of the shelf points to. */
 const FRONT: Record<Facing, Vec2> = {
   north: { x: 0, z: -1 },
   south: { x: 0, z: 1 },
@@ -67,7 +67,7 @@ const FRONT: Record<Facing, Vec2> = {
   west: { x: -1, z: 0 },
 };
 
-/** "Esquerda" de quem está olhando para a frente da prateleira. */
+/** "Left" for someone looking at the front of the shelf. */
 export const LEFT: Record<Facing, Vec2> = {
   north: { x: 1, z: 0 },
   south: { x: -1, z: 0 },
@@ -76,8 +76,8 @@ export const LEFT: Record<Facing, Vec2> = {
 };
 
 /**
- * Valor da propriedade bs:facing da entidade de exibição.
- * A animação gira o modelo em (valor * 90) graus: south 0°, west 90°, north 180°, east 270°.
+ * Value of the bs:facing property of the display entity.
+ * The animation turns the model by (value * 90) degrees: south 0°, west 90°, north 180°, east 270°.
  */
 const FACING_INDEX: Record<Facing, number> = {
   south: 0,
@@ -86,7 +86,7 @@ const FACING_INDEX: Record<Facing, number> = {
   east: 3,
 };
 
-// estados custom não existem nos tipos do vanilla-data, por isso o "as never"
+// custom states do not exist in the vanilla-data types, hence the "as never"
 export function getState(perm: BlockPermutation, name: string) {
   return perm.getState(name as never) as boolean | number | string | undefined;
 }
@@ -112,8 +112,8 @@ export function facingIndex(facing: Facing): number {
 }
 
 /**
- * Converte o ponto clicado (relativo ao canto do bloco) no índice do slot.
- * 0 = esquerda, 2 = direita, do ponto de vista do jogador.
+ * Converts the clicked point (relative to the block corner) into the slot index.
+ * 0 = left, 2 = right, from the player's point of view.
  */
 export function slotFromFace(facing: Facing, faceLocation: Vector3): number {
   const left = LEFT[facing];
@@ -123,7 +123,7 @@ export function slotFromFace(facing: Facing, faceLocation: Vector3): number {
   return Math.min(SLOT_COUNT - 1, Math.max(0, Math.floor(u * SLOT_COUNT)));
 }
 
-/** Posição no mundo onde a entidade de exibição do slot fica (centralizada no slot). */
+/** World position where the slot's display entity sits (centered on the slot). */
 export function slotWorldPosition(
   blockLoc: Vector3,
   facing: Facing,
@@ -132,7 +132,7 @@ export function slotWorldPosition(
 ): Vector3 {
   const left = LEFT[facing];
   const front = FRONT[facing];
-  // distância do centro do bloco até o centro do slot, no eixo lateral
+  // distance from the block center to the slot center, along the lateral axis
   const side = placement.mirror ? -1 : 1;
   const lateral = side * (0.5 - (slot + 0.5) / SLOT_COUNT); // +1/3, 0, -1/3
 
@@ -143,7 +143,7 @@ export function slotWorldPosition(
   };
 }
 
-/** Tag que liga a entidade a um bloco + slot (funciona mesmo depois do bloco sumir). */
+/** Tag that links the entity to a block + slot (works even after the block is gone). */
 export function displayTag(blockLoc: Vector3, slot: number): string {
   return `bs_shelf:${blockLoc.x}_${blockLoc.y}_${blockLoc.z}_${slot}`;
 }
@@ -162,9 +162,9 @@ export function parseDisplayTag(
 }
 
 /**
- * Onde a entidade de exibição fica: no centro do bloco, no chão, com rotação 0.
- * A posição do item dentro do bloco (slot, altura, profundidade) é feita pela
- * ANIMAÇÃO do cliente, a partir das propriedades da entidade.
+ * Where the display entity sits: at the block center, on the floor, with rotation 0.
+ * The item position inside the block (slot, height, depth) is done by the
+ * client ANIMATION, from the entity properties.
  */
 export function displayOrigin(blockLoc: Vector3): Vector3 {
   return { x: blockLoc.x + 0.5, y: blockLoc.y, z: blockLoc.z + 0.5 };

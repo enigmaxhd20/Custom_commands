@@ -16,20 +16,26 @@ import {
   displayOrigin,
 } from './shelfGeometry';
 import { debugLog, describeDisplay } from './shelfDebug';
-import {
-  ItemKind,
-  applyPose,
-  kindOf,
-  placementChanged,
-  setDisplayItem,
-  setDisplayKind,
-} from './shelfPose';
+import { ItemKind, applyPose, cycleItemKind, placementChanged, syncDisplayItem } from './shelfPose';
 import { loadItem, saveItem } from './shelfStorage';
 
 /**
- * Os itens ficam guardados por script (shelfStorage.ts).
- * A entidade bs:shelf_item é só visual: mostra uma cópia de 1 item na "mão".
+ * Items are stored by script (shelfStorage.ts).
+ * The bs:shelf_item entity is visual only: it shows a copy of 1 item in its "hand".
  */
+
+/**
+ * Runs a step and, if it fails, logs WHICH step failed (the minified bundle log
+ * only says "not a function"). The error is still rethrown.
+ */
+function step<T>(label: string, fn: () => T): T {
+  try {
+    return fn();
+  } catch (e) {
+    console.warn(`[shelf] step "${label}" failed: ${e}`);
+    throw e;
+  }
+}
 
 /** Dynamic properties of the block entity (may not exist, e.g. block already broken). */
 function getBlockProps(block: Block | undefined) {
@@ -101,11 +107,10 @@ function spawnDisplay(
   block: Block,
   slot: number,
   placement: ItemPlacement,
-  kind: ItemKind,
-  itemId: string,
+  item: ItemStack,
 ): Entity {
-  // a entidade fica no centro do bloco com rotação 0; slot, altura, profundidade e giro
-  // são feitos pela animação do cliente a partir das propriedades
+  // the entity stays at the block center with rotation 0; slot, height, depth and turn
+  // are done by the client animation from the properties
   const entity = block.dimension.spawnEntity<typeof DISPLAY_ID>(
     DISPLAY_ID,
     displayOrigin(block.location),
@@ -115,9 +120,8 @@ function spawnDisplay(
   entity.addTag(displayTag(block.location, slot));
   setSlotProp(getBlockProps(block), slot, entity.id);
 
-  setDisplayKind(entity, kind);
-  setDisplayItem(entity, itemId);
-  applyPose(entity, undefined, placement);
+  step('spawn:syncDisplayItem', () => syncDisplayItem(entity, item));
+  step('spawn:applyPose', () => applyPose(entity, undefined, placement));
   return entity;
 }
 
@@ -133,8 +137,8 @@ function syncPosition(
     Math.abs(cur.x - target.x) > 0.001 ||
     Math.abs(cur.y - target.y) > 0.001 ||
     Math.abs(cur.z - target.z) > 0.001;
-  if (moved) display.teleport(target);
-  applyPose(display, undefined, placement);
+  if (moved) step('syncPosition:teleport', () => display.teleport(target));
+  step('syncPosition:applyPose', () => applyPose(display, undefined, placement));
 }
 
 /**
@@ -193,16 +197,14 @@ function syncDisplay(
     return;
   }
 
-  // bloco 3D ou item plano: cada um tem sua própria posição (profundidade, tamanho...)
-  const kind = kindOf(item);
+  // 3D block or flat item: each has its own placement (depth, size...)
   if (display) {
-    setDisplayKind(display, kind);
-    setDisplayItem(display, item.typeId);
-    syncPosition(display, block, placement);
+    step('sync:syncDisplayItem', () => syncDisplayItem(display as Entity, item));
+    step('sync:syncPosition', () => syncPosition(display as Entity, block, placement));
   } else {
-    display = spawnDisplay(block, slot, placement, kind, item.typeId);
+    display = spawnDisplay(block, slot, placement, item);
   }
-  renderHeldItem(display, item);
+  step('sync:renderHeldItem', () => renderHeldItem(display as Entity, item));
 }
 
 /**
@@ -218,11 +220,7 @@ export function setSlotItem(
   placement: ItemPlacement = DEFAULT_PLACEMENT,
 ): boolean {
   if (!saveItem(block.dimension, block.location, slot, item)) return false;
-  debugLog(
-    item
-      ? `slot ${slot} stored: ${item.typeId} x${item.amount}`
-      : `slot ${slot} cleared`,
-  );
+  debugLog(item ? `slot ${slot} stored: ${item.typeId} x${item.amount}` : `slot ${slot} cleared`);
 
   // the item is already safe in storage; a visual failure must not lose it
   try {
@@ -238,13 +236,21 @@ export function restoreDisplays(block: Block, placement: ItemPlacement): void {
   for (let slot = 0; slot < SLOT_COUNT; slot++) {
     const item = getSlotItem(block, slot);
     if (!item) continue;
-    const existing = findDisplay(block.dimension, block.location, slot, block);
-    if (existing) {
-      // parâmetros do bloco mudaram (altura, profundidade, espaçamento...): atualiza a entidade
-      const itemChanged = setDisplayItem(existing, item.typeId);
-      setDisplayKind(existing, kindOf(item));
-      if (itemChanged || placementChanged(existing, placement))
-        applyPose(existing, undefined, placement);
+    try {
+      const existing = step('restore:findDisplay', () =>
+        findDisplay(block.dimension, block.location, slot, block),
+      );
+      if (existing) {
+        // block parameters changed (height, depth, spacing...): update the entity
+        const itemChanged = step('restore:syncDisplayItem', () => syncDisplayItem(existing, item));
+        const placementDiffers = step('restore:placementChanged', () => placementChanged(existing, placement));
+        if (itemChanged || placementDiffers) {
+          step('restore:applyPose', () => applyPose(existing, undefined, placement));
+        }
+        continue;
+      }
+    } catch (e) {
+      console.warn(`[shelf] could not refresh display for slot ${slot}: ${e}`);
       continue;
     }
     try {
@@ -253,6 +259,26 @@ export function restoreDisplays(block: Block, placement: ItemPlacement): void {
       console.warn(`[shelf] could not restore display for slot ${slot}: ${e}`);
     }
   }
+}
+
+/**
+ * Cycles how the item stored in a slot is treated (auto → 3D → flat → auto) and refreshes the
+ * display right away. The mode is saved per item id; other shelves update on their next tick.
+ * Returns the stored item id and the new mode, or undefined if the slot is empty.
+ */
+export function cycleShelfKind(
+  block: Block,
+  slot: number,
+): { typeId: string; kind: ItemKind | undefined } | undefined {
+  const stored = getSlotItem(block, slot);
+  if (!stored) return undefined;
+  const kind = cycleItemKind(stored.typeId);
+  const display = findDisplay(block.dimension, block.location, slot, block);
+  if (display) {
+    step('cycle:syncDisplayItem', () => syncDisplayItem(display, stored));
+    step('cycle:applyPose', () => applyPose(display)); // keeps the placement already stored on the entity
+  }
+  return { typeId: stored.typeId, kind };
 }
 
 /** Removes a display entity; drops an item only if an old-version entity still holds one. */
@@ -286,7 +312,7 @@ export function dropAllDisplays(dimension: Dimension, blockLoc: Vector3): void {
     }
   }
 
-  // limpeza final: qualquer entidade de exibição que sobrou neste bloco (sem tag, tag errada...)
+  // final cleanup: any display entity left at this block (no tag, wrong tag...)
   for (const leftover of dimension.getEntities({
     type: DISPLAY_ID,
     location: { x: center.x, y: blockLoc.y, z: center.z },
@@ -297,11 +323,7 @@ export function dropAllDisplays(dimension: Dimension, blockLoc: Vector3): void {
 }
 
 /** A display whose shelf is gone (/setblock, /fill, fire...): drops what was stored for its slot. */
-export function dropOrphan(
-  entity: Entity,
-  blockLoc: Vector3,
-  slot: number,
-): void {
+export function dropOrphan(entity: Entity, blockLoc: Vector3, slot: number): void {
   const dimension = entity.dimension;
   const center = {
     x: blockLoc.x + 0.5,

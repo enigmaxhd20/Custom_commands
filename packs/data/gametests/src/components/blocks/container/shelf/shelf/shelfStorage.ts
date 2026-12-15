@@ -7,17 +7,17 @@ import {
 } from '@minecraft/server';
 
 /**
- * Armazenamento dos itens da prateleira, feito só por script (a entidade de exibição é apenas visual).
+ * Shelf item storage, done by script only (the display entity is purely visual).
  *
- * Cada slot vira uma dynamic property do MUNDO, com a chave dimensão + posição + slot.
- * O dynamic_properties do block entity não serve aqui: o limite dele é de ~1 KB por bloco
- * e um único item encantado já passa disso.
+ * Each slot becomes a WORLD dynamic property, keyed by dimension + position + slot.
+ * The block entity dynamic_properties do not fit here: their limit is ~1 KB per block
+ * and a single enchanted item already exceeds that.
  *
- * O que é guardado: tipo, quantidade, nome, lore, dano de durabilidade, encantamentos,
- * lock mode e keep_on_death.
- * O que NÃO é guardado (a API de script não permite copiar): conteúdo de shulker box e bundle,
- * efeito de poção, cor de armadura tingida, texto de livro, trim, padrão de bandeira,
- * dados de mapa e dynamic properties do item.
+ * What is stored: type, amount, name, lore, durability damage, enchantments,
+ * lock mode and keep_on_death.
+ * What is NOT stored (the script API cannot copy it): shulker box and bundle contents,
+ * potion effect, dyed armor color, book text, trim, banner pattern,
+ * map data and item dynamic properties.
  */
 interface StoredItem {
   id: string;
@@ -77,14 +77,14 @@ export function deserializeItem(raw: string): ItemStack | undefined {
           try {
             enchantable.addEnchantment({ type: e.id, level: e.lv } as never);
           } catch {
-            // encantamento removido ou incompatível: ignora
+            // enchantment removed or incompatible: ignore
           }
         }
       }
     }
     return item;
   } catch {
-    return undefined; // item removido do jogo ou dado corrompido
+    return undefined; // item removed from the game or corrupted data
   }
 }
 
@@ -101,7 +101,7 @@ export function loadItem(
   return typeof raw === 'string' ? deserializeItem(raw) : undefined;
 }
 
-/** Salva (ou apaga, se item = undefined). Devolve false se não conseguiu gravar. */
+/** Saves (or deletes, if item = undefined). Returns false if it could not write. */
 export function saveItem(
   dimension: Dimension,
   loc: Vector3,

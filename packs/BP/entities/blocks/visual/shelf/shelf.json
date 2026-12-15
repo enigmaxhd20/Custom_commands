@@ -12,6 +12,12 @@
           "default": 0,
           "client_sync": true
         },
+        "bs:yaw": {
+          "type": "float",
+          "range": [-720.0, 720.0],
+          "default": 0.0,
+          "client_sync": true
+        },
         "bs:slot": {
           "type": "int",
           "range": [0, 2],

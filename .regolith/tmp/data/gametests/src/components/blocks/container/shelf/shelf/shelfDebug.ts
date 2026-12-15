@@ -61,10 +61,32 @@ export function describeDisplay(entity: Entity): string {
     facing = `error: ${e}`;
   }
 
+  const prop = (name: string): string => {
+    try {
+      const v = entity.getProperty(name);
+      return typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v);
+    } catch {
+      return '?';
+    }
+  };
+  const dyn = (key: string): string => {
+    try {
+      return String(entity.getDynamicProperty(key) ?? '-');
+    } catch {
+      return '?';
+    }
+  };
+  const shown =
+    `item=${dyn('bs:item_id')} kind=${dyn('bs:kind')} rule=${dyn('bs:rule')} ` +
+    `yaw=${prop('bs:yaw')} slot=${prop('bs:slot')} spacing=${prop('bs:spacing')} ` +
+    `base=(y ${prop('bs:base_y')}, z ${prop('bs:base_z')}) ` +
+    `rot=(${prop('bs:rot_x')}, ${prop('bs:rot_y')}, ${prop('bs:rot_z')}) scale=${prop('bs:item_scale')} ` +
+    `pos=(${prop('bs:pos_x')}, ${prop('bs:pos_y')}, ${prop('bs:pos_z')})`;
+
   const { x, y, z } = entity.location;
   return (
     `id=${entity.id} pos=${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)} ` +
-    `stored=${stored} mainhand=${hand} facing=${String(facing)}`
+    `stored=${stored} mainhand=${hand} facing=${String(facing)} ${shown}`
   );
 }
 
@@ -128,15 +150,7 @@ export function registerShelfCommands(registry: CustomCommandRegistry): void {
     ) => {
       system.run(() => {
         const cur = loadPose();
-        const adj = {
-          rx,
-          ry,
-          rz,
-          scale: scale ?? cur.block.scale,
-          px: px ?? cur.block.px,
-          py: py ?? cur.block.py,
-          pz: pz ?? cur.block.pz,
-        };
+        const adj = { ...cur.block, rx, ry, rz, scale: scale ?? cur.block.scale, px: px ?? cur.block.px, py: py ?? cur.block.py, pz: pz ?? cur.block.pz };
         const pose: ItemPose = { ...cur, block: { ...adj }, flat: { ...adj } };
         savePose(pose);
 
@@ -150,13 +164,10 @@ export function registerShelfCommands(registry: CustomCommandRegistry): void {
           }
         }
         world.sendMessage(
-          `§b[shelf-pose]§r rot=${adj.rx},${adj.ry},${adj.rz} scale=${adj.scale} pos=${adj.px},${adj.py},${adj.pz} (${count} itens)`,
+          `§b[shelf-pose]§r rot=${adj.rx},${adj.ry},${adj.rz} scale=${adj.scale} pos=${adj.px},${adj.py},${adj.pz} (${count} items)`,
         );
       });
-      return {
-        status: CustomCommandStatus.Success,
-        message: 'Applying pose...',
-      };
+      return { status: CustomCommandStatus.Success, message: 'Applying pose...' };
     },
   );
 

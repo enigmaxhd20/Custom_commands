@@ -1,4 +1,4 @@
-import { Entity, ItemStack, BlockTypes, world } from '@minecraft/server';
+import { BlockTypes, Entity, ItemStack, world } from '@minecraft/server';
 import { FACING_PROPERTY, isShelfId } from './constants';
 import {
   DEFAULT_PLACEMENT,
@@ -7,83 +7,88 @@ import {
   getFacing,
   parseDisplayTag,
 } from './shelfGeometry';
+import { matchesFlatPattern, resolveRule } from './shelfItemRules';
 
-/** Deslocamento extra (em pixels do modelo) de um slot específico. */
-export interface SlotOffset {
-  x: number;
-  y: number;
-  z: number;
-}
-
-/** Ajuste fino de um tipo de item (somado ao que o bloco define). */
+/**
+ * Pose adjustment. Rotation = coarse (rx, ry, rz) + fine (rxf, ryf, rzf); scale multiplies;
+ * position in model pixels. All adjustments ADD (scale multiplies) on top of the block base.
+ */
 export interface Adjust {
   rx: number;
   ry: number;
   rz: number;
-  /** Multiplicador do tamanho. */
+  rxf: number;
+  ryf: number;
+  rzf: number;
   scale: number;
   px: number;
   py: number;
   pz: number;
 }
 
+/** Correction for a direction the block may be facing (south, west, north, east). */
+export interface Direction {
+  /** Degrees added to the model turn. */
+  rot: number;
+  /** Offset in pixels (in model space, before turning). */
+  x: number;
+  z: number;
+}
+
 export type ItemKind = 'block' | 'flat';
 
-/** Ajuste de UM item específico (por typeId), somado ao ajuste do tipo (block/flat). */
+/** Adjustment of ONE specific item (by typeId), added to the kind and JSON rule adjustments. */
 export interface ItemOverride {
-  /** Força o tipo. Sem valor = automático. */
   kind?: ItemKind;
   adj: Adjust;
 }
 export type ItemOverrides = Record<string, ItemOverride>;
 
 /**
- * AJUSTE EXTRA da pose, somado ao que o bloco define (parâmetros de bs:shelf_logic).
- * block = itens que são blocos 3D (areia, pedra...); flat = itens planos (espada, porta...).
- * spacing, slots e os "flip" valem para os dois tipos.
+ * Extra adjustment saved in the world. block = 3D items; flat = flat items; slots = per-slot adjustment;
+ * dirs = correction per block direction (indices 0 south, 1 west, 2 north, 3 east).
  */
 export interface ItemPose {
   block: Adjust;
   flat: Adjust;
+  slots: Adjust[];
+  dirs: Direction[];
   spacing: number;
   flipSlots: boolean;
   flipDepth: boolean;
   flipFacing: boolean;
-  slots: SlotOffset[];
-  /** Mostra no chat o que foi modificado ao ajustar (ligado por padrão). */
+  /** Shows in chat what was modified while adjusting (on by default). */
   logChanges: boolean;
 }
 
 export const NEUTRAL_ADJUST: Adjust = {
-  rx: 0,
-  ry: 0,
-  rz: 0,
-  scale: 1,
-  px: 0,
-  py: 0,
-  pz: 0,
+  rx: 0, ry: 0, rz: 0, rxf: 0, ryf: 0, rzf: 0, scale: 1, px: 0, py: 0, pz: 0,
 };
+const neutral = (): Adjust => ({ ...NEUTRAL_ADJUST });
 
 export const DEFAULT_POSE: ItemPose = {
-  block: { ...NEUTRAL_ADJUST },
-  flat: { ...NEUTRAL_ADJUST },
+  block: { rx: 1, ry: 2, rz: 0, rxf: 1.05, ryf: 0.9, rzf: -0.95, scale: 1, px: 0, py: 0, pz: 0 },
+  flat: { rx: -66, ry: 84, rz: 16, rxf: -0.25, ryf: -0.15, rzf: 0.5, scale: 0.82, px: 0.6, py: -3, pz: 2 },
+  slots: [neutral(), neutral(), neutral()],
+  dirs: [
+    { rot: 0, x: 0, z: 0 },
+    { rot: 0, x: 0, z: 0 },
+    { rot: 0, x: 0, z: 0 },
+    { rot: 0, x: 0, z: 0 },
+  ],
   spacing: 0,
   flipSlots: false,
   flipDepth: false,
   flipFacing: false,
-  slots: [
-    { x: 0, y: 0, z: 0 },
-    { x: 0, y: 0, z: 0 },
-    { x: 0, y: 0, z: 0 },
-  ],
   logChanges: true,
 };
 
-const POSE_KEY = 'bs:shelf_pose_v4';
-const OVERRIDES_KEY = 'bs:shelf_item_overrides';
-const ITEM_ID_KEY = 'bs:item_id';
+const POSE_KEY = 'bs:shelf_pose_v6';
+const OVERRIDES_KEY = 'bs:shelf_item_overrides_v2';
 const PLACEMENT_KEY = 'bs:placement';
 const KIND_KEY = 'bs:kind';
+const ITEM_ID_KEY = 'bs:item_id';
+const RULE_KEY = 'bs:rule';
 
 const clamp = (v: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, v));
@@ -91,8 +96,8 @@ const clamp = (v: number, min: number, max: number): number =>
 const warned = new Set<string>();
 
 /**
- * setProperty que nunca derruba o fluxo: se a propriedade não existir na entidade
- * (behavior pack não recarregado ou shelf.json com erro), avisa uma vez no log e segue.
+ * setProperty that never breaks the flow: if the property does not exist on the entity
+ * (behavior pack not reloaded or shelf.json has an error), warns once in the log and carries on.
  */
 export function safeSetProperty(
   entity: Entity,
@@ -119,6 +124,7 @@ export function clonePose(p: ItemPose): ItemPose {
     block: { ...p.block },
     flat: { ...p.flat },
     slots: p.slots.map((s) => ({ ...s })),
+    dirs: p.dirs.map((d) => ({ ...d })),
   };
 }
 
@@ -131,14 +137,12 @@ export function loadPose(): ItemPose {
       const merged = { ...base, ...saved } as ItemPose;
       merged.block = { ...base.block, ...(saved.block ?? {}) };
       merged.flat = { ...base.flat, ...(saved.flat ?? {}) };
-      merged.slots = base.slots.map((d, i) => ({
-        ...d,
-        ...(saved.slots?.[i] ?? {}),
-      }));
+      merged.slots = base.slots.map((d, i) => ({ ...d, ...(saved.slots?.[i] ?? {}) }));
+      merged.dirs = base.dirs.map((d, i) => ({ ...d, ...(saved.dirs?.[i] ?? {}) }));
       return merged;
     }
   } catch {
-    // valor inválido: usa o padrão
+    // invalid value: use the default
   }
   return base;
 }
@@ -146,6 +150,10 @@ export function loadPose(): ItemPose {
 export function savePose(pose: ItemPose): void {
   world.setDynamicProperty(POSE_KEY, JSON.stringify(pose));
 }
+
+// ---------------------------------------------------------------------------------------------
+// Per-item adjustments (menu) and rules (shelfItems.json)
+// ---------------------------------------------------------------------------------------------
 
 let overridesCache: ItemOverrides | undefined;
 
@@ -167,92 +175,115 @@ export function saveOverrides(overrides: ItemOverrides): void {
   world.setDynamicProperty(OVERRIDES_KEY, JSON.stringify(overrides));
 }
 
+/** Cycles how the item is treated: auto → 3D (block) → flat → auto. Returns the new mode. */
+export function cycleItemKind(typeId: string): ItemKind | undefined {
+  const all = loadOverrides();
+  const cur = all[typeId] ?? { adj: neutral() };
+  const next: ItemKind | undefined =
+    cur.kind === undefined ? 'block' : cur.kind === 'block' ? 'flat' : undefined;
+  cur.kind = next;
+  all[typeId] = cur;
+  saveOverrides(all);
+  return next;
+}
+
 export const isNeutralAdjust = (a: Adjust): boolean =>
-  a.rx === 0 &&
-  a.ry === 0 &&
-  a.rz === 0 &&
-  a.scale === 1 &&
-  a.px === 0 &&
-  a.py === 0 &&
-  a.pz === 0;
+  a.rx === 0 && a.ry === 0 && a.rz === 0 && a.rxf === 0 && a.ryf === 0 && a.rzf === 0 &&
+  a.scale === 1 && a.px === 0 && a.py === 0 && a.pz === 0;
 
-/**
- * Blocos cujo item é desenhado como SPRITE plano na mão (portas, camas, placas, tochas, flores...),
- * mesmo o typeId sendo também um bloco. A API não informa como o item é desenhado, então é uma lista.
- * Corrija caso a caso com o ajuste por item (menu) que força o tipo.
- */
-const FLAT_BLOCK_ITEMS =
-  /(_door|_bed$|^minecraft:bed|_sign$|hanging_sign|_banner$|torch|ladder|rail$|^minecraft:rail|sapling|flower|tulip|orchid|allium|azure_bluet|daisy|poppy|dandelion|cornflower|lily|fern|grass|vine|redstone$|lever|_button$|^minecraft:cake|hopper|repeater|comparator|brewing_stand|cauldron|flower_pot|^minecraft:chain|candle|spore_blossom|roots|sprouts|bamboo$|sugar_cane|kelp|seagrass|coral$|_fan$|mushroom$|nether_wart|pitcher|torchflower|pink_petals|leaf_litter|wildflowers|bush)/;
+/** Adds rotations and offsets and multiplies the scales of several adjustments. */
+export function sumAdjust(...list: (Adjust | undefined)[]): Adjust {
+  const out = neutral();
+  for (const a of list) {
+    if (!a) continue;
+    out.rx += a.rx;
+    out.ry += a.ry;
+    out.rz += a.rz;
+    out.rxf += a.rxf;
+    out.ryf += a.ryf;
+    out.rzf += a.rzf;
+    out.scale *= a.scale;
+    out.px += a.px;
+    out.py += a.py;
+    out.pz += a.pz;
+  }
+  return out;
+}
 
-/** Tipo padrão do item: bloco 3D ou plano (sprite). */
+/** Item kind: menu override > JSON rule > default (3D block or flat). */
 export function kindOf(item: ItemStack): ItemKind {
   const override = loadOverrides()[item.typeId];
   if (override?.kind) return override.kind;
+  const rule = resolveRule(item);
+  if (rule?.kind) return rule.kind;
   try {
     if (!BlockTypes.get(item.typeId)) return 'flat';
-    return FLAT_BLOCK_ITEMS.test(item.typeId) ? 'flat' : 'block';
+    return matchesFlatPattern(item.typeId) ? 'flat' : 'block';
   } catch {
     return 'block';
   }
 }
 
-/** Guarda na entidade qual item ela mostra (para aplicar o ajuste específico dele). */
-export function setDisplayItem(
-  entity: Entity,
-  typeId: string | undefined,
-): boolean {
-  const previous = getDisplayItem(entity);
+function readString(entity: Entity, key: string): string | undefined {
   try {
-    entity.setDynamicProperty(ITEM_ID_KEY, typeId);
-  } catch {
-    // entidade removida
-  }
-  return previous !== typeId;
-}
-
-function getDisplayItem(entity: Entity): string | undefined {
-  try {
-    const v = entity.getDynamicProperty(ITEM_ID_KEY);
+    const v = entity.getDynamicProperty(key);
     return typeof v === 'string' ? v : undefined;
   } catch {
     return undefined;
   }
 }
 
-export function setDisplayKind(entity: Entity, kind: ItemKind): void {
+function writeString(entity: Entity, key: string, value: string | undefined): boolean {
+  const previous = readString(entity, key);
   try {
-    entity.setDynamicProperty(KIND_KEY, kind);
+    entity.setDynamicProperty(key, value);
   } catch {
-    // entidade removida
+    // entity removed
+  }
+  return previous !== value;
+}
+
+/**
+ * Stores on the entity the item, kind and JSON rule that apply to it.
+ * Returns true if something changed (the pose must be applied again).
+ */
+export function syncDisplayItem(entity: Entity, item: ItemStack): boolean {
+  const rule = resolveRule(item);
+  const changedId = writeString(entity, ITEM_ID_KEY, item.typeId);
+  const changedKind = writeString(entity, KIND_KEY, kindOf(item));
+  const changedRule = writeString(entity, RULE_KEY, rule ? JSON.stringify(rule) : undefined);
+  return changedId || changedKind || changedRule;
+}
+
+function ruleAdjust(entity: Entity): Adjust | undefined {
+  const raw = readString(entity, RULE_KEY);
+  if (!raw) return undefined;
+  try {
+    const r = JSON.parse(raw) as { rotation: number[]; scale: number; offset: number[] };
+    return {
+      ...neutral(),
+      rx: r.rotation[0] ?? 0,
+      ry: r.rotation[1] ?? 0,
+      rz: r.rotation[2] ?? 0,
+      scale: r.scale ?? 1,
+      px: r.offset[0] ?? 0,
+      py: r.offset[1] ?? 0,
+      pz: r.offset[2] ?? 0,
+    };
+  } catch {
+    return undefined;
   }
 }
 
-function getDisplayKind(entity: Entity): ItemKind {
-  try {
-    return entity.getDynamicProperty(KIND_KEY) === 'flat' ? 'flat' : 'block';
-  } catch {
-    return 'block';
-  }
+export function placementChanged(entity: Entity, placement: ItemPlacement): boolean {
+  return readString(entity, PLACEMENT_KEY) !== JSON.stringify(placement);
 }
 
-export function placementChanged(
-  entity: Entity,
-  placement: ItemPlacement,
-): boolean {
-  try {
-    return (
-      entity.getDynamicProperty(PLACEMENT_KEY) !== JSON.stringify(placement)
-    );
-  } catch {
-    return true;
-  }
-}
-
-/** Posição base guardada numa entidade de exibição (parâmetros do bloco). */
+/** Base placement stored on a display entity (block parameters). */
 export function loadPlacement(entity: Entity): ItemPlacement {
   try {
-    const raw = entity.getDynamicProperty(PLACEMENT_KEY);
-    if (typeof raw === 'string') {
+    const raw = readString(entity, PLACEMENT_KEY);
+    if (raw) {
       const saved = JSON.parse(raw) as Partial<ItemPlacement>;
       return {
         ...DEFAULT_PLACEMENT,
@@ -261,17 +292,18 @@ export function loadPlacement(entity: Entity): ItemPlacement {
       };
     }
   } catch {
-    // usa o padrão
+    // use the default
   }
   return { ...DEFAULT_PLACEMENT, flat: { ...DEFAULT_PLACEMENT.flat } };
 }
 
 /**
- * Copia a pose (e a posição do slot) para as propriedades da entidade.
- * A animação do cliente usa essas propriedades para posicionar o item:
+ * Copies the pose (and the slot position) into the entity properties.
+ * The client animation uses these properties to position the item:
  *   x = (slot - 1) * spacing + pos_x,  y = base_y + pos_y,  z = base_z + pos_z
- * Itens planos usam os parâmetros flat_* do bloco e o ajuste "flat" da pose.
- * Se `placement` vier (parâmetros do bloco), ele é guardado na entidade.
+ *   model turn = bs:yaw (block direction + direction correction)
+ * Adjustments added, in order: kind (block/flat) + JSON rule + item (menu) + slot.
+ * If `placement` is given (block parameters), it is stored on the entity.
  */
 export function applyPose(
   entity: Entity,
@@ -283,44 +315,33 @@ export function applyPose(
     .map(parseDisplayTag)
     .find((t) => t !== undefined);
   const slot = clamp(info?.slot ?? 0, 0, 2);
-  const offset = pose.slots[slot] ?? { x: 0, y: 0, z: 0 };
 
   if (placement) {
     try {
       entity.setDynamicProperty(PLACEMENT_KEY, JSON.stringify(placement));
     } catch {
-      // entidade removida
+      // entity removed
     }
   }
   const place = placement ?? loadPlacement(entity);
 
-  // valores efetivos por tipo de item
-  const itemId = getDisplayItem(entity);
+  const itemId = readString(entity, ITEM_ID_KEY);
   const override = itemId ? loadOverrides()[itemId] : undefined;
-  const kind = override?.kind ?? getDisplayKind(entity);
-  const kindAdj = kind === 'flat' ? pose.flat : pose.block;
-  const o = override?.adj;
-  // ajuste do tipo + ajuste específico do item (rotação e deslocamento somam, escala multiplica)
-  const adj: Adjust = {
-    rx: kindAdj.rx + (o?.rx ?? 0),
-    ry: kindAdj.ry + (o?.ry ?? 0),
-    rz: kindAdj.rz + (o?.rz ?? 0),
-    scale: kindAdj.scale * (o?.scale ?? 1),
-    px: kindAdj.px + (o?.px ?? 0),
-    py: kindAdj.py + (o?.py ?? 0),
-    pz: kindAdj.pz + (o?.pz ?? 0),
-  };
+  const storedKind = readString(entity, KIND_KEY) === 'flat' ? 'flat' : 'block';
+  const kind = override?.kind ?? storedKind;
   const eff =
     kind === 'flat'
       ? place.flat
-      : {
-          depth: place.depth,
-          scale: place.scale,
-          rotation: place.rotation,
-          offset: place.offset,
-        };
+      : { depth: place.depth, scale: place.scale, rotation: place.rotation, offset: place.offset };
 
-  // direção para onde o modelo gira
+  const adj = sumAdjust(
+    kind === 'flat' ? pose.flat : pose.block,
+    ruleAdjust(entity),
+    override?.adj,
+    pose.slots[slot],
+  );
+
+  // direction the block is facing
   let facing = 0;
   if (info) {
     const block = entity.dimension.getBlock(info.location);
@@ -328,24 +349,26 @@ export function applyPose(
       facing = facingIndex(getFacing(block.permutation));
     }
   }
-  if (pose.flipFacing) facing = (4 - facing) % 4;
+  const dir = pose.dirs[facing] ?? { rot: 0, x: 0, z: 0 };
+  const yaw = (pose.flipFacing ? -facing : facing) * 90 + dir.rot;
   safeSetProperty(entity, FACING_PROPERTY, facing);
 
   const flipSlots = pose.flipSlots !== place.mirror;
   const set = (name: string, v: number, min = -32, max = 32) =>
     safeSetProperty(entity, name, clamp(v, min, max));
 
+  set('bs:yaw', yaw, -720, 720);
   set('bs:slot', slot, 0, 2);
   const spacing = place.spacing + pose.spacing;
   set('bs:spacing', flipSlots ? -spacing : spacing);
   set('bs:base_y', place.height * 16);
-  // no modelo do bloco +z é o fundo: depth negativo (fundo) vira z positivo
+  // in the block model +z is the back: negative depth (back) becomes positive z
   set('bs:base_z', -eff.depth * 16 * (pose.flipDepth ? -1 : 1));
-  set('bs:rot_x', eff.rotation[0] + adj.rx, -360, 360);
-  set('bs:rot_y', eff.rotation[1] + adj.ry, -360, 360);
-  set('bs:rot_z', eff.rotation[2] + adj.rz, -360, 360);
-  set('bs:item_scale', eff.scale * adj.scale, 0.5, 4);
-  set('bs:pos_x', eff.offset[0] + adj.px + offset.x);
-  set('bs:pos_y', eff.offset[1] + adj.py + offset.y);
-  set('bs:pos_z', eff.offset[2] + adj.pz + offset.z);
+  set('bs:rot_x', eff.rotation[0] + adj.rx + adj.rxf, -360, 360);
+  set('bs:rot_y', eff.rotation[1] + adj.ry + adj.ryf, -360, 360);
+  set('bs:rot_z', eff.rotation[2] + adj.rz + adj.rzf, -360, 360);
+  set('bs:item_scale', eff.scale * adj.scale, 0.05, 4);
+  set('bs:pos_x', eff.offset[0] + adj.px + dir.x);
+  set('bs:pos_y', eff.offset[1] + adj.py);
+  set('bs:pos_z', eff.offset[2] + adj.pz + dir.z);
 }

@@ -3,9 +3,7 @@
   "minecraft:attachable": {
     "description": {
       "identifier": "bs:profile",
-      "render_controllers": [
-        "controller.render.item_default"
-      ],
+      "render_controllers": ["controller.render.item_default"],
       "materials": {
         "default": "entity_alphatest",
         "enchanted": "entity_alphatest_glint"
@@ -23,11 +21,9 @@
       },
       "scripts": {
         "animate": [
+          { "first_person_hold": "c.is_first_person" },
           {
-            "first_person_hold": "c.is_first_person"
-          },
-          {
-            "third_person_hold": "!c.is_first_person"
+            "third_person_hold": "!c.is_first_person && q.is_owner_identifier_any('minecraft:player')"
           }
         ]
       }

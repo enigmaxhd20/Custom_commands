@@ -2,7 +2,7 @@
   "format_version": "1.27.0",
   "minecraft:block": {
     "description": {
-      "identifier": "bs:palm_fence_gate",
+      "identifier": "bs:palm_wood_fence_gate",
       "menu_category": {
         "category": "construction",
         "group": "minecraft:itemGroup.name.fenceGate"

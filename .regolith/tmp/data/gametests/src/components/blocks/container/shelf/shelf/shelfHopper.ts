@@ -4,15 +4,15 @@ import { DEFAULT_PLACEMENT, ItemPlacement, getState } from './shelfGeometry';
 import { getSlotItem, setSlotItem } from './shelfDisplay';
 
 /**
- * Funis com a prateleira, como no vanilla:
- *   - funil apontando para a prateleira (em cima ou dos lados) -> coloca itens nela
- *   - funil embaixo da prateleira                              -> tira itens dela
- * Funil travado por redstone (toggle_bit) é ignorado.
- * O destino recebe antes de a origem perder o item, no mesmo tick: nada duplica.
+ * Hoppers with the shelf, like in vanilla:
+ *   - hopper pointing at the shelf (above or at the sides) -> inserts items into it
+ *   - hopper below the shelf                                    -> takes items out of it
+ * A hopper locked by redstone (toggle_bit) is ignored.
+ * The destination receives before the source loses the item, in the same tick: nothing duplicates.
  */
 const HOPPER_ID = 'minecraft:hopper';
 
-/** facing_direction do funil -> deslocamento para onde ele aponta. */
+/** Hopper facing_direction -> offset to where it points. */
 const HOPPER_FACING: Record<number, { x: number; y: number; z: number }> = {
   0: { x: 0, y: -1, z: 0 },
   2: { x: 0, y: 0, z: -1 },
@@ -21,7 +21,7 @@ const HOPPER_FACING: Record<number, { x: number; y: number; z: number }> = {
   5: { x: 1, y: 0, z: 0 },
 };
 
-/** Vizinhos que podem empurrar itens para dentro (em cima e lados). */
+/** Neighbors that can push items in (above and sides). */
 const INPUT_SIDES = [
   { x: 0, y: 1, z: 0 },
   { x: 0, y: 0, z: -1 },
@@ -43,14 +43,14 @@ function neighbor(
   }
 }
 
-/** Container do funil, se for um funil destravado. */
+/** Hopper container, if it is an unlocked hopper. */
 function hopperContainer(block: Block | undefined): Container | undefined {
   if (block?.typeId !== HOPPER_ID) return undefined;
   if (getState(block.permutation, 'toggle_bit') === true) return undefined;
   return block.getComponent('minecraft:inventory')?.container;
 }
 
-/** Coloca até `want` itens iguais a `stack` na prateleira (completa pilhas, depois slots vazios). */
+/** Inserts up to `want` items equal to `stack` into the shelf (fills stacks first, then empty slots). */
 function insertIntoShelf(
   shelf: Block,
   stack: ItemStack,

@@ -140,10 +140,22 @@
       "path": "blocks/wood/palm_tree/fence/palm_planks_fence.json"
     },
     {
+      "path": "blocks/wood/palm_tree/fence/palm_wood_fence.json"
+    },
+    {
       "path": "blocks/wood/palm_tree/fence/stripped_palm_log_fence.json"
     },
     {
-      "path": "blocks/wood/palm_tree/fenceGate/fenceGate.json"
+      "path": "blocks/wood/palm_tree/fenceGate/fenceGate_log.json"
+    },
+    {
+      "path": "blocks/wood/palm_tree/fenceGate/fenceGate_planks.json"
+    },
+    {
+      "path": "blocks/wood/palm_tree/fenceGate/stripped_fenceGate_log.json"
+    },
+    {
+      "path": "blocks/wood/palm_tree/fenceGate/wood_fenceGate.json"
     },
     {
       "path": "blocks/wood/palm_tree/leaves/dry_palm_leaves.json"
@@ -183,6 +195,9 @@
     },
     {
       "path": "blocks/wood/palm_tree/trapdoor/trapdoor.json"
+    },
+    {
+      "path": "blocks/wood/palm_tree/wood/palm_wood.json"
     },
     {
       "path": "contents.json"
