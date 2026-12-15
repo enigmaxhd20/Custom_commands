@@ -34,3 +34,13 @@ export const SOUND_REMOVE = "block.itemframe.remove_item";
 
 /** Dynamic property key (block entity) that stores the entity id of each slot. */
 export const slotKey = (slot: number) => `bs:slot_${slot}`;
+
+/**
+ * Text the action bar must START with so the resource-pack UI draws it as an info panel
+ * (same trick as the engineer's goggles). Change it to the prefix your own panel UI listens for.
+ */
+export const INFO_PANEL_PREFIX = 'screen.create';
+/** Ticks between panel refreshes while looking at a shelf. */
+export const INFO_PANEL_INTERVAL = 4;
+/** How far (blocks) a player can be and still get the panel. */
+export const INFO_PANEL_RANGE = 8;

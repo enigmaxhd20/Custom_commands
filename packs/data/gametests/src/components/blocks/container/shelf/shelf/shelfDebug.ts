@@ -76,8 +76,16 @@ export function describeDisplay(entity: Entity): string {
       return '?';
     }
   };
+  let copy = 'none';
+  try {
+    const c = entity.getComponent('minecraft:inventory')?.container?.getItem(0);
+    copy = c ? `${c.typeId} x${c.amount}` : 'empty';
+  } catch {
+    copy = 'no inventory';
+  }
   const shown =
-    `item=${dyn('bs:item_id')} kind=${dyn('bs:kind')} rule=${dyn('bs:rule')} ` +
+    `copy=${copy} ` +
+    `item=${dyn('bs:item_id')} rule=${dyn('bs:rule')} ` +
     `yaw=${prop('bs:yaw')} slot=${prop('bs:slot')} spacing=${prop('bs:spacing')} ` +
     `base=(y ${prop('bs:base_y')}, z ${prop('bs:base_z')}) ` +
     `rot=(${prop('bs:rot_x')}, ${prop('bs:rot_y')}, ${prop('bs:rot_z')}) scale=${prop('bs:item_scale')} ` +
@@ -151,7 +159,7 @@ export function registerShelfCommands(registry: CustomCommandRegistry): void {
       system.run(() => {
         const cur = loadPose();
         const adj = { ...cur.block, rx, ry, rz, scale: scale ?? cur.block.scale, px: px ?? cur.block.px, py: py ?? cur.block.py, pz: pz ?? cur.block.pz };
-        const pose: ItemPose = { ...cur, block: { ...adj }, flat: { ...adj } };
+        const pose: ItemPose = { ...cur, block: { ...adj } };
         savePose(pose);
 
         let count = 0;

@@ -31,16 +31,6 @@ export interface ItemPlacement {
   rotation: [number, number, number];
   /** Fine item offset [x, y, z] in model pixels. */
   offset: [number, number, number];
-  /** Flat items (sprites: sword, door, stick...) behave differently from 3D blocks. */
-  flat: FlatPlacement;
-}
-
-/** Own placement of flat items (they are not blocks). */
-export interface FlatPlacement {
-  depth: number;
-  scale: number;
-  rotation: [number, number, number];
-  offset: [number, number, number];
 }
 
 export const DEFAULT_PLACEMENT: ItemPlacement = {
@@ -48,15 +38,9 @@ export const DEFAULT_PLACEMENT: ItemPlacement = {
   depth: ITEM_FRONT_OFFSET,
   mirror: false,
   spacing: 5,
-  scale: 0.62,
-  rotation: [-14, -136, -5],
-  offset: [-2.8, 0.4, -1.6],
-  flat: {
-    depth: -0.1,
-    scale: 0.6,
-    rotation: [0, 89, 0],
-    offset: [0, 0, -0.4],
-  },
+  scale: 0.5,
+  rotation: [0, 0, 0],
+  offset: [0, 0, 0],
 };
 
 /** Direction the front of the shelf points to. */

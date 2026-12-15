@@ -16,12 +16,14 @@ import {
   displayOrigin,
 } from './shelfGeometry';
 import { debugLog, describeDisplay } from './shelfDebug';
-import { ItemKind, applyPose, cycleItemKind, placementChanged, syncDisplayItem } from './shelfPose';
+import { applyPose, placementChanged, syncDisplayItem } from './shelfPose';
+import { clearCopy, preferCopy, readCopy, writeCopy } from './shelfCopy';
 import { loadItem, saveItem } from './shelfStorage';
 
 /**
  * Items are stored by script (shelfStorage.ts).
- * The bs:shelf_item entity is visual only: it shows a copy of 1 item in its "hand".
+ * The bs:shelf_item entity is visual; its inventory only holds a full-fidelity COPY (shelfCopy.ts)
+ * that is never dropped.
  */
 
 /**
@@ -99,8 +101,11 @@ export function findDisplay(
   return found;
 }
 
+/** The stored item; the entity copy replaces it only when it matches (keeps shulker contents, potions...). */
 export function getSlotItem(block: Block, slot: number): ItemStack | undefined {
-  return loadItem(block.dimension, block.location, slot);
+  const stored = loadItem(block.dimension, block.location, slot);
+  if (!stored) return undefined;
+  return preferCopy(findDisplay(block.dimension, block.location, slot, block), stored);
 }
 
 function spawnDisplay(
@@ -142,44 +147,18 @@ function syncPosition(
 }
 
 /**
- * Copies the item into the entity's main hand so the client model can render it.
+ * Puts a copy of the item in the head slot of the display entity; the game draws it on the entity's
+ * "head" bone. No special item, attachable or block model is needed, and the hand is never used.
  * Reports every step through debugLog (enabled with /bs:shelfdebug).
  */
 function renderHeldItem(display: Entity, item: ItemStack): void {
   const report: string[] = [];
-  let applied = false;
-
-  // 1) Script API (needs minecraft:equippable on the entity)
   try {
-    const equip = display.getComponent('minecraft:equippable');
-    if (equip) {
-      const one = item.clone();
-      one.amount = 1;
-      equip.setEquipment(EquipmentSlot.Mainhand, one);
-      applied = true;
-      report.push('equippable: ok');
-    } else {
-      report.push('equippable: component missing on entity');
-    }
+    report.push(`head: ${display.runCommand(`replaceitem entity @s slot.armor.head 0 ${item.typeId} 1`).successCount}`);
   } catch (e) {
-    report.push(`equippable threw: ${e}`);
+    report.push(`head threw: ${e}`);
   }
-
-  // 2) fallback: /replaceitem (Bedrock syntax; /item is Java-only)
-  if (!applied) {
-    try {
-      const result = display.runCommand(
-        `replaceitem entity @s slot.weapon.mainhand 0 ${item.typeId} 1`,
-      );
-      report.push(`/replaceitem successCount=${result.successCount}`);
-    } catch (e) {
-      report.push(`/replaceitem threw: ${e}`);
-    }
-  }
-
-  debugLog(
-    `slot item=${item.typeId} | ${report.join(' | ')} | after: ${describeDisplay(display)}`,
-  );
+  debugLog(`slot item=${item.typeId} | ${report.join(' | ')} | after: ${describeDisplay(display)}`);
 }
 
 /** Creates / updates / removes the visual entity of a slot so it matches the stored item. */
@@ -192,12 +171,12 @@ function syncDisplay(
   let display = findDisplay(block.dimension, block.location, slot, block);
 
   if (!item) {
+    if (display) clearCopy(display);
     display?.remove();
     setSlotProp(getBlockProps(block), slot, undefined);
     return;
   }
 
-  // 3D block or flat item: each has its own placement (depth, size...)
   if (display) {
     step('sync:syncDisplayItem', () => syncDisplayItem(display as Entity, item));
     step('sync:syncPosition', () => syncPosition(display as Entity, block, placement));
@@ -205,6 +184,7 @@ function syncDisplay(
     display = spawnDisplay(block, slot, placement, item);
   }
   step('sync:renderHeldItem', () => renderHeldItem(display as Entity, item));
+  step('sync:copy', () => writeCopy(display as Entity, item));
 }
 
 /**
@@ -247,6 +227,9 @@ export function restoreDisplays(block: Block, placement: ItemPlacement): void {
         if (itemChanged || placementDiffers) {
           step('restore:applyPose', () => applyPose(existing, undefined, placement));
         }
+        // keep the copy in step with the stored item (also fills it for entities made before copies existed)
+        const copy = readCopy(existing);
+        if (!copy || copy.typeId !== item.typeId || copy.amount !== item.amount) writeCopy(existing, item);
         continue;
       }
     } catch (e) {
@@ -261,37 +244,10 @@ export function restoreDisplays(block: Block, placement: ItemPlacement): void {
   }
 }
 
-/**
- * Cycles how the item stored in a slot is treated (auto → 3D → flat → auto) and refreshes the
- * display right away. The mode is saved per item id; other shelves update on their next tick.
- * Returns the stored item id and the new mode, or undefined if the slot is empty.
- */
-export function cycleShelfKind(
-  block: Block,
-  slot: number,
-): { typeId: string; kind: ItemKind | undefined } | undefined {
-  const stored = getSlotItem(block, slot);
-  if (!stored) return undefined;
-  const kind = cycleItemKind(stored.typeId);
-  const display = findDisplay(block.dimension, block.location, slot, block);
-  if (display) {
-    step('cycle:syncDisplayItem', () => syncDisplayItem(display, stored));
-    step('cycle:applyPose', () => applyPose(display)); // keeps the placement already stored on the entity
-  }
-  return { typeId: stored.typeId, kind };
-}
-
-/** Removes a display entity; drops an item only if an old-version entity still holds one. */
-export function dropDisplay(entity: Entity, dropAt: Vector3): void {
-  let legacy: ItemStack | undefined;
-  try {
-    legacy = entity.getComponent('minecraft:inventory')?.container?.getItem(0);
-  } catch {
-    legacy = undefined;
-  }
-  const dimension = entity.dimension;
+/** Removes a display entity. Its copy is cleared first so nothing is ever dropped from it. */
+export function dropDisplay(entity: Entity): void {
+  clearCopy(entity);
   entity.remove();
-  if (legacy) dimension.spawnItem(legacy, dropAt);
 }
 
 /** Drops everything from a shelf (used when it is broken/exploded). */
@@ -303,9 +259,10 @@ export function dropAllDisplays(dimension: Dimension, blockLoc: Vector3): void {
   };
   for (let slot = 0; slot < SLOT_COUNT; slot++) {
     const display = findDisplay(dimension, blockLoc, slot);
-    if (display) dropDisplay(display, center);
-
-    const item = loadItem(dimension, blockLoc, slot);
+    const stored = loadItem(dimension, blockLoc, slot);
+    // drop the full-fidelity copy when it matches, otherwise the stored item
+    const item = stored ? preferCopy(display, stored) : undefined;
+    if (display) dropDisplay(display);
     if (item) {
       dimension.spawnItem(item, center);
       saveItem(dimension, blockLoc, slot, undefined);
@@ -318,6 +275,7 @@ export function dropAllDisplays(dimension: Dimension, blockLoc: Vector3): void {
     location: { x: center.x, y: blockLoc.y, z: center.z },
     maxDistance: 0.6,
   })) {
+    clearCopy(leftover);
     leftover.remove();
   }
 }
@@ -330,9 +288,10 @@ export function dropOrphan(entity: Entity, blockLoc: Vector3, slot: number): voi
     y: blockLoc.y + 0.5,
     z: blockLoc.z + 0.5,
   };
-  dropDisplay(entity, center);
+  const stored = loadItem(dimension, blockLoc, slot);
+  const item = stored ? preferCopy(entity, stored) : undefined;
+  dropDisplay(entity);
 
-  const item = loadItem(dimension, blockLoc, slot);
   if (item) {
     dimension.spawnItem(item, center);
     saveItem(dimension, blockLoc, slot, undefined);

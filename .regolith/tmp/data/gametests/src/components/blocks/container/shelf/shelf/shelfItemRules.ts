@@ -6,28 +6,24 @@ import groupsJson from './shelfGroups.json';
  * Item rules (shelfItems.json file) - shelfItemRules.ts file. Needs "resolveJsonModule": true in tsconfig
  * and a bundler that accepts JSON imports (esbuild, rollup, webpack...).
  */
-export type RuleKind = 'block' | 'flat';
 type Vec3 = [number, number, number];
 
 export interface ItemRule {
   id?: string;
   match?: string;
   tag?: string;
-  kind?: RuleKind;
   rotation?: Vec3;
   scale?: number;
   offset?: Vec3;
 }
 
 export interface ResolvedRule {
-  kind?: RuleKind;
   rotation: Vec3;
   scale: number;
   offset: Vec3;
 }
 
 interface RulesFile {
-  flat_patterns?: string[];
   rules?: ItemRule[];
 }
 
@@ -36,7 +32,6 @@ interface ItemGroup {
   tags?: string[];
   ids?: string[];
   match?: string[];
-  kind?: RuleKind;
   /** Pixels; positive = deeper into the shelf (toward the back). */
   depth?: number;
   /** Pixels; positive = up. */
@@ -58,10 +53,6 @@ function compile(pattern: string | undefined): RegExp | undefined {
     return undefined;
   }
 }
-
-const flatRegexes = (file.flat_patterns ?? [])
-  .map(compile)
-  .filter((r): r is RegExp => r !== undefined);
 
 const rules = (file.rules ?? []).map((rule) => ({ rule, regex: compile(rule.match) }));
 
@@ -88,7 +79,6 @@ export function resolveGroup(item: ItemStack): ResolvedRule | undefined {
     if (!hit) continue;
     const offset = group.offset ?? [0, 0, 0];
     return {
-      kind: group.kind,
       rotation: group.rotation ?? [0, 0, 0],
       scale: group.scale ?? 1,
       // depth goes to z (+ = back) and height to y, both in pixels
@@ -96,11 +86,6 @@ export function resolveGroup(item: ItemStack): ResolvedRule | undefined {
     };
   }
   return undefined;
-}
-
-/** Is the item drawn as a flat sprite by the flat_patterns list? */
-export function matchesFlatPattern(typeId: string): boolean {
-  return flatRegexes.some((r) => r.test(typeId));
 }
 
 /** First rule that matches the item (exact id, regex or tag), with neutral values for anything missing. */
@@ -118,7 +103,6 @@ function resolveItemRule(item: ItemStack): ResolvedRule | undefined {
     }
     if (!hit) continue;
     return {
-      kind: rule.kind,
       rotation: rule.rotation ?? [0, 0, 0],
       scale: rule.scale ?? 1,
       offset: rule.offset ?? [0, 0, 0],
@@ -127,14 +111,13 @@ function resolveItemRule(item: ItemStack): ResolvedRule | undefined {
   return undefined;
 }
 
-/** Group placement and exact-item rule combined (rule kind wins; rotation/offset add; scale multiplies). */
+/** Group placement and exact-item rule combined (rotation/offset add; scale multiplies). */
 export function resolveRule(item: ItemStack): ResolvedRule | undefined {
   const g = resolveGroup(item);
   const r = resolveItemRule(item);
   if (!g) return r;
   if (!r) return g;
   return {
-    kind: r.kind ?? g.kind,
     rotation: [g.rotation[0] + r.rotation[0], g.rotation[1] + r.rotation[1], g.rotation[2] + r.rotation[2]],
     scale: g.scale * r.scale,
     offset: [g.offset[0] + r.offset[0], g.offset[1] + r.offset[1], g.offset[2] + r.offset[2]],

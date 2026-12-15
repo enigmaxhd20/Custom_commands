@@ -35,6 +35,9 @@
       "path": "atmospherics/pale_atmospherics.json"
     },
     {
+      "path": "attachables/entity/shelf/head_attachable_template.json"
+    },
+    {
       "path": "attachables/items/ui/game.attachables - Copia.json"
     },
     {
@@ -237,6 +240,9 @@
     },
     {
       "path": "models/entity/mob/peaciful/raccoon/raccoon.geo.json"
+    },
+    {
+      "path": "models/entity/shelf/shelfItem.geo.json"
     },
     {
       "path": "pack_icon.png"

@@ -7,7 +7,7 @@
         "root": {
           "rotation": [0, "q.property('bs:yaw')", 0]
         },
-        "rightItem": {
+        "head": {
           "position": [
             "(q.property('bs:slot') - 1) * q.property('bs:spacing') + q.property('bs:pos_x')",
             "q.property('bs:base_y') + q.property('bs:pos_y')",

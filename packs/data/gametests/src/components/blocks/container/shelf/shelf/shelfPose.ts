@@ -1,4 +1,4 @@
-import { BlockTypes, Entity, ItemStack, world } from '@minecraft/server';
+import {  Entity, ItemStack, world } from '@minecraft/server';
 import { FACING_PROPERTY, isShelfId } from './constants';
 import {
   DEFAULT_PLACEMENT,
@@ -7,7 +7,7 @@ import {
   getFacing,
   parseDisplayTag,
 } from './shelfGeometry';
-import { matchesFlatPattern, resolveRule } from './shelfItemRules';
+import { resolveRule } from './shelfItemRules';
 
 /**
  * Pose adjustment. Rotation = coarse (rx, ry, rz) + fine (rxf, ryf, rzf); scale multiplies;
@@ -35,22 +35,18 @@ export interface Direction {
   z: number;
 }
 
-export type ItemKind = 'block' | 'flat';
-
-/** Adjustment of ONE specific item (by typeId), added to the kind and JSON rule adjustments. */
+/** Adjustment of ONE specific item (by typeId), added to the group/JSON rule adjustments. */
 export interface ItemOverride {
-  kind?: ItemKind;
   adj: Adjust;
 }
 export type ItemOverrides = Record<string, ItemOverride>;
 
 /**
- * Extra adjustment saved in the world. block = 3D items; flat = flat items; slots = per-slot adjustment;
+ * Extra adjustment saved in the world. block = adjustment for every item; slots = per-slot adjustment;
  * dirs = correction per block direction (indices 0 south, 1 west, 2 north, 3 east).
  */
 export interface ItemPose {
   block: Adjust;
-  flat: Adjust;
   slots: Adjust[];
   dirs: Direction[];
   spacing: number;
@@ -67,8 +63,7 @@ export const NEUTRAL_ADJUST: Adjust = {
 const neutral = (): Adjust => ({ ...NEUTRAL_ADJUST });
 
 export const DEFAULT_POSE: ItemPose = {
-  block: { rx: 1, ry: 2, rz: 0, rxf: 1.05, ryf: 0.9, rzf: -0.95, scale: 1, px: 0, py: 0, pz: 0 },
-  flat: { rx: -66, ry: 84, rz: 16, rxf: -0.25, ryf: -0.15, rzf: 0.5, scale: 0.82, px: 0.6, py: -3, pz: 2 },
+  block: neutral(),
   slots: [neutral(), neutral(), neutral()],
   dirs: [
     { rot: 0, x: 0, z: 0 },
@@ -83,10 +78,9 @@ export const DEFAULT_POSE: ItemPose = {
   logChanges: true,
 };
 
-const POSE_KEY = 'bs:shelf_pose_v6';
+const POSE_KEY = 'bs:shelf_pose_v7';
 const OVERRIDES_KEY = 'bs:shelf_item_overrides_v2';
 const PLACEMENT_KEY = 'bs:placement';
-const KIND_KEY = 'bs:kind';
 const ITEM_ID_KEY = 'bs:item_id';
 const RULE_KEY = 'bs:rule';
 
@@ -122,7 +116,6 @@ export function clonePose(p: ItemPose): ItemPose {
   return {
     ...p,
     block: { ...p.block },
-    flat: { ...p.flat },
     slots: p.slots.map((s) => ({ ...s })),
     dirs: p.dirs.map((d) => ({ ...d })),
   };
@@ -136,7 +129,6 @@ export function loadPose(): ItemPose {
       const saved = JSON.parse(raw) as Partial<ItemPose>;
       const merged = { ...base, ...saved } as ItemPose;
       merged.block = { ...base.block, ...(saved.block ?? {}) };
-      merged.flat = { ...base.flat, ...(saved.flat ?? {}) };
       merged.slots = base.slots.map((d, i) => ({ ...d, ...(saved.slots?.[i] ?? {}) }));
       merged.dirs = base.dirs.map((d, i) => ({ ...d, ...(saved.dirs?.[i] ?? {}) }));
       return merged;
@@ -175,18 +167,6 @@ export function saveOverrides(overrides: ItemOverrides): void {
   world.setDynamicProperty(OVERRIDES_KEY, JSON.stringify(overrides));
 }
 
-/** Cycles how the item is treated: auto → 3D (block) → flat → auto. Returns the new mode. */
-export function cycleItemKind(typeId: string): ItemKind | undefined {
-  const all = loadOverrides();
-  const cur = all[typeId] ?? { adj: neutral() };
-  const next: ItemKind | undefined =
-    cur.kind === undefined ? 'block' : cur.kind === 'block' ? 'flat' : undefined;
-  cur.kind = next;
-  all[typeId] = cur;
-  saveOverrides(all);
-  return next;
-}
-
 export const isNeutralAdjust = (a: Adjust): boolean =>
   a.rx === 0 && a.ry === 0 && a.rz === 0 && a.rxf === 0 && a.ryf === 0 && a.rzf === 0 &&
   a.scale === 1 && a.px === 0 && a.py === 0 && a.pz === 0;
@@ -210,20 +190,6 @@ export function sumAdjust(...list: (Adjust | undefined)[]): Adjust {
   return out;
 }
 
-/** Item kind: menu override > JSON rule > default (3D block or flat). */
-export function kindOf(item: ItemStack): ItemKind {
-  const override = loadOverrides()[item.typeId];
-  if (override?.kind) return override.kind;
-  const rule = resolveRule(item);
-  if (rule?.kind) return rule.kind;
-  try {
-    if (!BlockTypes.get(item.typeId)) return 'flat';
-    return matchesFlatPattern(item.typeId) ? 'flat' : 'block';
-  } catch {
-    return 'block';
-  }
-}
-
 function readString(entity: Entity, key: string): string | undefined {
   try {
     const v = entity.getDynamicProperty(key);
@@ -244,15 +210,14 @@ function writeString(entity: Entity, key: string, value: string | undefined): bo
 }
 
 /**
- * Stores on the entity the item, kind and JSON rule that apply to it.
+ * Stores on the entity the item and JSON rule that apply to it.
  * Returns true if something changed (the pose must be applied again).
  */
 export function syncDisplayItem(entity: Entity, item: ItemStack): boolean {
   const rule = resolveRule(item);
   const changedId = writeString(entity, ITEM_ID_KEY, item.typeId);
-  const changedKind = writeString(entity, KIND_KEY, kindOf(item));
   const changedRule = writeString(entity, RULE_KEY, rule ? JSON.stringify(rule) : undefined);
-  return changedId || changedKind || changedRule;
+  return changedId || changedRule;
 }
 
 function ruleAdjust(entity: Entity): Adjust | undefined {
@@ -288,13 +253,12 @@ export function loadPlacement(entity: Entity): ItemPlacement {
       return {
         ...DEFAULT_PLACEMENT,
         ...saved,
-        flat: { ...DEFAULT_PLACEMENT.flat, ...(saved.flat ?? {}) },
       };
     }
   } catch {
     // use the default
   }
-  return { ...DEFAULT_PLACEMENT, flat: { ...DEFAULT_PLACEMENT.flat } };
+  return { ...DEFAULT_PLACEMENT };
 }
 
 /**
@@ -302,7 +266,7 @@ export function loadPlacement(entity: Entity): ItemPlacement {
  * The client animation uses these properties to position the item:
  *   x = (slot - 1) * spacing + pos_x,  y = base_y + pos_y,  z = base_z + pos_z
  *   model turn = bs:yaw (block direction + direction correction)
- * Adjustments added, in order: kind (block/flat) + JSON rule + item (menu) + slot.
+ * Adjustments added, in order: all-items adjustment + JSON rule + item (menu) + slot.
  * If `placement` is given (block parameters), it is stored on the entity.
  */
 export function applyPose(
@@ -327,15 +291,10 @@ export function applyPose(
 
   const itemId = readString(entity, ITEM_ID_KEY);
   const override = itemId ? loadOverrides()[itemId] : undefined;
-  const storedKind = readString(entity, KIND_KEY) === 'flat' ? 'flat' : 'block';
-  const kind = override?.kind ?? storedKind;
-  const eff =
-    kind === 'flat'
-      ? place.flat
-      : { depth: place.depth, scale: place.scale, rotation: place.rotation, offset: place.offset };
+  const eff = { depth: place.depth, scale: place.scale, rotation: place.rotation, offset: place.offset };
 
   const adj = sumAdjust(
-    kind === 'flat' ? pose.flat : pose.block,
+    pose.block,
     ruleAdjust(entity),
     override?.adj,
     pose.slots[slot],

@@ -16,13 +16,6 @@ import { DEFAULT_PLACEMENT, ItemPlacement } from './shelfGeometry';
  *     "item_rotation": [-14, -136, -5], // item rotation in degrees [x, y, z]
  *     "item_offset": [-2.8, 0.4, -1.6], // fine offset [x, y, z] in pixels
  *     "mirror_slots": false,  // swaps left/right
- *
- *     // FLAT items (sprites: sword, door, stick...) have their own position, because
- *     // the 3D block and the sprite have different depths:
- *     "flat_item_depth": -0.1,
- *     "flat_item_scale": 0.6,
- *     "flat_item_rotation": [0, 89, 0],
- *     "flat_item_offset": [0, 0, -0.4]
  * }
  *
  * The hopper cycle interval is the block's "minecraft:tick" (vanilla: 8 ticks).
@@ -39,10 +32,6 @@ export interface ShelfConfig {
   item_rotation: [number, number, number];
   item_offset: [number, number, number];
   mirror_slots: boolean;
-  flat_item_depth: number;
-  flat_item_scale: number;
-  flat_item_rotation: [number, number, number];
-  flat_item_offset: [number, number, number];
 }
 
 function readNumber(
@@ -87,11 +76,7 @@ export function readConfig(
     item_rotation: readVec3(p.item_rotation, DEFAULT_PLACEMENT.rotation, -360, 360),
     item_offset: readVec3(p.item_offset, DEFAULT_PLACEMENT.offset, -16, 16),
     mirror_slots: p.mirror_slots === true,
-    flat_item_depth: readNumber(p.flat_item_depth, DEFAULT_PLACEMENT.flat.depth, -0.5, 0.5),
-    flat_item_scale: readNumber(p.flat_item_scale, DEFAULT_PLACEMENT.flat.scale, 0.05, 4),
-    flat_item_rotation: readVec3(p.flat_item_rotation, DEFAULT_PLACEMENT.flat.rotation, -360, 360),
-    flat_item_offset: readVec3(p.flat_item_offset, DEFAULT_PLACEMENT.flat.offset, -16, 16),
-  };
+          };
 }
 
 /** Item placement coming from the block configuration. */
@@ -104,11 +89,5 @@ export function placementOf(cfg: ShelfConfig): ItemPlacement {
     scale: cfg.item_scale,
     rotation: cfg.item_rotation,
     offset: cfg.item_offset,
-    flat: {
-      depth: cfg.flat_item_depth,
-      scale: cfg.flat_item_scale,
-      rotation: cfg.flat_item_rotation,
-      offset: cfg.flat_item_offset,
-    },
   };
 }

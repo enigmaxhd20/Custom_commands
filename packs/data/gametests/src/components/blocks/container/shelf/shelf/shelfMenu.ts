@@ -20,7 +20,6 @@ import {
   Adjust,
   DEFAULT_POSE,
   Direction,
-  ItemKind,
   ItemOverrides,
   ItemPose,
   NEUTRAL_ADJUST,
@@ -39,7 +38,7 @@ import {
  *
  * - Real time: every slider/toggle applies the pose to the shelves immediately.
  * - Precise rotation: coarse slider (1 degree) + fine slider (0.05 degree) per axis.
- * - Adjustment per kind (3D block / flat), per SLOT (left, middle, right), per block DIRECTION
+ * - Adjustment for all items, per SLOT (left, middle, right), per block DIRECTION
  *   (south, west, north, east) and per ITEM (the one in your hand).
  * - Fixed item rules live in shelfItems.json; the final summary brings the lines ready to paste there.
  * - Chat log (on by default): while adjusting it shows ONLY what changed; on close it shows everything.
@@ -53,7 +52,6 @@ const LOG_DELAY_TICKS = 10;
 const SLOT_KEYS = ['bs.shelf.slot.left', 'bs.shelf.slot.middle', 'bs.shelf.slot.right'];
 /** Index = bs:facing value (0 south, 1 west, 2 north, 3 east). */
 const DIR_KEYS = ['bs.shelf.dir.south', 'bs.shelf.dir.west', 'bs.shelf.dir.north', 'bs.shelf.dir.east'];
-const KIND_FROM_SEL: (ItemKind | undefined)[] = [undefined, 'block', 'flat'];
 
 /** Translated text for the UI (read from the .lang file of the player's language). */
 const t = (key: string) => ({ translate: key });
@@ -88,7 +86,7 @@ function currentPlacement(): ItemPlacement {
     const [entity] = world.getDimension(id).getEntities({ type: DISPLAY_ID });
     if (entity) return loadPlacement(entity);
   }
-  return { ...DEFAULT_PLACEMENT, flat: { ...DEFAULT_PLACEMENT.flat } };
+  return { ...DEFAULT_PLACEMENT };
 }
 
 const round = (n: number, digits = 2): number => {
@@ -117,7 +115,6 @@ interface Entry {
 interface ItemState {
   id?: string;
   adj?: Adjust;
-  kind?: number;
 }
 
 function flatten(p: ItemPose, item?: ItemState): Map<string, Entry> {
@@ -129,7 +126,6 @@ function flatten(p: ItemPose, item?: ItemState): Map<string, Entry> {
   };
 
   addAdjust('block', 'bs.shelf.group.block', p.block);
-  addAdjust('flat', 'bs.shelf.group.flat', p.flat);
   p.slots.forEach((s, i) => addAdjust(`slot${i}`, SLOT_KEYS[i], s));
   p.dirs.forEach((d, i) => {
     add(`dir${i}.rot`, DIR_KEYS[i], 'bs.shelf.dir.rot', d.rot);
@@ -142,7 +138,6 @@ function flatten(p: ItemPose, item?: ItemState): Map<string, Entry> {
   add('flipFacing', 'bs.shelf.group.global', 'bs.shelf.flip_facing', p.flipFacing);
   if (item?.id && item.adj) {
     addAdjust('item', item.id, item.adj);
-    add('item.kind', item.id, 'bs.shelf.item_kind', item.kind ?? 0);
   }
   return out;
 }
@@ -196,9 +191,6 @@ function finalBlockParams(p: ItemPose, base: ItemPlacement): Record<string, unkn
     item_scale: round(base.scale * p.block.scale, 3),
     item_offset: add(base.offset, pos(p.block)),
     item_spacing: round(base.spacing + p.spacing, 2),
-    flat_item_rotation: add(base.flat.rotation, rotOf(p.flat)),
-    flat_item_scale: round(base.flat.scale * p.flat.scale, 3),
-    flat_item_offset: add(base.flat.offset, pos(p.flat)),
   };
 }
 
@@ -206,7 +198,6 @@ function finalBlockParams(p: ItemPose, base: ItemPlacement): Record<string, unkn
 function overrideRuleLines(overrides: ItemOverrides): string[] {
   return Object.entries(overrides).map(([id, o]) => {
     const rule: Record<string, unknown> = { id };
-    if (o.kind) rule.kind = o.kind;
     rule.rotation = rotOf(o.adj).map((n) => round(n, 2));
     rule.scale = round(o.adj.scale, 3);
     rule.offset = [o.adj.px, o.adj.py, o.adj.pz].map((n) => round(n, 2));
@@ -228,7 +219,6 @@ function summaryMessages(p: ItemPose, base: ItemPlacement, overrides: ItemOverri
     );
   };
   adjustLines({ translate: 'bs.shelf.group.block' }, p.block);
-  adjustLines({ translate: 'bs.shelf.group.flat' }, p.flat);
   p.slots.forEach((s, i) => adjustLines({ translate: SLOT_KEYS[i] }, s));
   p.dirs.forEach((d: Direction, i) =>
     out.push({
@@ -287,7 +277,6 @@ function openMenu(player: Player, attempt = 0): void {
   type AdjustObs = ReturnType<typeof adjustObs>;
 
   const block = adjustObs(start.block);
-  const flat = adjustObs(start.flat);
   const slots = start.slots.map(adjustObs);
   const dirs = start.dirs.map((d) => ({ rot: num(d.rot), x: num(d.x), z: num(d.z) }));
   const spacing = num(start.spacing);
@@ -297,7 +286,6 @@ function openMenu(player: Player, attempt = 0): void {
   const logChanges = bool(start.logChanges);
   // adjustment SPECIFIC to the held item (by typeId)
   const item = adjustObs(startOverride?.adj ?? NEUTRAL_ADJUST);
-  const itemKindSel = num(Math.max(0, KIND_FROM_SEL.indexOf(startOverride?.kind)));
 
   const readAdjust = (o: AdjustObs): Adjust => ({
     rx: round(o.rx.getData(), 1),
@@ -313,7 +301,6 @@ function openMenu(player: Player, attempt = 0): void {
   });
   const read = (): ItemPose => ({
     block: readAdjust(block),
-    flat: readAdjust(flat),
     slots: slots.map(readAdjust),
     dirs: dirs.map((d) => ({ rot: round(d.rot.getData(), 1), x: round(d.x.getData(), 2), z: round(d.z.getData(), 2) })),
     spacing: round(spacing.getData(), 2),
@@ -328,7 +315,6 @@ function openMenu(player: Player, attempt = 0): void {
   };
   const setAll = (p: ItemPose): void => {
     setAdjust(block, p.block);
-    setAdjust(flat, p.flat);
     p.slots.forEach((s, i) => setAdjust(slots[i], s));
     p.dirs.forEach((d, i) => {
       dirs[i].rot.setData(d.rot);
@@ -345,16 +331,14 @@ function openMenu(player: Player, attempt = 0): void {
   const syncOverride = (): void => {
     if (!itemId) return;
     const adj = readAdjust(item);
-    const kind = KIND_FROM_SEL[Math.round(itemKindSel.getData())];
     const next: ItemOverrides = { ...loadOverrides() };
-    if (isNeutralAdjust(adj) && !kind) delete next[itemId];
-    else next[itemId] = { ...(kind ? { kind } : {}), adj };
+    if (isNeutralAdjust(adj)) delete next[itemId];
+    else next[itemId] = { adj };
     saveOverrides(next);
   };
   const itemState = (): ItemState => ({
     id: itemId,
     adj: readAdjust(item),
-    kind: Math.round(itemKindSel.getData()),
   });
 
   // log: keeps the last reported pose; only what changed since then goes to the chat
@@ -389,9 +373,9 @@ function openMenu(player: Player, attempt = 0): void {
       logTimer = system.runTimeout(flushLog, LOG_DELAY_TICKS);
     });
   };
-  const adjustAll = [block, flat, item, ...slots].flatMap((o) => Object.values(o));
+  const adjustAll = [block, item, ...slots].flatMap((o) => Object.values(o));
   const dirAll = dirs.flatMap((d) => [d.rot, d.x, d.z]);
-  for (const o of [...adjustAll, ...dirAll, spacing, itemKindSel]) o.subscribe(live);
+  for (const o of [...adjustAll, ...dirAll, spacing]) o.subscribe(live);
   for (const o of [flipSlots, flipDepth, flipFacing, logChanges]) o.subscribe(live);
 
   const form = new CustomForm(player, t('bs.shelf.menu.title')).closeButton();
@@ -413,19 +397,12 @@ function openMenu(player: Player, attempt = 0): void {
   };
 
   adjustSection(t('bs.shelf.header.block'), block);
-  form.divider();
-  adjustSection(t('bs.shelf.header.flat'), flat);
 
   if (itemId) {
     form
       .divider()
       .header(t('bs.shelf.header.item'))
-      .label(itemId)
-      .dropdown(t('bs.shelf.item_kind'), itemKindSel, [
-        { label: t('bs.shelf.kind.auto'), value: 0 },
-        { label: t('bs.shelf.kind.block'), value: 1 },
-        { label: t('bs.shelf.kind.flat'), value: 2 },
-      ]);
+      .label(itemId);
     adjustSection(t('bs.shelf.header.item_adjust'), item);
   } else {
     form.divider().label(t('bs.shelf.item.none'));
