@@ -3,6 +3,7 @@ import {
   CustomCommandOrigin,
   CustomCommandRegistry,
   CustomCommandStatus,
+  ItemStack,
   Player,
   RawMessage,
   system,
@@ -15,11 +16,18 @@ import {
   ObservableNumber,
 } from '@minecraft/server-ui';
 import { DISPLAY_ID } from './constants';
-import { DEFAULT_PLACEMENT, ItemPlacement } from './shelfGeometry';
+import {
+  ITEM_VISUALS,
+  ItemVisual,
+  Trim,
+  groupBase,
+  groupNames,
+  groupOf,
+  visualBase,
+} from './shelfItemRules';
 import {
   Adjust,
   DEFAULT_POSE,
-  Direction,
   ItemOverrides,
   ItemPose,
   NEUTRAL_ADJUST,
@@ -27,336 +35,371 @@ import {
   clonePose,
   isNeutralAdjust,
   loadOverrides,
-  loadPlacement,
   loadPose,
+  refreshDisplayItem,
   saveOverrides,
   savePose,
+  sumAdjust,
+  trimAdjust,
+  visualOf,
 } from './shelfPose';
 
 /**
- * Item adjustment menu (new format, data-driven UI / ore ui):  /bs:shelfmenu
+ * Calibration menu (data-driven UI / ore ui):  /bs:shelfmenu
  *
- * - Real time: every slider/toggle applies the pose to the shelves immediately.
- * - Precise rotation: coarse slider (1 degree) + fine slider (0.05 degree) per axis.
- * - Adjustment for all items, per SLOT (left, middle, right), per block DIRECTION
- *   (south, west, north, east) and per ITEM (the one in your hand).
- * - Fixed item rules live in shelfItems.json; the final summary brings the lines ready to paste there.
- * - Chat log (on by default): while adjusting it shows ONLY what changed; on close it shows everything.
- * - Texts through translation keys (texts/*.lang, "bs.shelf.*").
+ * Hold the item you want to calibrate and open the menu. It shows ONLY what affects that item:
+ *   1. its visual (item / block / hand_equipped)   - every item drawn that way
+ *   2. its group from shelfItems.json (pickaxes...) - every item of the group
+ *   3. the item itself                              - just that item
+ * Without an item in hand the three visuals are shown. Everything applies live. When the menu is
+ * closed, the chat prints the final values as JSON to paste into shelfItems.json.
  * Requires @minecraft/server-ui beta/preview (DDUI is experimental).
  */
 
 const DIMENSIONS = ['overworld', 'nether', 'the_end'];
 const MAX_TRIES = 6;
 const LOG_DELAY_TICKS = 10;
-const SLOT_KEYS = ['bs.shelf.slot.left', 'bs.shelf.slot.middle', 'bs.shelf.slot.right'];
-/** Index = bs:facing value (0 south, 1 west, 2 north, 3 east). */
-const DIR_KEYS = ['bs.shelf.dir.south', 'bs.shelf.dir.west', 'bs.shelf.dir.north', 'bs.shelf.dir.east'];
 
-/** Translated text for the UI (read from the .lang file of the player's language). */
-const t = (key: string) => ({ translate: key });
+const t = (key: string): RawMessage => ({ translate: key });
+const round = (n: number, digits = 2): number =>
+  Math.round(n * 10 ** digits) / 10 ** digits;
+const line = (key: string, ...args: string[]): RawMessage => ({
+  translate: key,
+  with: args,
+});
 
-const ADJUST_FIELDS: [keyof Adjust, string][] = [
+const FIELDS: [keyof Adjust, string][] = [
   ['rx', 'bs.shelf.rot_x'],
   ['ry', 'bs.shelf.rot_y'],
   ['rz', 'bs.shelf.rot_z'],
-  ['rxf', 'bs.shelf.rot_x_fine'],
-  ['ryf', 'bs.shelf.rot_y_fine'],
-  ['rzf', 'bs.shelf.rot_z_fine'],
   ['scale', 'bs.shelf.scale'],
   ['px', 'bs.shelf.pos_x'],
   ['py', 'bs.shelf.pos_y'],
   ['pz', 'bs.shelf.pos_z'],
 ];
 
-function applyEverywhere(pose: ItemPose): number {
-  let count = 0;
+/** Updates every loaded display. `refresh`: also recomputes the visual/group of each item. */
+function applyEverywhere(pose: ItemPose, refresh = false): void {
   for (const id of DIMENSIONS) {
-    for (const entity of world.getDimension(id).getEntities({ type: DISPLAY_ID })) {
+    for (const entity of world
+      .getDimension(id)
+      .getEntities({ type: DISPLAY_ID })) {
+      if (refresh) refreshDisplayItem(entity);
       applyPose(entity, pose);
-      count++;
     }
   }
-  return count;
 }
 
-/** Current base placement (from the block): read from any loaded display entity. */
-function currentPlacement(): ItemPlacement {
-  for (const id of DIMENSIONS) {
-    const [entity] = world.getDimension(id).getEntities({ type: DISPLAY_ID });
-    if (entity) return loadPlacement(entity);
+function heldItem(player: Player): ItemStack | undefined {
+  try {
+    return player
+      .getComponent('minecraft:inventory')
+      ?.container?.getItem(player.selectedSlotIndex);
+  } catch {
+    return undefined;
   }
-  return { ...DEFAULT_PLACEMENT };
-}
-
-const round = (n: number, digits = 2): number => {
-  const f = 10 ** digits;
-  return Math.round(n * f) / f;
-};
-
-const trio = (a: number, b: number, c: number): string =>
-  `${round(a, 2)}, ${round(b, 2)}, ${round(c, 2)}`;
-
-const line = (key: string, ...args: (string | number)[]): RawMessage => ({
-  translate: key,
-  with: args.map(String),
-});
-
-// ---------------------------------------------------------------------------------------------
-// Differences (log with only what changed)
-// ---------------------------------------------------------------------------------------------
-
-interface Entry {
-  group: string;
-  label: string;
-  value: string;
-}
-
-interface ItemState {
-  id?: string;
-  adj?: Adjust;
-}
-
-function flatten(p: ItemPose, item?: ItemState): Map<string, Entry> {
-  const out = new Map<string, Entry>();
-  const add = (id: string, group: string, label: string, value: string | number | boolean) =>
-    out.set(id, { group, label, value: typeof value === 'boolean' ? (value ? '✔' : '✘') : String(value) });
-  const addAdjust = (prefix: string, group: string, a: Adjust) => {
-    for (const [field, label] of ADJUST_FIELDS) add(`${prefix}.${field}`, group, label, a[field]);
-  };
-
-  addAdjust('block', 'bs.shelf.group.block', p.block);
-  p.slots.forEach((s, i) => addAdjust(`slot${i}`, SLOT_KEYS[i], s));
-  p.dirs.forEach((d, i) => {
-    add(`dir${i}.rot`, DIR_KEYS[i], 'bs.shelf.dir.rot', d.rot);
-    add(`dir${i}.x`, DIR_KEYS[i], 'bs.shelf.pos_x', d.x);
-    add(`dir${i}.z`, DIR_KEYS[i], 'bs.shelf.pos_z', d.z);
-  });
-  add('spacing', 'bs.shelf.group.global', 'bs.shelf.spacing', p.spacing);
-  add('flipSlots', 'bs.shelf.group.global', 'bs.shelf.flip_slots', p.flipSlots);
-  add('flipDepth', 'bs.shelf.group.global', 'bs.shelf.flip_depth', p.flipDepth);
-  add('flipFacing', 'bs.shelf.group.global', 'bs.shelf.flip_facing', p.flipFacing);
-  if (item?.id && item.adj) {
-    addAdjust('item', item.id, item.adj);
-  }
-  return out;
-}
-
-/**
- * Only what changed between two poses, ORGANIZED by group:
- *   ── Adjustment ──
- *   ▸ Blocks
- *      Rotation Y: 10 → 15
- *   ▸ Left slot
- *      Position X: 0 → 0.5
- */
-function diffMessages(before: ItemPose, after: ItemPose, beforeItem?: ItemState, afterItem?: ItemState): RawMessage[] {
-  const a = flatten(before, beforeItem);
-  const groups = new Map<string, RawMessage[]>();
-  for (const [id, now] of flatten(after, afterItem)) {
-    const old = a.get(id);
-    if (!old || old.value === now.value) continue;
-    const list = groups.get(now.group) ?? [];
-    list.push({
-      translate: 'bs.shelf.log.change',
-      with: { rawtext: [{ translate: now.label }, { text: old.value }, { text: now.value }] },
-    });
-    groups.set(now.group, list);
-  }
-  if (groups.size === 0) return [];
-
-  const out: RawMessage[] = [line('bs.shelf.log.batch')];
-  for (const [group, list] of groups) {
-    out.push({
-      translate: 'bs.shelf.log.group',
-      with: { rawtext: [group.startsWith('bs.') ? { translate: group } : { text: group }] },
-    });
-    out.push(...list);
-  }
-  return out;
 }
 
 // ---------------------------------------------------------------------------------------------
-// Full summary (on close)
+// Final values (JSON to paste)
 // ---------------------------------------------------------------------------------------------
 
-const rotOf = (a: Adjust): [number, number, number] => [a.rx + a.rxf, a.ry + a.ryf, a.rz + a.rzf];
-
-function finalBlockParams(p: ItemPose, base: ItemPlacement): Record<string, unknown> {
-  const add = (b: [number, number, number], v: [number, number, number]) =>
-    [b[0] + v[0], b[1] + v[1], b[2] + v[2]].map((n) => round(n, 2));
-  const pos = (a: Adjust): [number, number, number] => [a.px, a.py, a.pz];
+/** JSON base + menu adjustment = the final values for shelfItems.json. */
+function finalTrim(base: Trim, a: Adjust): Record<string, unknown> {
   return {
-    item_rotation: add(base.rotation, rotOf(p.block)),
-    item_scale: round(base.scale * p.block.scale, 3),
-    item_offset: add(base.offset, pos(p.block)),
-    item_spacing: round(base.spacing + p.spacing, 2),
+    rotation: [0, 1, 2].map((i) =>
+      round(base.rotation[i] + [a.rx, a.ry, a.rz][i], 2),
+    ),
+    scale: round(base.scale * a.scale, 3),
+    offset: [0, 1, 2].map((i) =>
+      round(base.offset[i] + [a.px, a.py, a.pz][i], 2),
+    ),
   };
-}
-
-/** Lines ready to paste into "rules" of shelfItems.json. */
-function overrideRuleLines(overrides: ItemOverrides): string[] {
-  return Object.entries(overrides).map(([id, o]) => {
-    const rule: Record<string, unknown> = { id };
-    rule.rotation = rotOf(o.adj).map((n) => round(n, 2));
-    rule.scale = round(o.adj.scale, 3);
-    rule.offset = [o.adj.px, o.adj.py, o.adj.pz].map((n) => round(n, 2));
-    return JSON.stringify(rule);
-  });
-}
-
-/** FULL summary (everything, not only what changed). */
-function summaryMessages(p: ItemPose, base: ItemPlacement, overrides: ItemOverrides): RawMessage[] {
-  const yesNo = (v: boolean): RawMessage => ({ translate: v ? 'bs.shelf.yes' : 'bs.shelf.no' });
-  const out: RawMessage[] = [line('bs.shelf.log.title')];
-
-  const adjustLines = (group: RawMessage, a: Adjust) => {
-    out.push(
-      { translate: 'bs.shelf.log.kind', with: { rawtext: [group] } },
-      line('bs.shelf.log.rotation', trio(a.rx + a.rxf, a.ry + a.ryf, a.rz + a.rzf)),
-      line('bs.shelf.log.scale', round(a.scale, 3)),
-      line('bs.shelf.log.offset', trio(a.px, a.py, a.pz)),
-    );
-  };
-  adjustLines({ translate: 'bs.shelf.group.block' }, p.block);
-  p.slots.forEach((s, i) => adjustLines({ translate: SLOT_KEYS[i] }, s));
-  p.dirs.forEach((d: Direction, i) =>
-    out.push({
-      translate: 'bs.shelf.log.dir',
-      with: { rawtext: [{ translate: DIR_KEYS[i] }, { text: String(d.rot) }, { text: String(d.x) }, { text: String(d.z) }] },
-    }),
-  );
-  out.push(line('bs.shelf.log.spacing', p.spacing));
-  out.push({
-    translate: 'bs.shelf.log.flips',
-    with: { rawtext: [yesNo(p.flipSlots), yesNo(p.flipDepth), yesNo(p.flipFacing)] },
-  });
-
-  const rules = overrideRuleLines(overrides);
-  if (rules.length > 0) {
-    out.push(line('bs.shelf.log.items'));
-    for (const r of rules) out.push({ text: `§7  ${r}` });
-  }
-  out.push(line('bs.shelf.log.json'), { text: `§7${JSON.stringify(finalBlockParams(p, base))}` });
-  return out;
 }
 
 // ---------------------------------------------------------------------------------------------
 // Menu
 // ---------------------------------------------------------------------------------------------
 
-/** typeId of the item in the player's hand (target of the "this item" adjustment). */
-function heldItemId(player: Player): string | undefined {
-  try {
-    const container = player.getComponent('minecraft:inventory')?.container;
-    return container?.getItem(player.selectedSlotIndex)?.typeId;
-  } catch {
-    return undefined;
-  }
+interface Section {
+  /** Key used in the chat log. */
+  key: string;
+  header: RawMessage;
+  obs: AdjustObs;
+  /** Shown only while the dropdown points at it. */
+  visible: ObservableBoolean;
 }
+
+const num = (v: number) => new ObservableNumber(v, { clientWritable: true });
+
+/** Each value has a COARSE slider and a FINE slider; the value is coarse + fine. */
+interface Spec {
+  min: number;
+  max: number;
+  step: number;
+  fine: number;
+  fineStep: number;
+  digits: number;
+  desc?: string;
+}
+const ROT: Spec = {
+  min: -180,
+  max: 180,
+  step: 1,
+  fine: 5,
+  fineStep: 0.05,
+  digits: 2,
+};
+const POS: Spec = {
+  min: -8,
+  max: 8,
+  step: 0.25,
+  fine: 0.5,
+  fineStep: 0.01,
+  digits: 3,
+};
+const SPECS: Record<keyof Adjust, Spec> = {
+  rx: ROT,
+  ry: ROT,
+  rz: ROT,
+  scale: {
+    min: 0.2,
+    max: 3,
+    step: 0.05,
+    fine: 0.05,
+    fineStep: 0.001,
+    digits: 3,
+  },
+  px: { ...POS, desc: 'bs.shelf.pos_x.desc' },
+  py: { ...POS, desc: 'bs.shelf.pos_y.desc' },
+  pz: { ...POS, desc: 'bs.shelf.pos_z.desc' },
+};
+
+interface Pair {
+  coarse: ObservableNumber;
+  fine: ObservableNumber;
+}
+type AdjustObs = Record<keyof Adjust, Pair>;
+
+const pair = (v: number, spec: Spec): Pair => {
+  const coarse = Math.min(
+    spec.max,
+    Math.max(spec.min, Math.round(v / spec.step) * spec.step),
+  );
+  return { coarse: num(coarse), fine: num(round(v - coarse, 4)) };
+};
+const adjustObs = (a: Adjust): AdjustObs =>
+  Object.fromEntries(
+    FIELDS.map(([f]) => [f, pair(a[f], SPECS[f])]),
+  ) as unknown as AdjustObs;
+
+const valueOf = (p: Pair, spec: Spec): number =>
+  round(p.coarse.getData() + p.fine.getData(), spec.digits);
+const readAdjust = (o: AdjustObs): Adjust =>
+  Object.fromEntries(
+    FIELDS.map(([f]) => [f, valueOf(o[f], SPECS[f])]),
+  ) as unknown as Adjust;
+const writeAdjust = (o: AdjustObs, a: Adjust): void => {
+  for (const [f] of FIELDS) {
+    const p = pair(a[f], SPECS[f]);
+    o[f].coarse.setData(p.coarse.getData());
+    o[f].fine.setData(p.fine.getData());
+  }
+};
 
 function openMenu(player: Player, attempt = 0): void {
   const start = loadPose();
-  const itemId = heldItemId(player);
-  const startOverride = itemId ? loadOverrides()[itemId] : undefined;
-  const num = (v: number) => new ObservableNumber(v, { clientWritable: true });
-  const bool = (v: boolean) => new ObservableBoolean(v, { clientWritable: true });
+  const held = heldItem(player);
+  const itemId = held?.typeId;
+  const startOverrides = loadOverrides();
+  const heldGroup = held ? groupOf(held)?.name : undefined;
+  const heldVisual = held ? visualOf(held) : undefined;
 
-  const adjustObs = (a: Adjust) => ({
-    rx: num(a.rx),
-    ry: num(a.ry),
-    rz: num(a.rz),
-    rxf: num(a.rxf),
-    ryf: num(a.ryf),
-    rzf: num(a.rzf),
-    scale: num(a.scale),
-    px: num(a.px),
-    py: num(a.py),
-    pz: num(a.pz),
+  // ---- every calibration the menu can edit; a dropdown picks which ones are shown
+  const mk = (key: string, header: RawMessage, adj: Adjust): Section => ({
+    key,
+    header,
+    obs: adjustObs(adj),
+    visible: new ObservableBoolean(false, { clientWritable: true }),
   });
-  type AdjustObs = ReturnType<typeof adjustObs>;
+  const visualSections = new Map<ItemVisual, Section>(
+    ITEM_VISUALS.map((v) => [
+      v,
+      mk(`visual.${v}`, t(`bs.shelf.visual.${v}.header`), start.visuals[v]),
+    ]),
+  );
+  const groupSections = new Map<string, Section>(
+    groupNames().map((g) => [
+      g,
+      mk(
+        `group.${g}`,
+        line('bs.shelf.header.group', g),
+        start.groups[g] ?? NEUTRAL_ADJUST,
+      ),
+    ]),
+  );
+  const itemIds = [
+    ...new Set([...(itemId ? [itemId] : []), ...Object.keys(startOverrides)]),
+  ].slice(0, 12);
+  const itemSections = new Map<string, Section>(
+    itemIds.map((id) => [
+      id,
+      mk(
+        `item.${id}`,
+        line('bs.shelf.header.item_adjust', id),
+        startOverrides[id]?.adj ?? NEUTRAL_ADJUST,
+      ),
+    ]),
+  );
+  const sections = [
+    ...visualSections.values(),
+    ...groupSections.values(),
+    ...itemSections.values(),
+  ];
 
-  const block = adjustObs(start.block);
-  const slots = start.slots.map(adjustObs);
-  const dirs = start.dirs.map((d) => ({ rot: num(d.rot), x: num(d.x), z: num(d.z) }));
-  const spacing = num(start.spacing);
-  const flipSlots = bool(start.flipSlots);
-  const flipDepth = bool(start.flipDepth);
-  const flipFacing = bool(start.flipFacing);
-  const logChanges = bool(start.logChanges);
-  // adjustment SPECIFIC to the held item (by typeId)
-  const item = adjustObs(startOverride?.adj ?? NEUTRAL_ADJUST);
-
-  const readAdjust = (o: AdjustObs): Adjust => ({
-    rx: round(o.rx.getData(), 1),
-    ry: round(o.ry.getData(), 1),
-    rz: round(o.rz.getData(), 1),
-    rxf: round(o.rxf.getData(), 2),
-    ryf: round(o.ryf.getData(), 2),
-    rzf: round(o.rzf.getData(), 2),
-    scale: round(o.scale.getData(), 3),
-    px: round(o.px.getData(), 2),
-    py: round(o.py.getData(), 2),
-    pz: round(o.pz.getData(), 2),
-  });
-  const read = (): ItemPose => ({
-    block: readAdjust(block),
-    slots: slots.map(readAdjust),
-    dirs: dirs.map((d) => ({ rot: round(d.rot.getData(), 1), x: round(d.x.getData(), 2), z: round(d.z.getData(), 2) })),
-    spacing: round(spacing.getData(), 2),
-    flipSlots: flipSlots.getData(),
-    flipDepth: flipDepth.getData(),
-    flipFacing: flipFacing.getData(),
-    logChanges: logChanges.getData(),
-  });
-
-  const setAdjust = (o: AdjustObs, a: Adjust): void => {
-    for (const [field] of ADJUST_FIELDS) o[field].setData(a[field]);
-  };
-  const setAll = (p: ItemPose): void => {
-    setAdjust(block, p.block);
-    p.slots.forEach((s, i) => setAdjust(slots[i], s));
-    p.dirs.forEach((d, i) => {
-      dirs[i].rot.setData(d.rot);
-      dirs[i].x.setData(d.x);
-      dirs[i].z.setData(d.z);
+  // ---- targets of the "Calibrate" dropdown
+  const targets: { label: RawMessage; sections: Section[]; held?: boolean }[] =
+    [];
+  if (held && itemId && heldVisual) {
+    targets.push({
+      label: line('bs.shelf.target.held', itemId),
+      held: true,
+      // ONLY its own calibration: the group (pickaxes, axes...) or, without a group, the item itself.
+      // The shared visual is a separate target, so calibrating a pickaxe never moves the axes.
+      sections: [
+        heldGroup
+          ? (groupSections.get(heldGroup) as Section)
+          : (itemSections.get(itemId) as Section),
+      ],
     });
-    spacing.setData(p.spacing);
-    flipSlots.setData(p.flipSlots);
-    flipDepth.setData(p.flipDepth);
-    flipFacing.setData(p.flipFacing);
+  }
+  for (const v of ITEM_VISUALS)
+    targets.push({
+      label: line('bs.shelf.target.visual', String(v)),
+      sections: [visualSections.get(v) as Section],
+    });
+  for (const [g, s] of groupSections)
+    targets.push({ label: line('bs.shelf.target.group', g), sections: [s] });
+  for (const [id, s] of itemSections)
+    if (!(id === itemId && !heldGroup))
+      targets.push({ label: line('bs.shelf.target.item', id), sections: [s] });
+
+  const target = num(0);
+  const heldVisible = new ObservableBoolean(targets[0]?.held === true, {
+    clientWritable: true,
+  });
+  const showTarget = (): void => {
+    const cur = targets[Math.round(target.getData())] ?? targets[0];
+    for (const s of sections) s.visible.setData(cur.sections.includes(s));
+    heldVisible.setData(cur.held === true);
+  };
+  showTarget();
+
+  // visual forced for the held item: 0 = automatic, 1..3 = ITEM_VISUALS[n - 1]
+  const forcedVisual = num(
+    itemId && startOverrides[itemId]?.visual
+      ? ITEM_VISUALS.indexOf(startOverrides[itemId].visual as ItemVisual) + 1
+      : 0,
+  );
+  const readForced = (): ItemVisual | undefined =>
+    ITEM_VISUALS[Math.round(forcedVisual.getData()) - 1];
+  const spacing = num(start.spacing);
+  const logChanges = new ObservableBoolean(start.logChanges, {
+    clientWritable: true,
+  });
+  const flipSlots = new ObservableBoolean(start.flipSlots, {
+    clientWritable: true,
+  });
+  const flipFacing = new ObservableBoolean(start.flipFacing, {
+    clientWritable: true,
+  });
+
+  const read = (): ItemPose => {
+    const pose = clonePose(start);
+    for (const [v, s] of visualSections) pose.visuals[v] = readAdjust(s.obs);
+    for (const [g, s] of groupSections) {
+      const adj = readAdjust(s.obs);
+      if (isNeutralAdjust(adj)) delete pose.groups[g];
+      else pose.groups[g] = adj;
+    }
+    pose.spacing = round(spacing.getData(), 2);
+    pose.flipSlots = flipSlots.getData();
+    pose.flipFacing = flipFacing.getData();
+    pose.logChanges = logChanges.getData();
+    return pose;
   };
 
-  /** Saves (or deletes, if back to neutral) the adjustment of the held item. */
-  const syncOverride = (): void => {
-    if (!itemId) return;
-    const adj = readAdjust(item);
+  const syncOverrides = (): void => {
     const next: ItemOverrides = { ...loadOverrides() };
-    if (isNeutralAdjust(adj)) delete next[itemId];
-    else next[itemId] = { adj };
+    for (const [id, s] of itemSections) {
+      const adj = readAdjust(s.obs);
+      const visual = id === itemId ? readForced() : next[id]?.visual;
+      if (isNeutralAdjust(adj) && !visual) delete next[id];
+      else next[id] = { adj, visual };
+    }
     saveOverrides(next);
   };
-  const itemState = (): ItemState => ({
-    id: itemId,
-    adj: readAdjust(item),
-  });
 
-  // log: keeps the last reported pose; only what changed since then goes to the chat
-  let lastLogged = clonePose(start);
-  let lastItem = itemState();
+  // ---- log: only what changed, grouped by section
+  type Row = { section: RawMessage; label: string; value: string };
+  const snapshot = (): Map<string, Row> => {
+    const out = new Map<string, Row>();
+    for (const s of sections) {
+      const adj = readAdjust(s.obs);
+      for (const [field, label] of FIELDS)
+        out.set(`${s.key}.${field}`, {
+          section: s.header,
+          label,
+          value: String(adj[field]),
+        });
+    }
+    out.set('spacing', {
+      section: t('bs.shelf.header.spacing'),
+      label: 'bs.shelf.spacing',
+      value: String(round(spacing.getData(), 2)),
+    });
+    out.set('forced', {
+      section: t('bs.shelf.header.item'),
+      label: 'bs.shelf.item_visual',
+      value: String(readForced() ?? 'auto'),
+    });
+    return out;
+  };
+  let lastLogged = snapshot();
   let logTimer: number | undefined;
   const flushLog = (): void => {
     logTimer = undefined;
-    const pose = read();
-    const nowItem = itemState();
-    const changes = diffMessages(lastLogged, pose, lastItem, nowItem);
-    lastLogged = clonePose(pose);
-    lastItem = nowItem;
-    if (changes.length === 0 || !pose.logChanges) return;
-    for (const msg of changes) player.sendMessage(msg);
+    const now = snapshot();
+    const bySection = new Map<
+      string,
+      { header: RawMessage; rows: RawMessage[] }
+    >();
+    for (const [id, cur] of now) {
+      const old = lastLogged.get(id);
+      if (!old || old.value === cur.value) continue;
+      const k = JSON.stringify(cur.section);
+      const entry = bySection.get(k) ?? { header: cur.section, rows: [] };
+      entry.rows.push({
+        translate: 'bs.shelf.log.change',
+        with: {
+          rawtext: [t(cur.label), { text: old.value }, { text: cur.value }],
+        },
+      });
+      bySection.set(k, entry);
+    }
+    lastLogged = now;
+    if (bySection.size === 0 || !logChanges.getData()) return;
+    player.sendMessage(t('bs.shelf.log.batch'));
+    for (const { header, rows } of bySection.values()) {
+      player.sendMessage({
+        translate: 'bs.shelf.log.group',
+        with: { rawtext: [header] },
+      });
+      for (const r of rows) player.sendMessage(r);
+    }
   };
 
-  // real time: any change schedules ONE application on the next tick
+  // ---- real time: any change schedules ONE application on the next tick
   let pending = false;
   const live = (): void => {
     if (pending) return;
@@ -365,98 +408,293 @@ function openMenu(player: Player, attempt = 0): void {
       pending = false;
       const pose = read();
       savePose(pose);
-      syncOverride();
-      const count = applyEverywhere(pose);
-      console.log(`[shelf-menu] live: ${count} displays updated`);
-      // groups several slider movements into a single message
+      syncOverrides();
+      applyEverywhere(pose, true);
       if (logTimer !== undefined) system.clearRun(logTimer);
       logTimer = system.runTimeout(flushLog, LOG_DELAY_TICKS);
     });
   };
-  const adjustAll = [block, item, ...slots].flatMap((o) => Object.values(o));
-  const dirAll = dirs.flatMap((d) => [d.rot, d.x, d.z]);
-  for (const o of [...adjustAll, ...dirAll, spacing]) o.subscribe(live);
-  for (const o of [flipSlots, flipDepth, flipFacing, logChanges]) o.subscribe(live);
+  for (const s of sections) {
+    for (const p of Object.values(s.obs)) {
+      p.coarse.subscribe(live);
+      p.fine.subscribe(live);
+    }
+  }
+  for (const o of [spacing, forcedVisual]) o.subscribe(live);
+  for (const o of [logChanges, flipSlots, flipFacing]) o.subscribe(live);
+  target.subscribe(showTarget);
 
   const form = new CustomForm(player, t('bs.shelf.menu.title')).closeButton();
 
-  /** Precise rotation: coarse (1 degree) + fine (0.05 degree); scale 0.001; position 0.05 pixel. */
-  const adjustSection = (header: RawMessage, o: AdjustObs, range = 8): void => {
-    form
-      .header(header)
-      .slider(t('bs.shelf.rot_x'), o.rx, -180, 180, { step: 1 })
-      .slider(t('bs.shelf.rot_x_fine'), o.rxf, -5, 5, { step: 0.05, fixedFormatDigits: 2 })
-      .slider(t('bs.shelf.rot_y'), o.ry, -180, 180, { step: 1 })
-      .slider(t('bs.shelf.rot_y_fine'), o.ryf, -5, 5, { step: 0.05, fixedFormatDigits: 2 })
-      .slider(t('bs.shelf.rot_z'), o.rz, -180, 180, { step: 1 })
-      .slider(t('bs.shelf.rot_z_fine'), o.rzf, -5, 5, { step: 0.05, fixedFormatDigits: 2 })
-      .slider(t('bs.shelf.scale'), o.scale, 0.2, 3, { step: 0.01, description: t('bs.shelf.scale.desc'), fixedFormatDigits: 2 })
-      .slider(t('bs.shelf.pos_x'), o.px, -range, range, { step: 0.05, description: t('bs.shelf.pos_x.desc'), fixedFormatDigits: 2 })
-      .slider(t('bs.shelf.pos_y'), o.py, -range, range, { step: 0.05, description: t('bs.shelf.pos_y.desc'), fixedFormatDigits: 2 })
-      .slider(t('bs.shelf.pos_z'), o.pz, -range, range, { step: 0.05, description: t('bs.shelf.pos_z.desc'), fixedFormatDigits: 2 });
+  const adjustSection = (s: Section): void => {
+    const visible = s.visible;
+    form.divider({ visible }).header(s.header, { visible });
+    for (const [field, label] of FIELDS) {
+      const spec = SPECS[field];
+      const p = s.obs[field];
+      const description = spec.desc ? t(spec.desc) : undefined;
+      form
+        .slider(t(label), p.coarse, spec.min, spec.max, {
+          step: spec.step,
+          description,
+          fixedFormatDigits: 2,
+          visible,
+        })
+        .slider(
+          { translate: 'bs.shelf.fine', with: { rawtext: [t(label)] } },
+          p.fine,
+          -spec.fine,
+          spec.fine,
+          {
+            step: spec.fineStep,
+            fixedFormatDigits: spec.digits,
+            visible,
+          },
+        );
+    }
+    form.button(
+      t('bs.shelf.button.reset_section'),
+      () => writeAdjust(s.obs, NEUTRAL_ADJUST),
+      { visible },
+    );
   };
 
-  adjustSection(t('bs.shelf.header.block'), block);
+  // ---- undo and bookmark: values as they were when the menu opened / at the last bookmark
+  type Memory = { adj: Adjust[]; spacing: number; forced: number };
+  const capture = (): Memory => ({
+    adj: sections.map((s) => readAdjust(s.obs)),
+    spacing: spacing.getData(),
+    forced: forcedVisual.getData(),
+  });
+  const restore = (m: Memory): void => {
+    sections.forEach((s, i) => writeAdjust(s.obs, m.adj[i]));
+    spacing.setData(m.spacing);
+    forcedVisual.setData(m.forced);
+  };
+  const opened = capture();
+  let bookmark = opened;
 
-  if (itemId) {
-    form
-      .divider()
-      .header(t('bs.shelf.header.item'))
-      .label(itemId);
-    adjustSection(t('bs.shelf.header.item_adjust'), item);
-  } else {
-    form.divider().label(t('bs.shelf.item.none'));
+  // ---- export: the final settings (JSON base + menu adjustments) as ready-to-merge JSON
+  interface Entry {
+    title: RawMessage;
+    json: Record<string, unknown>;
+    trim: Record<string, unknown>;
+    note?: RawMessage;
   }
+  const buildExport = (): {
+    visuals: Record<string, unknown>;
+    groups: Record<string, unknown>[];
+    entries: Entry[];
+  } => {
+    const visuals: Record<string, unknown> = {};
+    const groups: Record<string, unknown>[] = [];
+    const entries: Entry[] = [];
 
-  slots.forEach((s, i) => {
-    form.divider();
-    adjustSection(t(`${SLOT_KEYS[i]}.header`), s, 4);
-  });
+    for (const [v, s] of visualSections) {
+      const adj = readAdjust(s.obs);
+      if (isNeutralAdjust(adj)) continue;
+      const trim = finalTrim(visualBase(v), adj);
+      visuals[v] = trim;
+      entries.push({
+        title: line('bs.shelf.log.sec_visual', v),
+        json: trim,
+        trim,
+      });
+    }
 
-  form.divider().header(t('bs.shelf.header.dirs')).label(t('bs.shelf.header.dirs.desc'));
-  dirs.forEach((d, i) => {
+    // an item that belongs to a group is calibrated through its GROUP; only items without a group
+    // (or with a forced visual) become a new group, placed first (the first matching group wins)
+    const folded = new Map<string, { adj: Adjust; items: string[] }>();
+    const standalone: {
+      id: string;
+      adj: Adjust;
+      visual?: ItemVisual;
+      base: Adjust;
+    }[] = [];
+    for (const [id, s] of itemSections) {
+      const adj = readAdjust(s.obs);
+      const visual = id === itemId ? readForced() : loadOverrides()[id]?.visual;
+      if (isNeutralAdjust(adj) && !visual) continue;
+      let gname: string | undefined;
+      try {
+        gname = groupOf(new ItemStack(id, 1))?.name;
+      } catch {
+        gname = undefined;
+      }
+      if (gname && !visual) {
+        const cur = folded.get(gname) ?? { adj: NEUTRAL_ADJUST, items: [] };
+        folded.set(gname, {
+          adj: sumAdjust(cur.adj, adj),
+          items: [...cur.items, id],
+        });
+      } else {
+        standalone.push({
+          id,
+          adj,
+          visual,
+          base: gname ? trimAdjust(groupBase(gname)) : NEUTRAL_ADJUST,
+        });
+      }
+    }
+
+    for (const [g, s] of groupSections) {
+      const extra = folded.get(g);
+      const adj = sumAdjust(readAdjust(s.obs), extra?.adj);
+      if (isNeutralAdjust(adj)) continue;
+      const trim = finalTrim(groupBase(g), adj);
+      groups.push({ name: g, ...trim });
+      entries.push({
+        title: line('bs.shelf.log.sec_group', g),
+        json: { name: g, ...trim },
+        trim,
+        note: extra
+          ? line('bs.shelf.log.note_folded', extra.items.join(', '))
+          : undefined,
+      });
+    }
+    for (const { id, adj, visual, base } of standalone) {
+      const trim = finalTrim(
+        { rotation: [0, 0, 0], scale: 1, offset: [0, 0, 0] },
+        sumAdjust(base, adj),
+      );
+      const json = {
+        name: id.split(':')[1] ?? id,
+        ids: [id],
+        ...(visual ? { visual } : {}),
+        ...trim,
+      };
+      groups.unshift(json);
+      entries.push({ title: line('bs.shelf.log.sec_new', id), json, trim });
+    }
+    return { visuals, groups, entries };
+  };
+
+  const fmt = (v: unknown): string => JSON.stringify(v).replace(/,/g, ', ');
+
+  /** Chat + content log. Merge it into shelfItems.json with tools/apply_calibration.py (or paste by hand). */
+  const sendExport = (): void => {
+    const data = buildExport();
+    if (data.entries.length === 0) {
+      player.sendMessage(t('bs.shelf.log.nothing'));
+      return;
+    }
+    player.sendMessage(t('bs.shelf.log.title'));
+    player.sendMessage(
+      itemId
+        ? line(
+            'bs.shelf.log.item',
+            itemId,
+            String(heldVisual),
+            heldGroup ?? '-',
+          )
+        : t('bs.shelf.log.no_item'),
+    );
+    for (const e of data.entries) {
+      player.sendMessage(e.title);
+      player.sendMessage(
+        line(
+          'bs.shelf.log.values',
+          fmt(e.trim.rotation),
+          String(e.trim.scale),
+          fmt(e.trim.offset),
+        ),
+      );
+      if (e.note) player.sendMessage(e.note);
+    }
+    const full = JSON.stringify({ visuals: data.visuals, groups: data.groups });
+    player.sendMessage(t('bs.shelf.log.merge_hint'));
+    player.sendMessage({ text: `§8[shelf-export] ${full}` });
+    console.warn(`[shelf-export] ${full}`);
+  };
+
+  /** Everything saved in the world goes back to zero (use it after merging into shelfItems.json). */
+  const clearSaved = (): void => {
+    for (const s of sections) writeAdjust(s.obs, NEUTRAL_ADJUST);
+    forcedVisual.setData(0);
+    player.sendMessage(t('bs.shelf.msg.cleared'));
+  };
+
+  form
+    .label(t('bs.shelf.menu.tip'))
+    .divider()
+    .header(t('bs.shelf.header.target'))
+    .dropdown(
+      t('bs.shelf.target'),
+      target,
+      targets.map((x, i) => ({ label: x.label, value: i })),
+    );
+  if (itemId && heldVisual) {
     form
-      .header(t(DIR_KEYS[i]))
-      .slider(t('bs.shelf.dir.rot'), d.rot, -180, 180, { step: 0.5, fixedFormatDigits: 1 })
-      .slider(t('bs.shelf.pos_x'), d.x, -8, 8, { step: 0.05, fixedFormatDigits: 2 })
-      .slider(t('bs.shelf.pos_z'), d.z, -8, 8, { step: 0.05, fixedFormatDigits: 2 });
-  });
-
+      .label(
+        line('bs.shelf.menu.current', String(heldVisual), heldGroup ?? '-'),
+        { visible: heldVisible },
+      )
+      .dropdown(
+        t('bs.shelf.item_visual'),
+        forcedVisual,
+        [
+          { label: t('bs.shelf.visual.auto'), value: 0 },
+          ...ITEM_VISUALS.map((v, i) => ({
+            label: t(`bs.shelf.visual.${v}`),
+            value: i + 1,
+          })),
+        ],
+        { visible: heldVisible },
+      );
+  } else {
+    form.label(t('bs.shelf.item.none'));
+  }
+  for (const s of sections) adjustSection(s);
   form
     .divider()
     .header(t('bs.shelf.header.spacing'))
-    .slider(t('bs.shelf.spacing'), spacing, -4, 4, { step: 0.05, description: t('bs.shelf.spacing.desc'), fixedFormatDigits: 2 })
+    .slider(t('bs.shelf.spacing'), spacing, -4, 4, {
+      step: 0.05,
+      description: t('bs.shelf.spacing.desc'),
+      fixedFormatDigits: 2,
+    })
     .divider()
     .header(t('bs.shelf.header.fix'))
-    .toggle(t('bs.shelf.flip_slots'), flipSlots, { description: t('bs.shelf.flip_slots.desc') })
-    .toggle(t('bs.shelf.flip_depth'), flipDepth, { description: t('bs.shelf.flip_depth.desc') })
-    .toggle(t('bs.shelf.flip_facing'), flipFacing, { description: t('bs.shelf.flip_facing.desc') })
+    .toggle(t('bs.shelf.flip_slots'), flipSlots, {
+      description: t('bs.shelf.flip_slots.desc'),
+    })
+    .toggle(t('bs.shelf.flip_facing'), flipFacing, {
+      description: t('bs.shelf.flip_facing.desc'),
+    })
     .divider()
-    .header(t('bs.shelf.header.log'))
-    .toggle(t('bs.shelf.log_changes'), logChanges, { description: t('bs.shelf.log_changes.desc') })
+    .toggle(t('bs.shelf.log_changes'), logChanges, {
+      description: t('bs.shelf.log_changes.desc'),
+    })
     .spacer()
-    .button(t('bs.shelf.button.reset'), () => setAll(clonePose(DEFAULT_POSE)))
+    .button(t('bs.shelf.button.bookmark'), () => {
+      bookmark = capture();
+      player.sendMessage(t('bs.shelf.msg.bookmark'));
+    })
+    .button(t('bs.shelf.button.back_bookmark'), () => restore(bookmark))
+    .button(t('bs.shelf.button.undo'), () => restore(opened))
+    .divider()
+    .button(t('bs.shelf.button.export'), () => sendExport())
+    .button(t('bs.shelf.button.clear_saved'), () => clearSaved())
     .show()
     .then((reason) => {
       if (reason === DataDrivenScreenClosedReason.UserBusy) {
         // the chat was open (the command was typed in it): try again
         if (attempt < MAX_TRIES) {
-          if (attempt === 0) player.sendMessage(line('bs.shelf.msg.close_chat'));
+          if (attempt === 0) player.sendMessage(t('bs.shelf.msg.close_chat'));
           system.runTimeout(() => openMenu(player, attempt + 1), 20);
         } else {
-          player.sendMessage(line('bs.shelf.msg.failed'));
+          player.sendMessage(t('bs.shelf.msg.failed'));
         }
         return;
       }
       if (logTimer !== undefined) system.clearRun(logTimer);
       const pose = read();
       savePose(pose);
-      syncOverride();
-      applyEverywhere(pose);
-      console.log(`[shelf-menu] final pose ${JSON.stringify(pose)}`);
-      if (pose.logChanges) {
-        for (const msg of summaryMessages(pose, currentPlacement(), loadOverrides())) player.sendMessage(msg);
-      }
+      syncOverrides();
+      applyEverywhere(pose, true);
+      if (!pose.logChanges) return;
+
+      sendExport();
     })
     .catch((e) => {
       console.warn(`[shelf] menu error: ${e}`);
@@ -474,10 +712,16 @@ export function registerShelfMenu(registry: CustomCommandRegistry): void {
     (origin: CustomCommandOrigin) => {
       const source = origin.sourceEntity;
       if (!(source instanceof Player)) {
-        return { status: CustomCommandStatus.Failure, message: 'bs.shelf.msg.player_only' };
+        return {
+          status: CustomCommandStatus.Failure,
+          message: 'bs.shelf.msg.player_only',
+        };
       }
       system.run(() => openMenu(source));
-      return { status: CustomCommandStatus.Success, message: 'bs.shelf.msg.opening' };
+      return {
+        status: CustomCommandStatus.Success,
+        message: 'bs.shelf.msg.opening',
+      };
     },
   );
 }

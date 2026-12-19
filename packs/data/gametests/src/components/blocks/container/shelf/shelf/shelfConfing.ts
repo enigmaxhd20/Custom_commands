@@ -16,6 +16,7 @@ import { DEFAULT_PLACEMENT, ItemPlacement } from './shelfGeometry';
  *     "item_rotation": [-14, -136, -5], // item rotation in degrees [x, y, z]
  *     "item_offset": [-2.8, 0.4, -1.6], // fine offset [x, y, z] in pixels
  *     "mirror_slots": false,  // swaps left/right
+ *     "store_in_entity": false, // also keep a full copy of each item in the display entity inventory
  * }
  *
  * The hopper cycle interval is the block's "minecraft:tick" (vanilla: 8 ticks).
@@ -32,6 +33,7 @@ export interface ShelfConfig {
   item_rotation: [number, number, number];
   item_offset: [number, number, number];
   mirror_slots: boolean;
+  store_in_entity: boolean;
 }
 
 function readNumber(
@@ -73,10 +75,16 @@ export function readConfig(
     item_depth: readNumber(p.item_depth, ITEM_FRONT_OFFSET, -0.5, 0.5),
     item_spacing: readNumber(p.item_spacing, DEFAULT_PLACEMENT.spacing, 0, 16),
     item_scale: readNumber(p.item_scale, DEFAULT_PLACEMENT.scale, 0.05, 4),
-    item_rotation: readVec3(p.item_rotation, DEFAULT_PLACEMENT.rotation, -360, 360),
+    item_rotation: readVec3(
+      p.item_rotation,
+      DEFAULT_PLACEMENT.rotation,
+      -360,
+      360,
+    ),
     item_offset: readVec3(p.item_offset, DEFAULT_PLACEMENT.offset, -16, 16),
     mirror_slots: p.mirror_slots === true,
-          };
+    store_in_entity: p.store_in_entity === true,
+  };
 }
 
 /** Item placement coming from the block configuration. */
@@ -89,5 +97,6 @@ export function placementOf(cfg: ShelfConfig): ItemPlacement {
     scale: cfg.item_scale,
     rotation: cfg.item_rotation,
     offset: cfg.item_offset,
+    store: cfg.store_in_entity,
   };
 }

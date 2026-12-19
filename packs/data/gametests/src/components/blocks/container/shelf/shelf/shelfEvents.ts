@@ -13,7 +13,6 @@ import { dropAllDisplays, dropOrphan } from './shelfDisplay';
 import { parseDisplayTag } from './shelfGeometry';
 import { shelfComponent } from './shelfComponent';
 import { registerShelfCommands } from './shelfDebug';
-import { startShelfInfoPanel } from './shelfInfo';
 import { handleDisplayDeath } from './shelfCopy';
 import { applyPose } from './shelfPose';
 import * as PoseModule from './shelfPose';
@@ -46,8 +45,8 @@ export function startShelfEvents(): void {
   // self-test: if an addon file is an old version, the bundler (esbuild) leaves the
   // function "undefined" and the error only shows up as "not a function". Here the log says which one is missing.
   const expected: Record<string, readonly string[]> = {
-    shelfPose: ['applyPose', 'syncDisplayItem', 'placementChanged', 'loadPose', 'savePose', 'loadOverrides'],
-    shelfItemRules: ['resolveRule', 'resolveGroup'],
+    shelfPose: ['visualOf', 'applyPose', 'syncDisplayItem', 'refreshDisplayItem', 'placementChanged', 'loadPose', 'savePose', 'loadOverrides'],
+    shelfItemRules: ['groupOf', 'autoVisual', 'visualBase', 'groupBase'],
     shelfCopy: ['readCopy', 'writeCopy', 'clearCopy', 'preferCopy', 'handleDisplayDeath'],
   };
   const modules: Record<string, Record<string, unknown>> = {
@@ -61,8 +60,6 @@ export function startShelfEvents(): void {
       console.warn(`[shelf] OLD OR WRONG FILE: ${file}.ts is missing exports: ${missing.join(', ')}`);
     }
   }
-
-  startShelfInfoPanel();
 
   // a display that dies on its own (/kill, void...) spills its inventory copy: remove those drops
   world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
@@ -107,7 +104,7 @@ export function startShelfEvents(): void {
         }
       }
     }
-  }, 20);
+  }, 100);
 
   world.afterEvents.entityLoad.subscribe(({ entity }) => {
     if (!entity.isValid || entity.typeId !== DISPLAY_ID) return;

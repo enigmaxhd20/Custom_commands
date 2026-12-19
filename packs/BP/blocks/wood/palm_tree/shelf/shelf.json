@@ -7,7 +7,10 @@
         "category": "items"
       },
       "states": {
-        "bs:powered": [false, true],
+        "bs:powered": [
+          false,
+          true
+        ],
         "bs:comparator_signal": {
           "values": {
             "min": 0,
@@ -23,7 +26,9 @@
       },
       "traits": {
         "minecraft:placement_direction": {
-          "enabled_states": ["minecraft:cardinal_direction"],
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
           "y_rotation_offset": 180
         }
       }
@@ -31,13 +36,29 @@
     "components": {
       "minecraft:collision_box": [
         {
-          "min": [0, 0, 11],
-          "max": [16, 16, 16]
+          "min": [
+            0,
+            0,
+            11
+          ],
+          "max": [
+            16,
+            16,
+            16
+          ]
         }
       ],
       "minecraft:selection_box": {
-        "origin": [-8, 0, 3],
-        "size": [16, 16, 5]
+        "origin": [
+          -8,
+          0,
+          3
+        ],
+        "size": [
+          16,
+          16,
+          5
+        ]
       },
       "minecraft:block_entity": {
         "dynamic_properties": true
@@ -50,12 +71,24 @@
         "item_depth": -0.18,
         "mirror_slots": false,
         "item_spacing": 5,
-        "item_scale": 0.5,
-        "item_rotation": [0, 0, 0],
-        "item_offset": [0, 0, 0]
+        "item_scale": 0.62,
+        "item_rotation": [
+          -14,
+          -136,
+          -5
+        ],
+        "item_offset": [
+          -2.8,
+          0.4,
+          -1.6
+        ],
+        "store_in_entity": false
       },
       "minecraft:tick": {
-        "interval_range": [8, 8],
+        "interval_range": [
+          8,
+          8
+        ],
         "looping": true
       },
       "minecraft:geometry": "geometry.bs_shelf",
@@ -90,7 +123,11 @@
         "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
         "components": {
           "minecraft:transformation": {
-            "rotation": [0, 0, 0]
+            "rotation": [
+              0,
+              0,
+              0
+            ]
           }
         }
       },
@@ -98,7 +135,11 @@
         "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
         "components": {
           "minecraft:transformation": {
-            "rotation": [0, 180, 0]
+            "rotation": [
+              0,
+              180,
+              0
+            ]
           }
         }
       },
@@ -106,7 +147,11 @@
         "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
         "components": {
           "minecraft:transformation": {
-            "rotation": [0, 90, 0]
+            "rotation": [
+              0,
+              90,
+              0
+            ]
           }
         }
       },
@@ -114,7 +159,11 @@
         "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
         "components": {
           "minecraft:transformation": {
-            "rotation": [0, -90, 0]
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
           }
         }
       },
@@ -134,7 +183,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -144,7 +195,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -154,7 +207,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -163,7 +219,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -173,7 +231,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -182,7 +243,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -191,7 +255,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -200,7 +268,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -210,7 +280,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -219,7 +292,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -228,7 +304,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -237,7 +317,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -246,7 +329,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -255,7 +342,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -264,7 +355,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 1,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -273,7 +369,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -283,7 +381,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -293,7 +393,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -302,7 +405,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -312,7 +417,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -321,7 +429,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -330,7 +441,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -339,7 +454,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -349,7 +466,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -358,7 +478,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -367,7 +490,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -376,7 +503,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -385,7 +515,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -394,7 +528,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -403,7 +541,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 2,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -412,7 +555,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -422,7 +567,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -432,7 +579,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -441,7 +591,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -451,7 +603,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -460,7 +615,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -469,7 +627,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -478,7 +640,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -488,7 +652,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -497,7 +664,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -506,7 +676,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -515,7 +689,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -524,7 +701,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -533,7 +714,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -542,7 +727,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 3,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -551,7 +741,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -561,7 +753,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -571,7 +765,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -580,7 +777,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -590,7 +789,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -599,7 +801,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -608,7 +813,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -617,7 +826,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -627,7 +838,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -636,7 +850,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -645,7 +862,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -654,7 +875,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -663,7 +887,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -672,7 +900,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -681,7 +913,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 4,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -690,7 +927,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -700,7 +939,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -710,7 +951,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -719,7 +963,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -729,7 +975,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -738,7 +987,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -747,7 +999,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -756,7 +1012,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -766,7 +1024,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -775,7 +1036,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -784,7 +1048,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -793,7 +1061,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -802,7 +1073,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -811,7 +1086,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -820,7 +1099,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 5,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -829,7 +1113,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -839,7 +1125,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -849,7 +1137,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -858,7 +1149,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -868,7 +1161,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -877,7 +1173,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -886,7 +1185,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -895,7 +1198,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -905,7 +1210,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -914,7 +1222,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -923,7 +1234,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -932,7 +1247,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -941,7 +1259,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -950,7 +1272,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -959,7 +1285,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 6,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -968,7 +1299,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -978,7 +1311,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -988,7 +1323,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -997,7 +1335,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -1007,7 +1347,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -1016,7 +1359,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1025,7 +1371,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1034,7 +1384,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -1044,7 +1396,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -1053,7 +1408,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1062,7 +1420,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1071,7 +1433,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1080,7 +1445,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1089,7 +1458,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1098,7 +1471,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 7,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1107,7 +1485,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -1117,7 +1497,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -1127,7 +1509,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -1136,7 +1521,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -1146,7 +1533,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -1155,7 +1545,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1164,7 +1557,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1173,7 +1570,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -1183,7 +1582,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -1192,7 +1594,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1201,7 +1606,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1210,7 +1619,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1219,7 +1631,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1228,7 +1644,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1237,7 +1657,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 8,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1246,7 +1671,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -1256,7 +1683,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -1266,7 +1695,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -1275,7 +1707,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -1285,7 +1719,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -1294,7 +1731,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1303,7 +1743,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1312,7 +1756,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -1322,7 +1768,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -1331,7 +1780,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1340,7 +1792,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1349,7 +1805,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1358,7 +1817,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1367,7 +1830,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1376,7 +1843,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 9,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1385,7 +1857,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -1395,7 +1869,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -1405,7 +1881,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -1414,7 +1893,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -1424,7 +1905,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -1433,7 +1917,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1442,7 +1929,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1451,7 +1942,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -1461,7 +1954,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -1470,7 +1966,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1479,7 +1978,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1488,7 +1991,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1497,7 +2003,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1506,7 +2016,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1515,7 +2029,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 10,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1524,7 +2043,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -1534,7 +2055,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -1544,7 +2067,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -1553,7 +2079,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -1563,7 +2091,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -1572,7 +2103,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1581,7 +2115,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1590,7 +2128,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -1600,7 +2140,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -1609,7 +2152,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1618,7 +2164,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1627,7 +2177,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1636,7 +2189,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1645,7 +2202,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1654,7 +2215,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 11,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1663,7 +2229,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -1673,7 +2241,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -1683,7 +2253,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -1692,7 +2265,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -1702,7 +2277,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -1711,7 +2289,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1720,7 +2301,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1729,7 +2314,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -1739,7 +2326,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -1748,7 +2338,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1757,7 +2350,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1766,7 +2363,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1775,7 +2375,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1784,7 +2388,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1793,7 +2401,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 12,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1802,7 +2415,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -1812,7 +2427,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -1822,7 +2439,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -1831,7 +2451,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -1841,7 +2463,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -1850,7 +2475,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1859,7 +2487,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1868,7 +2500,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -1878,7 +2512,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -1887,7 +2524,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1896,7 +2536,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -1905,7 +2549,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1914,7 +2561,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1923,7 +2574,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1932,7 +2587,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 13,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -1941,7 +2601,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -1951,7 +2613,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -1961,7 +2625,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -1970,7 +2637,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -1980,7 +2649,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -1989,7 +2661,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -1998,7 +2673,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -2007,7 +2686,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -2017,7 +2698,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -2026,7 +2710,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -2035,7 +2722,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -2044,7 +2735,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -2053,7 +2747,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -2062,7 +2760,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -2071,7 +2773,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 14,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -2080,7 +2787,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["north"],
+            "connected_faces": [
+              "north"
+            ],
             "strongly_powered_face": "north"
           }
         }
@@ -2090,7 +2799,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["south"],
+            "connected_faces": [
+              "south"
+            ],
             "strongly_powered_face": "south"
           }
         }
@@ -2100,7 +2811,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["north", "south"]
+            "connected_faces": [
+              "north",
+              "south"
+            ]
           }
         }
       },
@@ -2109,7 +2823,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["east"],
+            "connected_faces": [
+              "east"
+            ],
             "strongly_powered_face": "east"
           }
         }
@@ -2119,7 +2835,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["north", "east"]
+            "connected_faces": [
+              "north",
+              "east"
+            ]
           }
         }
       },
@@ -2128,7 +2847,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["south", "east"]
+            "connected_faces": [
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -2137,7 +2859,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["north", "south", "east"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east"
+            ]
           }
         }
       },
@@ -2146,7 +2872,9 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["west"],
+            "connected_faces": [
+              "west"
+            ],
             "strongly_powered_face": "west"
           }
         }
@@ -2156,7 +2884,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["north", "west"]
+            "connected_faces": [
+              "north",
+              "west"
+            ]
           }
         }
       },
@@ -2165,7 +2896,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["south", "west"]
+            "connected_faces": [
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -2174,7 +2908,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["north", "south", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "west"
+            ]
           }
         }
       },
@@ -2183,7 +2921,10 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["east", "west"]
+            "connected_faces": [
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -2192,7 +2933,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["north", "east", "west"]
+            "connected_faces": [
+              "north",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -2201,7 +2946,11 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["south", "east", "west"]
+            "connected_faces": [
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       },
@@ -2210,7 +2959,12 @@
         "components": {
           "minecraft:redstone_producer": {
             "power": 15,
-            "connected_faces": ["north", "south", "east", "west"]
+            "connected_faces": [
+              "north",
+              "south",
+              "east",
+              "west"
+            ]
           }
         }
       }

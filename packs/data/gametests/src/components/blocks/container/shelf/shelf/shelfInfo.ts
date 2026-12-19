@@ -2,6 +2,7 @@ import { Player, RawMessage, system, world } from '@minecraft/server';
 import { INFO_PANEL_INTERVAL, INFO_PANEL_PREFIX, INFO_PANEL_RANGE, SLOT_COUNT, isShelfId } from './constants';
 import { getSlotItem } from './shelfDisplay';
 import { getFacing, slotFromFace } from './shelfGeometry';
+import { visualOf } from './shelfPose';
 
 /**
  * Info panel shown while looking at a shelf, in the same style as the engineer's goggles:
@@ -64,7 +65,7 @@ export function updateShelfPanel(player: Player): void {
       parts.push({ translate: 'bs.shelf.hud.empty' });
       continue;
     }
-    parts.push({ text: '§f' }, { translate: item.localizationKey }, { text: ` §8x${item.amount}` });
+    parts.push({ text: '§f' }, { translate: item.localizationKey }, { text: ` §8x${item.amount} §7[` }, { translate: `bs.shelf.visual.${visualOf(item)}` }, { text: '§7]' });
   }
 
   visible.add(player.id);

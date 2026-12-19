@@ -65,7 +65,7 @@
       "path": "contents.json"
     },
     {
-      "path": "entity/blocks/item/item.json"
+      "path": "entity/blocks/shelf/shelf_item.entity.json"
     },
     {
       "path": "entity/blocks/visual/chest/default_chest.json"
@@ -176,9 +176,6 @@
       "path": "models/blocks/shelf/shelfItem.geo.json"
     },
     {
-      "path": "models/blocks/shelf/texture.png"
-    },
-    {
       "path": "models/blocks/table/table_decorantion/table_decoration.geo.json"
     },
     {
@@ -246,6 +243,9 @@
     },
     {
       "path": "pack_icon.png"
+    },
+    {
+      "path": "render_controllers/entity/blocks/shelf/bs_shelf_item.render.json"
     },
     {
       "path": "render_controllers/entity/blocks/visual/chest/chest.json"
@@ -3386,19 +3386,10 @@
       "path": "textures/blocks/wood/palm_tree/door/door_top.png"
     },
     {
+      "path": "textures/blocks/wood/palm_tree/fence/palm_log_fence.png"
+    },
+    {
       "path": "textures/blocks/wood/palm_tree/fenceGate/fenceGate.png"
-    },
-    {
-      "path": "textures/blocks/wood/palm_tree/palm_log.png"
-    },
-    {
-      "path": "textures/blocks/wood/palm_tree/palm_log_fence.png"
-    },
-    {
-      "path": "textures/blocks/wood/palm_tree/palm_log_slab.png"
-    },
-    {
-      "path": "textures/blocks/wood/palm_tree/palm_log_stair.png"
     },
     {
       "path": "textures/blocks/wood/palm_tree/shelf/shelf.png"
@@ -3407,7 +3398,40 @@
       "path": "textures/blocks/wood/palm_tree/shelf/shelf_powered.png"
     },
     {
+      "path": "textures/blocks/wood/palm_tree/slab/log.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/slab/plank.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/slab/stripped_log.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/slab/stripped_wood.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/slab/wood.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/solid_block/palm_log.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/solid_block/plank.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/solid_block/stripped.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/solid_block/wood.png"
+    },
+    {
+      "path": "textures/blocks/wood/palm_tree/stair/palm_log_stair.png"
+    },
+    {
       "path": "textures/blocks/wood/palm_tree/trapdoor/trapdoor.png"
+    },
+    {
+      "path": "textures/bs/invisible_texture.png"
     },
     {
       "path": "textures/entity/chest/palm_chest/large_0.png"

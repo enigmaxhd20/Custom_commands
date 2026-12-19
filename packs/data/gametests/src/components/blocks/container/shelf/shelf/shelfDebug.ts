@@ -12,7 +12,6 @@ import {
 } from '@minecraft/server';
 import { DISPLAY_ID, FACING_PROPERTY } from './constants';
 import { parseDisplayTag } from './shelfGeometry';
-import { ItemPose, applyPose, loadPose, savePose } from './shelfPose';
 import { loadItem } from './shelfStorage';
 import { registerShelfMenu } from './shelfMenu';
 
@@ -85,7 +84,7 @@ export function describeDisplay(entity: Entity): string {
   }
   const shown =
     `copy=${copy} ` +
-    `item=${dyn('bs:item_id')} rule=${dyn('bs:rule')} ` +
+    `item=${dyn('bs:item_id')} visual=${dyn('bs:visual')} group=${dyn('bs:group')} ` +
     `yaw=${prop('bs:yaw')} slot=${prop('bs:slot')} spacing=${prop('bs:spacing')} ` +
     `base=(y ${prop('bs:base_y')}, z ${prop('bs:base_z')}) ` +
     `rot=(${prop('bs:rot_x')}, ${prop('bs:rot_y')}, ${prop('bs:rot_z')}) scale=${prop('bs:item_scale')} ` +
@@ -98,15 +97,10 @@ export function describeDisplay(entity: Entity): string {
   );
 }
 
-const DIMENSIONS = ['overworld', 'nether', 'the_end'];
-
 /**
  * Registers the debug commands. Call inside system.beforeEvents.startup:
  *   /bs:shelfdebug [true|false]  toggles (or sets) debug output
  *   /bs:shelfinspect             prints every display entity within 6 blocks
- *   /bs:shelfpose rx ry rz [scale] [px] [py] [pz]
- *                                adjusts the item pose live on every loaded display
- *                                (rotation in degrees, offset in pixels); saved in the world
  */
 export function registerShelfCommands(registry: CustomCommandRegistry): void {
   registerShelfMenu(registry);
@@ -125,57 +119,6 @@ export function registerShelfCommands(registry: CustomCommandRegistry): void {
         status: CustomCommandStatus.Success,
         message: `Shelf debug ${debugEnabled ? 'enabled' : 'disabled'}.`,
       };
-    },
-  );
-
-  registry.registerCommand(
-    {
-      name: 'bs:shelfpose',
-      description:
-        'Adjust the pose of the shelf items live (rotation in degrees, offset in pixels).',
-      permissionLevel: CommandPermissionLevel.GameDirectors,
-      mandatoryParameters: [
-        { type: CustomCommandParamType.Float, name: 'rotX' },
-        { type: CustomCommandParamType.Float, name: 'rotY' },
-        { type: CustomCommandParamType.Float, name: 'rotZ' },
-      ],
-      optionalParameters: [
-        { type: CustomCommandParamType.Float, name: 'scale' },
-        { type: CustomCommandParamType.Float, name: 'posX' },
-        { type: CustomCommandParamType.Float, name: 'posY' },
-        { type: CustomCommandParamType.Float, name: 'posZ' },
-      ],
-    },
-    (
-      _origin: CustomCommandOrigin,
-      rx: number,
-      ry: number,
-      rz: number,
-      scale?: number,
-      px?: number,
-      py?: number,
-      pz?: number,
-    ) => {
-      system.run(() => {
-        const cur = loadPose();
-        const adj = { ...cur.block, rx, ry, rz, scale: scale ?? cur.block.scale, px: px ?? cur.block.px, py: py ?? cur.block.py, pz: pz ?? cur.block.pz };
-        const pose: ItemPose = { ...cur, block: { ...adj } };
-        savePose(pose);
-
-        let count = 0;
-        for (const id of DIMENSIONS) {
-          for (const entity of world
-            .getDimension(id)
-            .getEntities({ type: DISPLAY_ID })) {
-            applyPose(entity, pose);
-            count++;
-          }
-        }
-        world.sendMessage(
-          `§b[shelf-pose]§r rot=${adj.rx},${adj.ry},${adj.rz} scale=${adj.scale} pos=${adj.px},${adj.py},${adj.pz} (${count} items)`,
-        );
-      });
-      return { status: CustomCommandStatus.Success, message: 'Applying pose...' };
     },
   );
 

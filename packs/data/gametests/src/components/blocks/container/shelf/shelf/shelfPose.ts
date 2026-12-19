@@ -1,4 +1,4 @@
-import {  Entity, ItemStack, world } from '@minecraft/server';
+import { Entity, ItemStack, world } from '@minecraft/server';
 import { FACING_PROPERTY, isShelfId } from './constants';
 import {
   DEFAULT_PLACEMENT,
@@ -7,92 +7,89 @@ import {
   getFacing,
   parseDisplayTag,
 } from './shelfGeometry';
-import { resolveRule } from './shelfItemRules';
+import {
+  ITEM_VISUALS,
+  ItemVisual,
+  Trim,
+  autoVisual,
+  groupBase,
+  groupOf,
+  visualBase,
+} from './shelfItemRules';
 
 /**
- * Pose adjustment. Rotation = coarse (rx, ry, rz) + fine (rxf, ryf, rzf); scale multiplies;
- * position in model pixels. All adjustments ADD (scale multiplies) on top of the block base.
+ * Pose adjustment: rotation in degrees, scale (multiplies), position in model pixels.
+ * Everything ADDS (scale multiplies) on top of the block parameters.
  */
 export interface Adjust {
   rx: number;
   ry: number;
   rz: number;
-  rxf: number;
-  ryf: number;
-  rzf: number;
   scale: number;
   px: number;
   py: number;
   pz: number;
 }
 
-/** Correction for a direction the block may be facing (south, west, north, east). */
-export interface Direction {
-  /** Degrees added to the model turn. */
-  rot: number;
-  /** Offset in pixels (in model space, before turning). */
-  x: number;
-  z: number;
-}
+export const NEUTRAL_ADJUST: Adjust = {
+  rx: 0,
+  ry: 0,
+  rz: 0,
+  scale: 1,
+  px: 0,
+  py: 0,
+  pz: 0,
+};
+const neutral = (): Adjust => ({ ...NEUTRAL_ADJUST });
 
-/** Adjustment of ONE specific item (by typeId), added to the group/JSON rule adjustments. */
+/** Adjustment of ONE specific item (by typeId), saved by the menu. */
 export interface ItemOverride {
   adj: Adjust;
+  /** Forced visual for this item (otherwise group/automatic). */
+  visual?: ItemVisual;
 }
 export type ItemOverrides = Record<string, ItemOverride>;
 
 /**
- * Extra adjustment saved in the world. block = adjustment for every item; slots = per-slot adjustment;
- * dirs = correction per block direction (indices 0 south, 1 west, 2 north, 3 east).
+ * What the menu changed ON TOP of shelfItems.json (starts neutral):
+ * per visual, per group and the extra spacing between slots.
  */
 export interface ItemPose {
-  block: Adjust;
-  slots: Adjust[];
-  dirs: Direction[];
+  visuals: Record<ItemVisual, Adjust>;
+  groups: Record<string, Adjust>;
   spacing: number;
+  /** Swaps the left and right slots. */
   flipSlots: boolean;
-  flipDepth: boolean;
+  /** Mirrors the turn of the shelves (use if only some directions look swapped). */
   flipFacing: boolean;
   /** Shows in chat what was modified while adjusting (on by default). */
   logChanges: boolean;
 }
 
-export const NEUTRAL_ADJUST: Adjust = {
-  rx: 0, ry: 0, rz: 0, rxf: 0, ryf: 0, rzf: 0, scale: 1, px: 0, py: 0, pz: 0,
-};
-const neutral = (): Adjust => ({ ...NEUTRAL_ADJUST });
-
 export const DEFAULT_POSE: ItemPose = {
-  block: neutral(),
-  slots: [neutral(), neutral(), neutral()],
-  dirs: [
-    { rot: 0, x: 0, z: 0 },
-    { rot: 0, x: 0, z: 0 },
-    { rot: 0, x: 0, z: 0 },
-    { rot: 0, x: 0, z: 0 },
-  ],
+  visuals: { item: neutral(), block: neutral(), hand_equipped: neutral() },
+  groups: {},
   spacing: 0,
   flipSlots: false,
-  flipDepth: false,
   flipFacing: false,
   logChanges: true,
 };
 
-const POSE_KEY = 'bs:shelf_pose_v7';
-const OVERRIDES_KEY = 'bs:shelf_item_overrides_v2';
+const POSE_KEY = 'bs:shelf_pose_v11';
+const OLD_POSE_KEY = 'bs:shelf_pose_v10';
+const OVERRIDES_KEY = 'bs:shelf_item_overrides_v3';
+const OLD_OVERRIDES_KEY = 'bs:shelf_item_overrides_v2';
 const PLACEMENT_KEY = 'bs:placement';
 const ITEM_ID_KEY = 'bs:item_id';
-const RULE_KEY = 'bs:rule';
+const VISUAL_KEY = 'bs:visual';
+const GROUP_KEY = 'bs:group';
 
 const clamp = (v: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, v));
 
 const warned = new Set<string>();
 
-/**
- * setProperty that never breaks the flow: if the property does not exist on the entity
- * (behavior pack not reloaded or shelf.json has an error), warns once in the log and carries on.
- */
+/** setProperty that never breaks the flow: warns once if the property does not exist. */
 export function safeSetProperty(
   entity: Entity,
   name: string,
@@ -112,51 +109,100 @@ export function safeSetProperty(
   }
 }
 
-export function clonePose(p: ItemPose): ItemPose {
+// ---------------------------------------------------------------------------------------------
+// Saved pose and per-item adjustments (cached: they are read on every pose application)
+// ---------------------------------------------------------------------------------------------
+
+/** Accepts old saved adjustments (with fine rotation fields) and fills missing fields. */
+function normalize(raw: unknown): Adjust {
+  const a = (raw ?? {}) as Record<string, number | undefined>;
   return {
-    ...p,
-    block: { ...p.block },
-    slots: p.slots.map((s) => ({ ...s })),
-    dirs: p.dirs.map((d) => ({ ...d })),
+    rx: (a.rx ?? 0) + (a.rxf ?? 0),
+    ry: (a.ry ?? 0) + (a.ryf ?? 0),
+    rz: (a.rz ?? 0) + (a.rzf ?? 0),
+    scale: a.scale ?? 1,
+    px: a.px ?? 0,
+    py: a.py ?? 0,
+    pz: a.pz ?? 0,
   };
 }
 
+export function clonePose(p: ItemPose): ItemPose {
+  return {
+    visuals: Object.fromEntries(
+      ITEM_VISUALS.map((v) => [v, { ...p.visuals[v] }]),
+    ) as Record<ItemVisual, Adjust>,
+    groups: Object.fromEntries(
+      Object.entries(p.groups).map(([k, a]) => [k, { ...a }]),
+    ),
+    spacing: p.spacing,
+    flipSlots: p.flipSlots,
+    flipFacing: p.flipFacing,
+    logChanges: p.logChanges,
+  };
+}
+
+let poseCache: ItemPose | undefined;
+
 export function loadPose(): ItemPose {
-  const base = clonePose(DEFAULT_POSE);
-  try {
-    const raw = world.getDynamicProperty(POSE_KEY);
-    if (typeof raw === 'string') {
-      const saved = JSON.parse(raw) as Partial<ItemPose>;
-      const merged = { ...base, ...saved } as ItemPose;
-      merged.block = { ...base.block, ...(saved.block ?? {}) };
-      merged.slots = base.slots.map((d, i) => ({ ...d, ...(saved.slots?.[i] ?? {}) }));
-      merged.dirs = base.dirs.map((d, i) => ({ ...d, ...(saved.dirs?.[i] ?? {}) }));
-      return merged;
+  if (!poseCache) {
+    poseCache = clonePose(DEFAULT_POSE);
+    try {
+      // v11 holds the left/right and turn corrections (their meaning changed: see applyPose), so the
+      // old v10 pose only supplies the calibration adjustments, never the corrections
+      const current = world.getDynamicProperty(POSE_KEY);
+      const raw =
+        typeof current === 'string'
+          ? current
+          : world.getDynamicProperty(OLD_POSE_KEY);
+      if (typeof raw === 'string') {
+        const saved = JSON.parse(raw) as Partial<ItemPose>;
+        for (const v of ITEM_VISUALS)
+          poseCache.visuals[v] = normalize(saved.visuals?.[v]);
+        for (const [name, a] of Object.entries(saved.groups ?? {}))
+          poseCache.groups[name] = normalize(a);
+        poseCache.spacing = saved.spacing ?? 0;
+        if (typeof current === 'string') {
+          poseCache.flipSlots = saved.flipSlots === true;
+          poseCache.flipFacing = saved.flipFacing === true;
+        }
+        poseCache.logChanges = saved.logChanges ?? true;
+      }
+    } catch {
+      // invalid value: use the default
     }
-  } catch {
-    // invalid value: use the default
   }
-  return base;
+  return clonePose(poseCache);
 }
 
 export function savePose(pose: ItemPose): void {
+  poseCache = clonePose(pose);
   world.setDynamicProperty(POSE_KEY, JSON.stringify(pose));
 }
-
-// ---------------------------------------------------------------------------------------------
-// Per-item adjustments (menu) and rules (shelfItems.json)
-// ---------------------------------------------------------------------------------------------
 
 let overridesCache: ItemOverrides | undefined;
 
 export function loadOverrides(): ItemOverrides {
   if (overridesCache) return overridesCache;
-  let out: ItemOverrides = {};
+  const out: ItemOverrides = {};
   try {
-    const raw = world.getDynamicProperty(OVERRIDES_KEY);
-    if (typeof raw === 'string') out = JSON.parse(raw) as ItemOverrides;
+    const raw =
+      world.getDynamicProperty(OVERRIDES_KEY) ??
+      world.getDynamicProperty(OLD_OVERRIDES_KEY);
+    if (typeof raw === 'string') {
+      for (const [id, o] of Object.entries(
+        JSON.parse(raw) as Record<string, ItemOverride>,
+      )) {
+        out[id] = {
+          adj: normalize(o.adj),
+          visual: ITEM_VISUALS.includes(o.visual as ItemVisual)
+            ? o.visual
+            : undefined,
+        };
+      }
+    }
   } catch {
-    out = {};
+    // invalid value: start empty
   }
   overridesCache = out;
   return out;
@@ -168,8 +214,13 @@ export function saveOverrides(overrides: ItemOverrides): void {
 }
 
 export const isNeutralAdjust = (a: Adjust): boolean =>
-  a.rx === 0 && a.ry === 0 && a.rz === 0 && a.rxf === 0 && a.ryf === 0 && a.rzf === 0 &&
-  a.scale === 1 && a.px === 0 && a.py === 0 && a.pz === 0;
+  a.rx === 0 &&
+  a.ry === 0 &&
+  a.rz === 0 &&
+  a.scale === 1 &&
+  a.px === 0 &&
+  a.py === 0 &&
+  a.pz === 0;
 
 /** Adds rotations and offsets and multiplies the scales of several adjustments. */
 export function sumAdjust(...list: (Adjust | undefined)[]): Adjust {
@@ -179,9 +230,6 @@ export function sumAdjust(...list: (Adjust | undefined)[]): Adjust {
     out.rx += a.rx;
     out.ry += a.ry;
     out.rz += a.rz;
-    out.rxf += a.rxf;
-    out.ryf += a.ryf;
-    out.rzf += a.rzf;
     out.scale *= a.scale;
     out.px += a.px;
     out.py += a.py;
@@ -189,6 +237,21 @@ export function sumAdjust(...list: (Adjust | undefined)[]): Adjust {
   }
   return out;
 }
+
+/** JSON values (rotation / scale / offset) as an adjustment. */
+export const trimAdjust = (t: Trim): Adjust => ({
+  rx: t.rotation[0],
+  ry: t.rotation[1],
+  rz: t.rotation[2],
+  scale: t.scale,
+  px: t.offset[0],
+  py: t.offset[1],
+  pz: t.offset[2],
+});
+
+// ---------------------------------------------------------------------------------------------
+// Item -> entity
+// ---------------------------------------------------------------------------------------------
 
 function readString(entity: Entity, key: string): string | undefined {
   try {
@@ -199,48 +262,54 @@ function readString(entity: Entity, key: string): string | undefined {
   }
 }
 
-function writeString(entity: Entity, key: string, value: string | undefined): boolean {
+function writeString(
+  entity: Entity,
+  key: string,
+  value: string | undefined,
+): boolean {
   const previous = readString(entity, key);
+  if (previous === value) return false;
   try {
     entity.setDynamicProperty(key, value);
   } catch {
     // entity removed
   }
-  return previous !== value;
+  return true;
+}
+
+/** Visual of an item: forced in the menu > group of the JSON > automatic. */
+export function visualOf(item: ItemStack): ItemVisual {
+  const forced = loadOverrides()[item.typeId]?.visual;
+  if (forced && ITEM_VISUALS.includes(forced)) return forced;
+  return groupOf(item)?.visual ?? autoVisual(item);
 }
 
 /**
- * Stores on the entity the item and JSON rule that apply to it.
+ * Stores on the entity the item, its visual and its group.
  * Returns true if something changed (the pose must be applied again).
  */
 export function syncDisplayItem(entity: Entity, item: ItemStack): boolean {
-  const rule = resolveRule(item);
-  const changedId = writeString(entity, ITEM_ID_KEY, item.typeId);
-  const changedRule = writeString(entity, RULE_KEY, rule ? JSON.stringify(rule) : undefined);
-  return changedId || changedRule;
+  const a = writeString(entity, ITEM_ID_KEY, item.typeId);
+  const b = writeString(entity, VISUAL_KEY, visualOf(item));
+  const c = writeString(entity, GROUP_KEY, groupOf(item)?.name);
+  return a || b || c;
 }
 
-function ruleAdjust(entity: Entity): Adjust | undefined {
-  const raw = readString(entity, RULE_KEY);
-  if (!raw) return undefined;
+/** Recomputes visual/group of an entity from the item id it already stores (used by the menu). */
+export function refreshDisplayItem(entity: Entity): boolean {
+  const id = readString(entity, ITEM_ID_KEY);
+  if (!id) return false;
   try {
-    const r = JSON.parse(raw) as { rotation: number[]; scale: number; offset: number[] };
-    return {
-      ...neutral(),
-      rx: r.rotation[0] ?? 0,
-      ry: r.rotation[1] ?? 0,
-      rz: r.rotation[2] ?? 0,
-      scale: r.scale ?? 1,
-      px: r.offset[0] ?? 0,
-      py: r.offset[1] ?? 0,
-      pz: r.offset[2] ?? 0,
-    };
+    return syncDisplayItem(entity, new ItemStack(id, 1));
   } catch {
-    return undefined;
+    return false;
   }
 }
 
-export function placementChanged(entity: Entity, placement: ItemPlacement): boolean {
+export function placementChanged(
+  entity: Entity,
+  placement: ItemPlacement,
+): boolean {
   return readString(entity, PLACEMENT_KEY) !== JSON.stringify(placement);
 }
 
@@ -248,13 +317,11 @@ export function placementChanged(entity: Entity, placement: ItemPlacement): bool
 export function loadPlacement(entity: Entity): ItemPlacement {
   try {
     const raw = readString(entity, PLACEMENT_KEY);
-    if (raw) {
-      const saved = JSON.parse(raw) as Partial<ItemPlacement>;
+    if (raw)
       return {
         ...DEFAULT_PLACEMENT,
-        ...saved,
+        ...(JSON.parse(raw) as Partial<ItemPlacement>),
       };
-    }
   } catch {
     // use the default
   }
@@ -264,9 +331,8 @@ export function loadPlacement(entity: Entity): ItemPlacement {
 /**
  * Copies the pose (and the slot position) into the entity properties.
  * The client animation uses these properties to position the item:
- *   x = (slot - 1) * spacing + pos_x,  y = base_y + pos_y,  z = base_z + pos_z
- *   model turn = bs:yaw (block direction + direction correction)
- * Adjustments added, in order: all-items adjustment + JSON rule + item (menu) + slot.
+ *   x = (slot - 1) * spacing + pos_x,  y = base_y + pos_y,  z = base_z + pos_z,  turn = bs:yaw
+ * Adjustments added, in order: block parameters + visual (JSON + menu) + group (JSON + menu) + item (menu).
  * If `placement` is given (block parameters), it is stored on the entity.
  */
 export function applyPose(
@@ -289,45 +355,49 @@ export function applyPose(
   }
   const place = placement ?? loadPlacement(entity);
 
-  const itemId = readString(entity, ITEM_ID_KEY);
-  const override = itemId ? loadOverrides()[itemId] : undefined;
-  const eff = { depth: place.depth, scale: place.scale, rotation: place.rotation, offset: place.offset };
+  const visualRaw = readString(entity, VISUAL_KEY);
+  const visual: ItemVisual =
+    ITEM_VISUALS.find((v) => v === visualRaw) ?? 'item';
+  safeSetProperty(entity, 'bs:item_visual', visual);
 
+  const itemId = readString(entity, ITEM_ID_KEY);
+  const group = readString(entity, GROUP_KEY);
   const adj = sumAdjust(
-    pose.block,
-    ruleAdjust(entity),
-    override?.adj,
-    pose.slots[slot],
+    trimAdjust(visualBase(visual)),
+    pose.visuals[visual],
+    group ? trimAdjust(groupBase(group)) : undefined,
+    group ? pose.groups[group] : undefined,
+    itemId ? loadOverrides()[itemId]?.adj : undefined,
   );
 
   // direction the block is facing
   let facing = 0;
   if (info) {
     const block = entity.dimension.getBlock(info.location);
-    if (block && isShelfId(block.typeId)) {
+    if (block && isShelfId(block.typeId))
       facing = facingIndex(getFacing(block.permutation));
-    }
   }
-  const dir = pose.dirs[facing] ?? { rot: 0, x: 0, z: 0 };
-  const yaw = (pose.flipFacing ? -facing : facing) * 90 + dir.rot;
   safeSetProperty(entity, FACING_PROPERTY, facing);
 
-  const flipSlots = pose.flipSlots !== place.mirror;
   const set = (name: string, v: number, min = -32, max = 32) =>
     safeSetProperty(entity, name, clamp(v, min, max));
-
-  set('bs:yaw', yaw, -720, 720);
-  set('bs:slot', slot, 0, 2);
   const spacing = place.spacing + pose.spacing;
-  set('bs:spacing', flipSlots ? -spacing : spacing);
+
+  // The animation rotates the bone by +yaw counterclockwise (seen from above), while facing grows
+  // clockwise (south, west, north, east): the turn is negated so the slots follow every direction.
+  set('bs:yaw', (pose.flipFacing ? facing : -facing) * 90, -720, 720);
+  set('bs:slot', slot, 0, 2);
+  // In the model +x is the entity's right, which is the LEFT side of whoever looks at the front of the
+  // shelf: slot 0 (left) must therefore sit at positive x. Both corrections invert this on purpose.
+  set('bs:spacing', pose.flipSlots !== place.mirror ? spacing : -spacing);
   set('bs:base_y', place.height * 16);
   // in the block model +z is the back: negative depth (back) becomes positive z
-  set('bs:base_z', -eff.depth * 16 * (pose.flipDepth ? -1 : 1));
-  set('bs:rot_x', eff.rotation[0] + adj.rx + adj.rxf, -360, 360);
-  set('bs:rot_y', eff.rotation[1] + adj.ry + adj.ryf, -360, 360);
-  set('bs:rot_z', eff.rotation[2] + adj.rz + adj.rzf, -360, 360);
-  set('bs:item_scale', eff.scale * adj.scale, 0.05, 4);
-  set('bs:pos_x', eff.offset[0] + adj.px + dir.x);
-  set('bs:pos_y', eff.offset[1] + adj.py);
-  set('bs:pos_z', eff.offset[2] + adj.pz + dir.z);
+  set('bs:base_z', -place.depth * 16);
+  set('bs:rot_x', place.rotation[0] + adj.rx, -360, 360);
+  set('bs:rot_y', place.rotation[1] + adj.ry, -360, 360);
+  set('bs:rot_z', place.rotation[2] + adj.rz, -360, 360);
+  set('bs:item_scale', place.scale * adj.scale, 0.05, 4);
+  set('bs:pos_x', place.offset[0] + adj.px);
+  set('bs:pos_y', place.offset[1] + adj.py);
+  set('bs:pos_z', place.offset[2] + adj.pz);
 }

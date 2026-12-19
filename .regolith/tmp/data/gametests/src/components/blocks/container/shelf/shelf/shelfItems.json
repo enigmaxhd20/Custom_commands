@@ -1,4 +1,119 @@
 {
-  "_comment": "Special items: rules for items that need a different placement. The FIRST matching rule wins (exact id, regex in 'match', or item tag). Optional fields: rotation [x,y,z] in degrees (added), scale (multiplied), offset [x,y,z] in pixels (added; z = depth, positive = toward the back). The /bs:shelfmenu adjustment of the item in your hand is added on top. There are no special items at the moment.",
-  "rules": []
+  "_comment": "Special control of items. 'visuals': base calibration of each way of drawing an item (item = flat sprites, block = 3D blocks, hand_equipped = tools/rods). 'groups': lists of items that share a calibration; the FIRST matching group wins. A group matches by tags[], ids[] (exact) or match[] (regex on the id) and may set visual, rotation [x,y,z] degrees, scale (multiplier) and offset [x,y,z] pixels (y = height, z = depth, positive = toward the back). Add your own pickaxes/sticks/custom items here. Calibrate in game with /bs:shelfmenu: when you close it, the chat prints the final JSON of the visual / group / item to paste back into this file. 'flat_items': regexes of block ids that are drawn as flat sprites (doors, flowers...).",
+  "visuals": {
+    "item": {
+      "rotation": [-52.25, -51.15, 21.5],
+      "scale": 0.794,
+      "offset": [3.4, -3.4, 1.92]
+    },
+    "block": {
+      "rotation": [-11.8, -80.9, -4.45],
+      "scale": 1,
+      "offset": [4, 0.25, -1.25]
+    },
+    "hand_equipped": {
+      "rotation": [-21.65, 48, 4],
+      "scale": 0.55,
+      "offset": [-1.02, -0.75, 1.25]
+    }
+  },
+  "groups": [
+    {
+      "name": "pickaxes",
+      "visual": "hand_equipped",
+      "tags": ["minecraft:is_pickaxe"],
+      "match": ["_pickaxe$"],
+      "rotation": [5, 0, -1],
+      "scale": 1,
+      "offset": [1.5, -1, 2.25]
+    },
+    {
+      "name": "axes",
+      "visual": "hand_equipped",
+      "tags": ["minecraft:is_axe"],
+      "match": ["_axe$"],
+      "rotation": [-89.25, 180, -1],
+      "scale": 0.736,
+      "offset": [2.33, -1.75, 2.21]
+    },
+    {
+      "name": "shovels",
+      "visual": "hand_equipped",
+      "tags": ["minecraft:is_shovel"],
+      "match": ["_shovel$"],
+      "rotation": [0, 0, 0],
+      "scale": 1,
+      "offset": [0, 0, 0]
+    },
+    {
+      "name": "hoes",
+      "visual": "hand_equipped",
+      "tags": ["minecraft:is_hoe"],
+      "match": ["_hoe$"],
+      "rotation": [0, 0, 0],
+      "scale": 1,
+      "offset": [0, 0, 0]
+    },
+    {
+      "name": "swords",
+      "visual": "hand_equipped",
+      "tags": ["minecraft:is_sword"],
+      "match": ["_sword$"],
+      "rotation": [0, 0, 0],
+      "scale": 1,
+      "offset": [0, 0, 0]
+    },
+    {
+      "name": "spears",
+      "visual": "hand_equipped",
+      "tags": ["minecraft:is_spear"],
+      "match": ["_spear$"],
+      "rotation": [0, 0, 0],
+      "scale": 1,
+      "offset": [0, 0, 0]
+    },
+    {
+      "name": "rods",
+      "visual": "hand_equipped",
+      "rotation": [0, 0, 0],
+      "scale": 1,
+      "offset": [0, 0, 0],
+      "ids": [
+        "minecraft:stick",
+        "minecraft:blaze_rod",
+        "minecraft:breeze_rod",
+        "minecraft:fishing_rod",
+        "minecraft:carrot_on_a_stick",
+        "minecraft:warped_fungus_on_a_stick",
+        "minecraft:bone"
+      ]
+    },
+    {
+      "name": "ranged",
+      "visual": "hand_equipped",
+      "rotation": [164.6, -5, -1],
+      "scale": 0.7,
+      "offset": [3.58, -0.61, 1.55],
+      "ids": [
+        "minecraft:bow",
+        "minecraft:crossbow",
+        "minecraft:trident",
+        "minecraft:mace",
+        "minecraft:spyglass",
+        "minecraft:shears",
+        "minecraft:flint_and_steel",
+        "minecraft:brush"
+      ]
+    }
+  ],
+  "flat_items": [
+    "_door$",
+    "_bed$",
+    "_sign$",
+    "_hanging_sign$",
+    "torch$",
+    "_banner$",
+    "_pane$",
+    "^minecraft:(sapling|.*_sapling|tallgrass|fern|vine|lever|tripwire_hook|ladder|rail|.*_rail|redstone|string|flower_pot|cauldron|brewing_stand|hopper|chain|lantern|soul_lantern|campfire|soul_campfire|bell|candle|.*_candle|cake|repeater|comparator|end_rod|lightning_rod|scaffolding|sugar_cane|bamboo|kelp|sea_pickle|dandelion|poppy|.*_tulip|.*_orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|wither_rose|torchflower|pitcher_plant|sunflower|lilac|rose_bush|peony|pink_petals|spore_blossom|hanging_roots|glow_lichen|sculk_vein|big_dripleaf|small_dripleaf|.*_mushroom|.*_fungus|.*_roots|.*_sprouts|nether_wart|sweet_berries|carrots|potatoes|wheat|beetroot|melon_stem|pumpkin_stem)$"
+  ]
 }

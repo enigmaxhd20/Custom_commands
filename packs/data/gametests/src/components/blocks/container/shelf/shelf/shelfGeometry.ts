@@ -31,6 +31,8 @@ export interface ItemPlacement {
   rotation: [number, number, number];
   /** Fine item offset [x, y, z] in model pixels. */
   offset: [number, number, number];
+  /** Keep a full copy of the item in the display entity's inventory (store_in_entity parameter). */
+  store: boolean;
 }
 
 export const DEFAULT_PLACEMENT: ItemPlacement = {
@@ -38,9 +40,10 @@ export const DEFAULT_PLACEMENT: ItemPlacement = {
   depth: ITEM_FRONT_OFFSET,
   mirror: false,
   spacing: 5,
-  scale: 0.5,
-  rotation: [0, 0, 0],
-  offset: [0, 0, 0],
+  scale: 0.62,
+  rotation: [-14, -136, -5],
+  offset: [-2.8, 0.4, -1.6],
+  store: false,
 };
 
 /** Direction the front of the shelf points to. */

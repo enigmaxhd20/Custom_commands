@@ -5,6 +5,7 @@ import {
   EquipmentSlot,
   ItemStack,
   Vector3,
+  system,
   world,
 } from '@minecraft/server';
 import { DISPLAY_ID, SLOT_COUNT, slotKey } from './constants';
@@ -127,6 +128,14 @@ function spawnDisplay(
 
   step('spawn:syncDisplayItem', () => syncDisplayItem(entity, item));
   step('spawn:applyPose', () => applyPose(entity, undefined, placement));
+  // properties set in the same tick as the spawn can be ignored by the client: apply again next tick
+  system.runTimeout(() => {
+    try {
+      if (entity.isValid) applyPose(entity);
+    } catch {
+      // entity removed in the meantime
+    }
+  }, 1);
   return entity;
 }
 
@@ -147,18 +156,17 @@ function syncPosition(
 }
 
 /**
- * Puts a copy of the item in the head slot of the display entity; the game draws it on the entity's
- * "head" bone. No special item, attachable or block model is needed, and the hand is never used.
- * Reports every step through debugLog (enabled with /bs:shelfdebug).
+ * Puts the item in the entity's hand ("rightItem" bone); the game draws it and the client animation
+ * poses it. Reported through debugLog (/bs:shelfdebug).
  */
 function renderHeldItem(display: Entity, item: ItemStack): void {
-  const report: string[] = [];
+  let result: string;
   try {
-    report.push(`head: ${display.runCommand(`replaceitem entity @s slot.armor.head 0 ${item.typeId} 1`).successCount}`);
+    result = String(display.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${item.typeId} 1`).successCount);
   } catch (e) {
-    report.push(`head threw: ${e}`);
+    result = `threw: ${e}`;
   }
-  debugLog(`slot item=${item.typeId} | ${report.join(' | ')} | after: ${describeDisplay(display)}`);
+  debugLog(`slot item=${item.typeId} | mainhand: ${result} | after: ${describeDisplay(display)}`);
 }
 
 /** Creates / updates / removes the visual entity of a slot so it matches the stored item. */

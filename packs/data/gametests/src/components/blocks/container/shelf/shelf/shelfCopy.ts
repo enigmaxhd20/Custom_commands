@@ -1,7 +1,11 @@
 import { Entity, ItemStack, Vector3, system, world } from '@minecraft/server';
 import { DISPLAY_ID } from './constants';
+import { loadPlacement } from './shelfPose';
 
 /**
+ * Only active when the block sets "store_in_entity": true (off by default: the shelf then keeps items
+ * only in the world dynamic properties and the entity is purely visual).
+ *
  * Full-fidelity COPY of the stored item, kept in the inventory of the display entity (like the
  * vault storage anchors). The world dynamic property (shelfStorage.ts) stays the source of truth:
  *
@@ -24,9 +28,18 @@ function containerOf(entity: Entity) {
   }
 }
 
+/** True when the block parameter store_in_entity is on (read from the placement saved on the entity). */
+function enabled(entity: Entity): boolean {
+  try {
+    return loadPlacement(entity).store === true;
+  } catch {
+    return false;
+  }
+}
+
 /** The copy held by a display entity, if any. */
 export function readCopy(entity: Entity | undefined): ItemStack | undefined {
-  if (!entity) return undefined;
+  if (!entity || !enabled(entity)) return undefined;
   try {
     return containerOf(entity)?.getItem(COPY_SLOT);
   } catch {
@@ -39,8 +52,10 @@ export function writeCopy(entity: Entity, item: ItemStack | undefined): boolean 
   const container = containerOf(entity);
   if (!container) return false;
   try {
+    // storing disabled: make sure no stale copy stays behind (setItem undefined never drops)
+    if (item && !enabled(entity)) item = undefined;
     if (!item) {
-      container.setItem(COPY_SLOT, undefined);
+      if (container.getItem(COPY_SLOT)) container.setItem(COPY_SLOT, undefined);
       known.delete(entity.id);
       return true;
     }

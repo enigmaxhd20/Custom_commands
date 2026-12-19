@@ -7,6 +7,7 @@ import {
   CustomComponentParameters,
   Container,
   Player,
+  system,
   Vector3,
 } from '@minecraft/server';
 import {
@@ -199,17 +200,32 @@ export const shelfComponent: BlockCustomComponent = {
 
   /** Hopper cycle + comparator check (interval = the block's "minecraft:tick"). */
   onTick({ block }: BlockComponentTickEvent, args: CustomComponentParameters) {
+    // the tick can still arrive after the block was replaced (broken, /setblock, piston...):
+    // never touch a block that is no longer a shelf
+    try {
+      if (!block.isValid || !isShelfId(block.typeId)) return;
+    } catch {
+      return;
+    }
     const powered = measurePower(block) > 0;
     if (isPowered(block.permutation) !== powered) {
-      block.setPermutation(withState(block.permutation, POWERED_STATE, powered));
+      block.setPermutation(
+        withState(block.permutation, POWERED_STATE, powered),
+      );
     }
     const cfg = readConfig(args);
     const placement = placementOf(cfg);
-    // recreate the visual entity if it disappeared (items are stored by script)
-    restoreDisplays(block, placement);
+    // recreate the visual entity if it disappeared (items are stored by script).
+    // Entity queries are the expensive part, so this runs on 1 of every 4 ticks of the block.
+    if (Math.floor(system.currentTick / 8) % 4 === 0)
+      restoreDisplays(block, placement);
     if (cfg.hoppers) runHoppers(block, cfg.hopper_amount, placement);
     // also runs without item changes: detects a comparator placed/removed next to it
-    updateComparator(block, cfg.comparator);
+    try {
+      updateComparator(block, cfg.comparator);
+    } catch (e) {
+      console.warn(`[shelf] comparator update skipped: ${e}`);
+    }
   },
 
   onPlayerBreak({ block, dimension }: BlockComponentPlayerBreakEvent) {

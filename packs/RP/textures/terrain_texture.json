@@ -1957,20 +1957,49 @@
       "textures": "textures/blocks/glass_pane_top_pink"
     },
     //other_blocks
-    "bs_palm_log": { "textures": "textures/blocks/wood/palm_tree/palm_log" },
+    //=============================================================================================================================
+    //##PALM
+    //=============================================================================================================================
+    //solid_block
+    "bs_palm_log": {
+      "textures": "textures/blocks/wood/palm_tree/solid_block/palm_log"
+    },
+    "bs_palm_plank": {
+      "textures": "textures/blocks/wood/palm_tree/solid_block/plank"
+    },
+    "bs_palm_wood": {
+      "textures": "textures/blocks/wood/palm_tree/solid_block/wood"
+    },
+    "bs_palm_log_striped": {
+      "textures": "textures/blocks/wood/palm_tree/solid_block/stripped"
+    },
+    //stair
     "bs_palm_log_stair": {
-      "textures": "textures/blocks/wood/palm_tree/palm_log_stair"
+      "textures": "textures/blocks/wood/palm_tree/stair/palm_log_stair"
     },
+    //slab
     "bs_palm_log_slab": {
-      "textures": "textures/blocks/wood/palm_tree/palm_log_slab"
+      "textures": "textures/blocks/wood/palm_tree/slab/log"
     },
+     "bs_palm_stripped_log_slab": {
+      "textures": "textures/blocks/wood/palm_tree/slab/log"
+    },
+    "bs_palm_wood_slab": {
+      "textures": "textures/blocks/wood/palm_tree/slab/wood"
+    },
+    "bs_palm_plank_slab": {
+      "textures": "textures/blocks/wood/palm_tree/slab/plank"
+    },
+    //fence
     "bs_palm_log_fence": {
-      "textures": "textures/blocks/wood/palm_tree/palm_log_fence"
+      "textures": "textures/blocks/wood/palm_tree/fence/palm_log_fence"
     },
     "bs_palm_log_fence_b": {
-      "textures": "textures/blocks/wood/palm_tree/palm_log_fence"
+      "textures": "textures/blocks/wood/palm_tree/fence/palm_log_fence"
     },
-
+    //=============================================================================================================================
+    //##ONION
+    //=============================================================================================================================
     "bs_onion_stage_0": {
       "textures": "textures/blocks/crops/onion/onion_stage_0"
     },
