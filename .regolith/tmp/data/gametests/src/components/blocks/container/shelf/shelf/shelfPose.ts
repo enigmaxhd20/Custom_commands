@@ -1,21 +1,7 @@
 import { Entity, ItemStack, world } from '@minecraft/server';
 import { FACING_PROPERTY, isShelfId } from './constants';
-import {
-  DEFAULT_PLACEMENT,
-  ItemPlacement,
-  facingIndex,
-  getFacing,
-  parseDisplayTag,
-} from './shelfGeometry';
-import {
-  ITEM_VISUALS,
-  ItemVisual,
-  Trim,
-  autoVisual,
-  groupBase,
-  groupOf,
-  visualBase,
-} from './shelfItemRules';
+import { DEFAULT_PLACEMENT, ItemPlacement, facingIndex, getFacing, parseDisplayTag } from './shelfGeometry';
+import { ITEM_VISUALS, ItemVisual, Trim, autoVisual, groupBase, groupOf, visualBase } from './shelfItemRules';
 
 /**
  * Pose adjustment: rotation in degrees, scale (multiplies), position in model pixels.
@@ -31,15 +17,7 @@ export interface Adjust {
   pz: number;
 }
 
-export const NEUTRAL_ADJUST: Adjust = {
-  rx: 0,
-  ry: 0,
-  rz: 0,
-  scale: 1,
-  px: 0,
-  py: 0,
-  pz: 0,
-};
+export const NEUTRAL_ADJUST: Adjust = { rx: 0, ry: 0, rz: 0, scale: 1, px: 0, py: 0, pz: 0 };
 const neutral = (): Adjust => ({ ...NEUTRAL_ADJUST });
 
 /** Adjustment of ONE specific item (by typeId), saved by the menu. */
@@ -84,17 +62,12 @@ const ITEM_ID_KEY = 'bs:item_id';
 const VISUAL_KEY = 'bs:visual';
 const GROUP_KEY = 'bs:group';
 
-const clamp = (v: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, v));
+const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 
 const warned = new Set<string>();
 
 /** setProperty that never breaks the flow: warns once if the property does not exist. */
-export function safeSetProperty(
-  entity: Entity,
-  name: string,
-  value: number | boolean | string,
-): boolean {
+export function safeSetProperty(entity: Entity, name: string, value: number | boolean | string): boolean {
   try {
     entity.setProperty(name, value);
     return true;
@@ -129,12 +102,8 @@ function normalize(raw: unknown): Adjust {
 
 export function clonePose(p: ItemPose): ItemPose {
   return {
-    visuals: Object.fromEntries(
-      ITEM_VISUALS.map((v) => [v, { ...p.visuals[v] }]),
-    ) as Record<ItemVisual, Adjust>,
-    groups: Object.fromEntries(
-      Object.entries(p.groups).map(([k, a]) => [k, { ...a }]),
-    ),
+    visuals: Object.fromEntries(ITEM_VISUALS.map((v) => [v, { ...p.visuals[v] }])) as Record<ItemVisual, Adjust>,
+    groups: Object.fromEntries(Object.entries(p.groups).map(([k, a]) => [k, { ...a }])),
     spacing: p.spacing,
     flipSlots: p.flipSlots,
     flipFacing: p.flipFacing,
@@ -151,16 +120,11 @@ export function loadPose(): ItemPose {
       // v11 holds the left/right and turn corrections (their meaning changed: see applyPose), so the
       // old v10 pose only supplies the calibration adjustments, never the corrections
       const current = world.getDynamicProperty(POSE_KEY);
-      const raw =
-        typeof current === 'string'
-          ? current
-          : world.getDynamicProperty(OLD_POSE_KEY);
+      const raw = typeof current === 'string' ? current : world.getDynamicProperty(OLD_POSE_KEY);
       if (typeof raw === 'string') {
         const saved = JSON.parse(raw) as Partial<ItemPose>;
-        for (const v of ITEM_VISUALS)
-          poseCache.visuals[v] = normalize(saved.visuals?.[v]);
-        for (const [name, a] of Object.entries(saved.groups ?? {}))
-          poseCache.groups[name] = normalize(a);
+        for (const v of ITEM_VISUALS) poseCache.visuals[v] = normalize(saved.visuals?.[v]);
+        for (const [name, a] of Object.entries(saved.groups ?? {})) poseCache.groups[name] = normalize(a);
         poseCache.spacing = saved.spacing ?? 0;
         if (typeof current === 'string') {
           poseCache.flipSlots = saved.flipSlots === true;
@@ -186,19 +150,10 @@ export function loadOverrides(): ItemOverrides {
   if (overridesCache) return overridesCache;
   const out: ItemOverrides = {};
   try {
-    const raw =
-      world.getDynamicProperty(OVERRIDES_KEY) ??
-      world.getDynamicProperty(OLD_OVERRIDES_KEY);
+    const raw = world.getDynamicProperty(OVERRIDES_KEY) ?? world.getDynamicProperty(OLD_OVERRIDES_KEY);
     if (typeof raw === 'string') {
-      for (const [id, o] of Object.entries(
-        JSON.parse(raw) as Record<string, ItemOverride>,
-      )) {
-        out[id] = {
-          adj: normalize(o.adj),
-          visual: ITEM_VISUALS.includes(o.visual as ItemVisual)
-            ? o.visual
-            : undefined,
-        };
+      for (const [id, o] of Object.entries(JSON.parse(raw) as Record<string, ItemOverride>)) {
+        out[id] = { adj: normalize(o.adj), visual: ITEM_VISUALS.includes(o.visual as ItemVisual) ? o.visual : undefined };
       }
     }
   } catch {
@@ -214,13 +169,7 @@ export function saveOverrides(overrides: ItemOverrides): void {
 }
 
 export const isNeutralAdjust = (a: Adjust): boolean =>
-  a.rx === 0 &&
-  a.ry === 0 &&
-  a.rz === 0 &&
-  a.scale === 1 &&
-  a.px === 0 &&
-  a.py === 0 &&
-  a.pz === 0;
+  a.rx === 0 && a.ry === 0 && a.rz === 0 && a.scale === 1 && a.px === 0 && a.py === 0 && a.pz === 0;
 
 /** Adds rotations and offsets and multiplies the scales of several adjustments. */
 export function sumAdjust(...list: (Adjust | undefined)[]): Adjust {
@@ -262,11 +211,7 @@ function readString(entity: Entity, key: string): string | undefined {
   }
 }
 
-function writeString(
-  entity: Entity,
-  key: string,
-  value: string | undefined,
-): boolean {
+function writeString(entity: Entity, key: string, value: string | undefined): boolean {
   const previous = readString(entity, key);
   if (previous === value) return false;
   try {
@@ -306,10 +251,7 @@ export function refreshDisplayItem(entity: Entity): boolean {
   }
 }
 
-export function placementChanged(
-  entity: Entity,
-  placement: ItemPlacement,
-): boolean {
+export function placementChanged(entity: Entity, placement: ItemPlacement): boolean {
   return readString(entity, PLACEMENT_KEY) !== JSON.stringify(placement);
 }
 
@@ -317,11 +259,7 @@ export function placementChanged(
 export function loadPlacement(entity: Entity): ItemPlacement {
   try {
     const raw = readString(entity, PLACEMENT_KEY);
-    if (raw)
-      return {
-        ...DEFAULT_PLACEMENT,
-        ...(JSON.parse(raw) as Partial<ItemPlacement>),
-      };
+    if (raw) return { ...DEFAULT_PLACEMENT, ...(JSON.parse(raw) as Partial<ItemPlacement>) };
   } catch {
     // use the default
   }
@@ -335,11 +273,7 @@ export function loadPlacement(entity: Entity): ItemPlacement {
  * Adjustments added, in order: block parameters + visual (JSON + menu) + group (JSON + menu) + item (menu).
  * If `placement` is given (block parameters), it is stored on the entity.
  */
-export function applyPose(
-  entity: Entity,
-  pose: ItemPose = loadPose(),
-  placement?: ItemPlacement,
-): void {
+export function applyPose(entity: Entity, pose: ItemPose = loadPose(), placement?: ItemPlacement): void {
   const info = entity
     .getTags()
     .map(parseDisplayTag)
@@ -356,8 +290,7 @@ export function applyPose(
   const place = placement ?? loadPlacement(entity);
 
   const visualRaw = readString(entity, VISUAL_KEY);
-  const visual: ItemVisual =
-    ITEM_VISUALS.find((v) => v === visualRaw) ?? 'item';
+  const visual: ItemVisual = ITEM_VISUALS.find((v) => v === visualRaw) ?? 'item';
   safeSetProperty(entity, 'bs:item_visual', visual);
 
   const itemId = readString(entity, ITEM_ID_KEY);
@@ -374,13 +307,11 @@ export function applyPose(
   let facing = 0;
   if (info) {
     const block = entity.dimension.getBlock(info.location);
-    if (block && isShelfId(block.typeId))
-      facing = facingIndex(getFacing(block.permutation));
+    if (block && isShelfId(block.typeId)) facing = facingIndex(getFacing(block.permutation));
   }
   safeSetProperty(entity, FACING_PROPERTY, facing);
 
-  const set = (name: string, v: number, min = -32, max = 32) =>
-    safeSetProperty(entity, name, clamp(v, min, max));
+  const set = (name: string, v: number, min = -32, max = 32) => safeSetProperty(entity, name, clamp(v, min, max));
   const spacing = place.spacing + pose.spacing;
 
   // The animation rotates the bone by +yaw counterclockwise (seen from above), while facing grows

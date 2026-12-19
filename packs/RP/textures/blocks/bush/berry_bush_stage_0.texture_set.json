@@ -1,8 +1,0 @@
-{
-	"format_version": "1.16.100",
-	"minecraft:texture_set": {
-		"color": "berry_bush_stage_0",
-		"metalness_emissive_roughness": "berry_bush_stage_0_mer",
-		"heightmap": "berry_bush_stage_0_height"
-	}
-}

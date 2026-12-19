@@ -1,4 +1,0 @@
-{
-  "_comment": "Item GROUPS: lists of tags, exact ids and regexes that share one placement. The FIRST matching group wins. Fields: tags[], ids[], match[] (regex), depth (pixels, positive = toward the back), height (pixels, positive = up), rotation [x,y,z] degrees (added), scale (multiplied), offset [x,y,z] pixels (added). Exact-item rules in shelfItems.json and the /bs:shelfmenu adjustments are added on top. There are no special groups at the moment. Example: {\"name\":\"pickaxes\",\"tags\":[\"minecraft:is_pickaxe\"],\"scale\":0.8} Groups also accept \"visual\".",
-  "groups": []
-}
