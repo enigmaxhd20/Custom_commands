@@ -3,6 +3,7 @@ const path = require('path');
 
 const cwdBP = path.resolve(process.cwd(), 'BP');
 const cwdRP = path.resolve(process.cwd(), 'RP');
+const regolithRoot = path.resolve(__dirname, '..');
 
 const projectConfig = JSON.parse(
   fs
@@ -10,7 +11,7 @@ const projectConfig = JSON.parse(
     .replace(/^\uFEFF/, ''),
 );
 const projectRoot = path.resolve(__dirname, '..', '..');
-const projectWT = path.join(projectRoot, 'WT');
+const projectWT = path.join(regolithRoot, 'packs', 'WT');
 const projectSP = path.join(projectRoot, 'SP');
 
 function sanitizeName(name) {

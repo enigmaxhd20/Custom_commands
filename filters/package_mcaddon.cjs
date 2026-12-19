@@ -7,7 +7,7 @@ const regolithRoot = path.resolve(__dirname, '..');
 const projectRoot = path.resolve(regolithRoot, '..');
 const cwdBP = path.resolve(process.cwd(), 'BP');
 const cwdRP = path.resolve(process.cwd(), 'RP');
-const projectWT = path.join(projectRoot, 'WT');
+const projectWT = path.join(regolithRoot, 'packs', 'WT');
 const projectSP = path.join(projectRoot, 'SP');
 
 const manifest = JSON.parse(
