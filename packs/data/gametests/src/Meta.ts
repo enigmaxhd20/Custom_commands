@@ -10,16 +10,16 @@
 const Meta = {
   manifest: {
     bp: {
-      version: "0.0.5",
+      version: "1.0.0",
       min_engine_version: "1.26.30",
     },
     rp: {
-      version: "0.0.5",
-      min_engine_version: "1.26.10",
+      version: "1.0.0",
+      min_engine_version: "1.26.50",
     },
   },
   github: {
-    commit: "9c2614b37f6d544138e435e1d585e0204fa5aaf1",
+    commit: "46888bfa3aeba9110e0afa5a1f9fc8b6421d328f",
     tag: "v0.0.5",
   },
 } as const;

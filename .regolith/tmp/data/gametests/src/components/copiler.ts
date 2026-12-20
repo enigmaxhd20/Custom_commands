@@ -1,13 +1,8 @@
 import './biome_search/copiler';
-import './blocks/copiler';
-import './entity/copiler';
 import './player/copiler';
 import './records/copiler';
 import './waila/main';
-import './water/copiler';
 import './generation/copiler';
 import './world/copiler';
 import './settings/copiler';
-import './items/copiler';
-import './lingth/copiler';
-import './container/copiler'
+import './lingth/copiler'

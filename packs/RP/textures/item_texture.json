@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "Battle World",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "player_head": {
+      "textures": "textures/items/player_head"
+    },
+    "spectate": {
+      "textures": "textures/items/spectate"
+    },
+    "nothing": {
+      "textures": "textures/items/nothing"
+    }
+  }
+}

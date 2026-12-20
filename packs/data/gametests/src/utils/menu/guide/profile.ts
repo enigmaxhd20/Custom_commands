@@ -32,6 +32,7 @@ import {
   GameModeBlockedWorld,
   Gmo,
 } from '../../../components/settings/gamemode/gamemode.js';
+
 const Mycustom = async (player: Player) => {
   const form = new CustomForm(player, { translate: 'bs.title.profile.main' });
   form
@@ -372,11 +373,20 @@ const Friend_statics = async (player: Player, friend: Player) => {
     .spacer()
     .label(`§l§3${friend.nameTag}`)
     .spacer()
-    .label(`§l§4Death Count: §f${playerStats.deathCount}`)
+    .label({
+      translate: 'bs.label.death_count.friend_statics',
+      with: [String(playerStats.deathCount)],
+    })
     .spacer()
-    .label(`§l§6Location: §f${playerStats.locationPlayer}`)
+    .label({
+      translate: 'bs.label.location.friend_statics',
+      with: [String(playerStats.locationPlayer)],
+    })
     .spacer()
-    .label(`§l§2Life Count: §f${playerStats.lifeCount}`)
+    .label({
+      translate: 'bs.label.life_count.friend_statics',
+      with: [String(playerStats.lifeCount)],
+    })
     .spacer()
     .button({ translate: 'bs.button.back.friend_statics' }, async () => {
       form.close();
@@ -389,15 +399,15 @@ const Friend_statics = async (player: Player, friend: Player) => {
 };
 
 const Charglogs = async (player: Player) => {
-  const form = new CustomForm(player, '§l§7Changelogs');
+  const form = new CustomForm(player, { translate: 'bs.title.changelogs' });
   form
-    .label('Add-on update history:')
+    .label({ translate: 'bs.label.changelogs_history' })
     .button('0.0.3', async () => {
       form.close();
       player.playSound('note.bell', { pitch: 1, volume: 0.5 });
-      await Update_0_0_3(player);
+      await Update_1_0_0(player);
     })
-    .button('§l§3Back', async () => {
+    .button({ translate: 'bs.button.back' }, async () => {
       form.close();
       player.playSound('note.bell', { pitch: 1, volume: 0.5 });
       await Mycustom(player);
@@ -407,9 +417,12 @@ const Charglogs = async (player: Player) => {
   await form.show();
 };
 
-const Update_0_0_3 = async (player: Player) => {
-  const box = new MessageBox(player, '§5 Update 0.0.3');
-  box.body('Waila added to the add-on.').button1('§1FAQ').button2('§3Back');
+const Update_1_0_0 = async (player: Player) => {
+  const box = new MessageBox(player, { translate: 'bs.title.update_003' });
+  box
+    .body({ translate: 'bs.body.update_003' })
+    .button1({ translate: 'bs.button.faq' })
+    .button2({ translate: 'bs.button.back' });
 
   const r = await box.show();
   if (!r.selection) return;
@@ -426,13 +439,11 @@ const Update_0_0_3 = async (player: Player) => {
 };
 
 const FAQ = async (player: Player) => {
-  const box = new MessageBox(player, '§8FAQ');
+  const box = new MessageBox(player, { translate: 'bs.title.faq' });
   box
-    .body(
-      `Hello ${player.nameTag}! This add-on is currently under development.`,
-    )
-    .button1('§3Back')
-    .button2('Close');
+    .body({ translate: 'bs.body.faq', with: [player.nameTag] })
+    .button1({ translate: 'bs.button.back' })
+    .button2({ translate: 'bs.button.close' });
 
   const r = await box.show();
   if (!r.selection) return;
@@ -474,6 +485,7 @@ const SettingsMain = async (player: Player) => {
 
   await form.show();
 };
+
 const MODE_KEYS = ['Survival', 'Creative', 'Adventure'] as const;
 const BLS_KEY = 'bls';
 
@@ -552,7 +564,6 @@ const AdmSettings = async (player: Player) => {
       // Run on the next tick, outside of this callback
       system.run(async () => {
         // Close the settings form so the confirmation box can open.
-        // Check that your CustomForm has close() (see notes).
         form.close();
 
         const ok = await Confirm(player);
@@ -651,6 +662,7 @@ const Confirm = async (player: Player): Promise<boolean> => {
   player.playSound('note.bell', { pitch: 1, volume: 0.5 });
   return true;
 };
+
 const Settings = async (player: Player) => {
   const speed_score =
     (player.getDynamicProperty('speed_score') as boolean) ?? false;
@@ -663,7 +675,8 @@ const Settings = async (player: Player) => {
   const biome_find =
     (player.getDynamicProperty('biome_hud_learning') as boolean) ?? true;
   const time_hud = (player.getDynamicProperty('time_show') as boolean) ?? true;
-  const dynamic_linght = (player.getDynamicProperty('lightEnabled') as boolean) ?? true;
+  const dynamic_linght =
+    (player.getDynamicProperty('lightEnabled') as boolean) ?? true;
   const updateInSeconds =
     (player.getDynamicProperty('ticks_per_seconds') as number) ?? 1;
   const floating =
@@ -719,7 +732,9 @@ const Settings = async (player: Player) => {
       50,
       {
         step: 1,
-        description: 'Regulates the frequency at which functions are executed.',
+        description: {
+          translate: 'bs.slider.updatefunctions.descriptions.quick_settings',
+        },
       },
     )
     .divider()
@@ -742,7 +757,7 @@ const Settings = async (player: Player) => {
   await form.show();
 
   player.playSound('note.bell');
-  player.setDynamicProperty('lightEnabled',dynamicLinght.getData());
+  player.setDynamicProperty('lightEnabled', dynamicLinght.getData());
   player.setDynamicProperty('time_show', timeHud.getData());
   player.setDynamicProperty('bs:waila_show', wailaShow.getData());
   player.setDynamicProperty('speed_show', speedShow.getData());
@@ -758,8 +773,8 @@ const Comming = async (player: Player) => {
   const box = new MessageBox(player, { translate: 'bs.title.comming' });
   box
     .body({ translate: 'bs.body.comming' })
-    .button1('§l§2Ok')
-    .button2('§l§3Back');
+    .button1({ translate: 'bs.button.ok' })
+    .button2({ translate: 'bs.button.back' });
 
   const r = await box.show();
   if (!r.selection) return;
@@ -776,7 +791,7 @@ const Waila = async (player: Player) => {
 
 world.afterEvents.itemUse.subscribe(async (event) => {
   const { source, itemStack } = event;
-  if (source instanceof Player && itemStack.typeId === 'bs:profile') {
+  if (source instanceof Player && itemStack.typeId === 'bw:profile') {
     await Mycustom(source);
   }
 });

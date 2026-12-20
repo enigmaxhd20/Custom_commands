@@ -3,9 +3,9 @@
   "header": {
     "name": "pack.name",
     "description": "pack.description",
-    "uuid": "dd4ae9c8-0499-4197-ace9-0b986c95f7f3",
-    "version": "0.0.5",
-    "min_engine_version": "1.26.10",
+    "uuid": "438616ca-91a0-4174-adda-92864157d7ef",
+    "version": "1.0.0",
+    "min_engine_version": "1.26.50",
     "pack_scope": "any",
     "pack_optimization_version": "0.1.0"
   },
@@ -17,29 +17,6 @@
     "product_type": "addon",
     "url": "https:google.com"
   },
-  "subpacks": [
-    {
-      "folder_name": "with_ui",
-      "name": "default",
-      "memory_performance_tier": 0
-    },
-    {
-      "folder_name": "default",
-      "name": " default",
-      "memory_performance_tier": 0
-    }
-  ],
-  "settings": [
-    {
-      "name": "bs:render_distance",
-      "text": "test",
-      "type": "slider",
-      "min": 5,
-      "max": 96,
-      "step": 1,
-      "default": 32
-    }
-  ],
   "modules": [
     {
       "type": "resources",
@@ -49,11 +26,12 @@
   ],
   "dependencies": [
     {
-      "uuid": "61c8a592-eaa9-4a5a-b2af-19ee154acc26",
-      "version": "0.0.5"
+      "uuid": "6fafa202-6664-41f2-a550-c0b46bd67cfa",
+      "version": "1.0.0"
+    },
+    {
+      "uuid": "e7184887-6890-4867-8c51-6ca34842b031",
+      "version": "1.0.0"
     }
-  ],
-  "capabilities": [
-    "pbr"
   ]
 }

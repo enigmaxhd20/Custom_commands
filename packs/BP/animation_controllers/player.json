@@ -1,0 +1,160 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.player.builder": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [ { "tick": "(1.0)" } ],
+					"on_entry": [ "/execute @s[tag=Builder] ~ ~ ~ function build/tick" ]
+				},
+				"tick": {
+					"transitions": [ { "default": "(1.0)" } ]
+					
+				}
+			}
+		},
+			
+		"controller.animation.player.death": {
+			"initial_state": "alive",
+			"states": {
+				"alive": {
+					"transitions": [ 
+						{ "dead": "!query.is_alive" },
+						{ "spectator": "query.variant == 1" }
+					]
+				},
+				"dead": {
+					"transitions": [ { "spectator": "query.is_alive" } ]
+				},
+				"spectator": {					
+					"transitions": [ { "alive": "query.variant == 0" } ],
+					"on_entry": [ 
+						"/function player/spectator"
+					]
+				}
+			}
+		},
+		
+		
+		"controller.animation.player.health": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"transitions": [ 
+						{ "0": "query.health == 0" },
+						{ "1": "query.health == 1" },
+						{ "2": "query.health == 2" },
+						{ "3": "query.health == 3" },
+						{ "4": "query.health == 4" },
+						{ "5": "query.health == 5" },
+						{ "6": "query.health == 6" },
+						{ "7": "query.health == 7" },
+						{ "8": "query.health == 8" },
+						{ "9": "query.health == 9" },
+						{ "10": "query.health == 10" },
+						{ "11": "query.health == 11" },
+						{ "12": "query.health == 12" },
+						{ "13": "query.health == 13" },
+						{ "14": "query.health == 14" },
+						{ "15": "query.health == 15" },
+						{ "16": "query.health == 16" },
+						{ "17": "query.health == 17" },
+						{ "18": "query.health == 18" },
+						{ "19": "query.health == 19" },
+						{ "20": "query.health == 20" },
+						{ "21": "query.health > 20" }
+					]
+				},
+				"0": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 0" ]
+				},
+				"1": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 1" ]
+				},
+				"2": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 2" ]
+				},
+				"3": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 3" ]
+				},
+				"4": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 4" ]
+				},
+				"5": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 5" ]
+				},
+				"6": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 6" ]
+				},
+				"7": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 7" ]
+				},
+				"8": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 8" ]
+				},
+				"9": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 9" ]
+				},
+				"10": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 10" ]
+				},
+				"11": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 11" ]
+				},
+				"12": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 12" ]
+				},
+				"13": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 13" ]
+				},
+				"14": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 14" ]
+				},
+				"15": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 15" ]
+				},
+				"16": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 16" ]
+				},
+				"17": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 17" ]
+				},
+				"18": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 18" ]
+				},
+				"19": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 19" ]
+				},
+				"20": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 20" ]
+				},
+				"21": {
+					"transitions": [ { "default": "(1.0)" } ],
+					"on_entry": [  "/scoreboard players set @s HEALTH_S 20" ]
+				}
+			}
+		}
+	}
+}

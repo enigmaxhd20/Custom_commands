@@ -7,7 +7,6 @@ const regolithRoot = path.resolve(__dirname, '..');
 const projectRoot = path.resolve(regolithRoot, '..');
 const cwdBP = path.resolve(process.cwd(), 'BP');
 const cwdRP = path.resolve(process.cwd(), 'RP');
-const projectWT = path.join(regolithRoot, 'packs', 'WT');
 const projectSP = path.join(projectRoot, 'SP');
 
 const manifest = JSON.parse(
@@ -21,6 +20,9 @@ const config = JSON.parse(
     .readFileSync(path.join(regolithRoot, 'config.json'), 'utf8')
     .replace(/^\uFEFF/, ''),
 );
+const projectWT = config.packs?.worldTemplate
+  ? path.resolve(regolithRoot, config.packs.worldTemplate)
+  : null;
 
 function sanitizeName(name) {
   return (
@@ -71,11 +73,11 @@ if (fs.existsSync(projectSP)) {
   console.log('package_mcaddon: SP not found, skipped (optional)');
 }
 
-if (fs.existsSync(projectWT)) {
+if (projectWT && fs.existsSync(projectWT)) {
   archive.directory(projectWT, 'WT');
   console.log('package_mcaddon: WT included in the package');
 } else {
-  console.log('package_mcaddon: WT not found, skipped (optional)');
+  console.log('package_mcaddon: WT not configured or not found, skipped (optional)');
 }
 
 archive.finalize(); 

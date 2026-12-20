@@ -1,7 +1,0 @@
-{
-  "format_version": "1.21.30",
-  "minecraft:texture_set": {
-    "color": "track_disc",
-    "metalness_emissive_roughness_subsurface": "track_disc_mers"
-  }
-}

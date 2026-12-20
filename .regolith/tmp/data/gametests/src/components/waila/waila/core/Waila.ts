@@ -1,13 +1,4 @@
-/**
- *
- * @author
- * r4isen1920
- * https://mcpedl.com/user/r4isen1920
- *
- * @license
- * MIT License
- *
- */
+
 
 import { Player, world } from "@minecraft/server";
 import { PlayerPulseScheduler } from "@bedrock-oss/bedrock-boost";

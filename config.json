@@ -1,11 +1,13 @@
 {
 	"$schema": "https://raw.githubusercontent.com/Bedrock-OSS/regolith-schemas/main/config/v1.2.json",
 	"author": "Enigmax",
-	"name": "beyond_horizon",
+	"name": "Battle World",
 	"packs": {
 		"behaviorPack": "./packs/BP",
-		"resourcePack": "./packs/RP"
+		"resourcePack": "./packs/RP",
+		"worldTemplate": "./packs/WT"
 	},
+	"exportWorldTemplate": true,
 	"regolith": {
 		"dataPath": "./packs/data",
 		"filterDefinitions": {
@@ -158,7 +160,7 @@
 								"target": "es2020"
 							},
 							"manifest": "BP/manifest.json",
-							"moduleUUID": "4f7c85f8-855c-4a94-b379-3a28efe52a01",
+							"moduleUUID": "87fe2b6d-0892-4970-9427-c8e64a23df8b",
 							"modules": [
 								"@minecraft/server@2.14.0-beta",
 								"@minecraft/server-ui@2.6.0-beta"
@@ -188,7 +190,7 @@
 								"target": "es2020"
 							},
 							"manifest": "BP/manifest.json",
-							"moduleUUID": "4f7c85f8-855c-4a94-b379-3a28efe52a01",
+							"moduleUUID": "87fe2b6d-0892-4970-9427-c8e64a23df8b",
 							"modules": [
 								"@minecraft/server@2.14.0-beta",
 								"@minecraft/server-ui@2.6.0-beta"

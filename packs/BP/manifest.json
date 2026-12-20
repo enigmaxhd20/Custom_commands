@@ -4,43 +4,37 @@
     "name": "pack.name",
     "description": "pack.description",
     "min_engine_version": "1.26.30",
-    "uuid": "61c8a592-eaa9-4a5a-b2af-19ee154acc26",
-    "version": "0.0.5"
+    "uuid": "6fafa202-6664-41f2-a550-c0b46bd67cfa",
+    "version": "1.0.0"
   },
   "metadata": {
-    "authors": [
-      "Enigmax"
-    ],
+    "authors": ["Enigmax"],
     "license": "creatives commons",
     "product_type": "addon",
-    "url": "https://flygames.flyerserver.uk/hub",
-    "generated_with": {
-      "bridge": [
-        "2.7.54"
-      ],
-      "dash": [
-        "0.11.7"
-      ]
-    }
+    "url": "https://flygames.flyerserver.uk"
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "81eb8a2d-bc56-4966-9711-cb8e885dfcec",
+      "uuid": "07a41fe8-9fea-4d2b-b16d-b60310dc7161",
       "version": "1.0.0"
     },
     {
       "type": "script",
       "language": "javascript",
-      "uuid": "4f7c85f8-855c-4a94-b379-3a28efe52a01",
+      "uuid": "87fe2b6d-0892-4970-9427-c8e64a23df8b",
       "entry": "scripts/main.js",
       "version": "1.0.0"
     }
   ],
   "dependencies": [
     {
-      "uuid": "dd4ae9c8-0499-4197-ace9-0b986c95f7f3",
-      "version": "0.0.5"
+      "uuid": "438616ca-91a0-4174-adda-92864157d7ef",
+      "version": "1.0.0"
+    },
+    {
+      "uuid": "e7184887-6890-4867-8c51-6ca34842b031",
+      "version": "1.0.0"
     }
   ]
 }

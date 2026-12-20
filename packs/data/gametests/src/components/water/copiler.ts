@@ -1,2 +1,0 @@
-import "./thirst"
-import './waterUpdate'

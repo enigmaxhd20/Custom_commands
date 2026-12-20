@@ -1,5 +1,0 @@
-{
-  "_doc": "Chunk pieces are ONE block thick and 16 long, aligned to the chunk. rowAxis 'view': 1 block thick toward where the player looks/moves, 16 across, built nearest-first along that direction. 'x': fixed, 1 block forward (Z) x 16 sides (X). 'z': fixed, 1 block to the side (X) x 16 forward (Z). reverseRows only applies to the fixed axes.",
-  "rowAxis": "view",
-  "reverseRows": false
-}
