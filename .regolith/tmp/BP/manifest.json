@@ -5,13 +5,10 @@
     "description": "pack.description",
     "min_engine_version": "1.26.30",
     "uuid": "00f60122-a00e-4234-9807-e43fd2e26c52",
-    "version": "1.0.0",
-    "pack_optimization_version": "0.1.0"
+    "version": "1.0.0"
   },
   "metadata": {
-    "authors": [
-      "Enigmax"
-    ],
+    "authors": ["Enigmax"],
     "license": "creatives commons",
     "product_type": "addon",
     "url": "https://flygames.flyerserver.uk"
@@ -34,14 +31,6 @@
     {
       "uuid": "6c99f05f-0e28-4d34-9bd9-8a5432960246",
       "version": "1.0.0"
-    },
-    {
-      "module_name": "@minecraft/server",
-      "version": "2.12.0"
-    },
-    {
-      "module_name": "@minecraft/server-ui",
-      "version": "2.4.0"
     }
   ]
 }

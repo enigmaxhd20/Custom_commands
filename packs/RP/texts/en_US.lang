@@ -1,7 +1,5 @@
 pack.name=Custom commands
-pack.description=§2This map attempts to recreate the Battle World from Minecraft: Xbox 360 Edition and includes some adaptations.
-
-menu.title=Menu
+pack.description=§2This addon introduces mechanisms to simplify the inclusion of commands that are either composed of multiple parts or are highly complex and require copying.
 menu.list=View commands
 menu.list_title=All commands
 menu.quick_run=Quick run
@@ -78,3 +76,43 @@ menu.step_options=Step %s options
 menu.confirm_title=Save changes?
 menu.confirm_body=You have unsaved changes.
 menu.discard=Discard
+
+menu.steps_header=Steps
+menu.executed=Command %s executed.
+menu.feedback=Feedback
+menu.feedback_desc=Show success and error messages
+menu.feedback_on=Feedback: on
+menu.feedback_off=Feedback: off
+menu.error_message=Error message
+menu.error_message_desc=Sent when something fails
+menu.item=Linked item
+menu.item_desc=E.g. stick. Empty = none
+menu.item_from_hand=Use held item
+menu.item_empty_hand=Your hand is empty.
+menu.item_invalid=Unknown item: %s
+menu.item_used=This item is already used by %s.
+menu.item_label=Item: %s
+
+menu.success_message=Message text
+menu.success_message_desc=Use {player} for the name. Empty = default
+menu.step_error=Error on step %1: /%2
+menu.no_effect=The command had no effect (no target found or nothing changed).
+
+menu.admin_only=Operators only
+menu.required_tag=Required tag
+menu.required_tag_desc=Empty = any player
+menu.cooldown_field=Cooldown (seconds)
+menu.cooldown=Wait %s seconds.
+menu.no_permission=You don't have permission.
+menu.name_used=A saved entry named %s already exists.
+menu.variables=Variables: {player} {x} {y} {z} {dim}
+menu.step_repeat=Repeats
+menu.step_interval=Interval (seconds)
+menu.step_test=Test step
+menu.step_duplicate=Duplicate step
+menu.duplicate=Duplicate command
+
+menu.lock_on=Admins and command blocks only: ON
+menu.lock_off=Admins and command blocks only: OFF
+
+menu.dim_missing=Dimension %s is not available. Check that its addon is active.
