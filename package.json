@@ -21,7 +21,7 @@
     "@bedrock-oss/add-on-registry": "^1.0.30",
     "@bedrock-oss/bedrock-boost": "^2.2.0",
     "@bedrock-oss/stylish": "^0.0.5",
-    "@minecraft/server-gametest": "1.0.0-beta.1.26.71-stable",
+    "@minecraft/server-gametest": "1.0.0-beta.1.27.0-preview.22",
     "all": "^0.0.0"
   }
 }

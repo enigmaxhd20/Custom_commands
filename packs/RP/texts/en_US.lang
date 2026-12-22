@@ -38,3 +38,43 @@ menu.field_category=Category
 menu.field_category_desc=Optional. Only used to organize the saved areas list.
 menu.no_category=§l§7No category
 menu.category_label=Category: %s
+
+menu.field_chain_desc=On: steps run in order and each delay counts from the previous step finishing. Off: all steps start together, each after its own delay (dependent steps are ignored).
+menu.step_timeout=Response time (seconds)
+menu.step_timeout_desc=Keeps retrying the command until it succeeds. 0 = try once. If time runs out, the step counts as failed.
+menu.step_dependent=Depends on previous step
+menu.step_dependent_desc=Only runs if the previous step succeeded; otherwise it is skipped. Needs Chain steps on.
+menu.step_skipped=Step %s skipped (previous step failed).
+
+menu.edit=Edit
+menu.field_chain=Chain steps
+menu.chain_on=§aChain: on (sequential, stops on failure)
+menu.chain_off=§7Chain: off (steps are independent)
+menu.steps=Steps
+menu.steps_empty=No steps yet. Add at least one.
+menu.add_step=Add step
+menu.edit_step=Edit step
+menu.step_title=Step %s
+menu.step_command=Command
+menu.step_command_desc=Without "/".
+menu.step_delay=Delay (seconds)
+menu.step_delay_desc=Chain on: wait after the previous step. Chain off: wait from the start.
+menu.move_up=Move up
+menu.move_down=Move down
+menu.remove_step=Remove step
+menu.need_step=Add at least one step.
+menu.step_failed=Step %s failed.
+menu.step_failed_chain=Step %s failed. The chain was stopped.
+
+menu.section_general=§l§eGeneral
+menu.section_steps=§l§eSteps
+menu.section_this_step=§l§eThis step
+menu.steps_saved=§l§eSaved steps
+menu.select_step=Select step
+menu.edit_selected=Edit selected step
+
+menu.step_box=Step %s
+menu.step_options=Step %s options
+menu.confirm_title=Save changes?
+menu.confirm_body=You have unsaved changes.
+menu.discard=Discard

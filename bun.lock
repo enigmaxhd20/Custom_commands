@@ -8,14 +8,14 @@
         "@bedrock-oss/add-on-registry": "^1.0.30",
         "@bedrock-oss/bedrock-boost": "^2.2.0",
         "@bedrock-oss/stylish": "^0.0.5",
-        "@minecraft/server-gametest": "1.0.0-beta.1.26.71-stable",
+        "@minecraft/server-gametest": "1.0.0-beta.1.27.0-preview.22",
         "all": "^0.0.0",
       },
       "devDependencies": {
-        "@minecraft/server": "^2.13.0-beta.1.26.71-stable",
-        "@minecraft/server-ui": "^2.5.0-beta.1.26.71-stable",
+        "@minecraft/server": "2.14.0-beta.1.27.0-preview.22",
+        "@minecraft/server-ui": "2.6.0-beta.1.27.0-preview.22",
         "@types/bun": "latest",
-        "archiver": "7",
+        "archiver": "7.0.1",
         "esbuild": "latest",
         "ts-morph": "latest",
         "typescript": "latest",
@@ -85,11 +85,11 @@
 
     "@minecraft/common": ["@minecraft/common@1.3.0", "", {}, "sha512-GLT8USFhvEyeTTFHZAgszbrnoT007hmXmK+aO4l+2A1up9/zwZ+4e8R8F0KcKrCWDjLEqkOJtPow0hQCcNJ++Q=="],
 
-    "@minecraft/server": ["@minecraft/server@2.13.0-beta.1.26.71-stable", "", { "peerDependencies": { "@minecraft/common": "^1.2.0", "@minecraft/vanilla-data": ">=1.20.70" } }, "sha512-j7infev0MH+bSjId0iwJcs9HN0T3x3AF1s7UAd9jTNpyePM86tzTPKdrBnClkzlhWuGeA560KrRo8zKMu2XWog=="],
+    "@minecraft/server": ["@minecraft/server@2.14.0-beta.1.27.0-preview.22", "", { "peerDependencies": { "@minecraft/common": "^1.2.0", "@minecraft/vanilla-data": ">=1.20.70 || 1.27.0-preview.22" } }, "sha512-BZQVXOFsW7+dQs2ixnaD1U0X45SPP5DgliNgfi7od3rq3L45ezx8PjbHNeKDzzWln/+5MtZTepsVg7mQBHEglg=="],
 
-    "@minecraft/server-gametest": ["@minecraft/server-gametest@1.0.0-beta.1.26.71-stable", "", { "peerDependencies": { "@minecraft/common": "^1.0.0", "@minecraft/server": "^1.17.0 || ^2.0.0 || ^2.13.0-beta.1.26.71-stable" } }, "sha512-z8oBEIbPf3x8NUUO7z0KChfNwpXj0oVmkqWVjDhwudPxeA98lZkOe+1XJQLBN1Nb865Om6wDJx9jEz5RPXl1xA=="],
+    "@minecraft/server-gametest": ["@minecraft/server-gametest@1.0.0-beta.1.27.0-preview.22", "", { "peerDependencies": { "@minecraft/common": "^1.0.0", "@minecraft/server": "^1.17.0 || ^2.0.0 || ^2.14.0-beta.1.27.0-preview.22" } }, "sha512-J+AVxzWV5DUxuygw46PsHFa6x1uFeEy8O3yc29hHNrUwtdlNiUicLjeJE3LI1v2OaB1rFCtTmJ682BbwVhkNjw=="],
 
-    "@minecraft/server-ui": ["@minecraft/server-ui@2.5.0-beta.1.26.71-stable", "", { "peerDependencies": { "@minecraft/common": "^1.0.0", "@minecraft/server": "^2.0.0 || ^2.13.0-beta.1.26.71-stable" } }, "sha512-lpviE42SjHE5NMEIewX1pjU/lYUH99kxbOdH6X3f0zXIVr0zpalPQ+tzzqSJnMBK4DPDOaTAVj2WYKYwRNtKVw=="],
+    "@minecraft/server-ui": ["@minecraft/server-ui@2.6.0-beta.1.27.0-preview.22", "", { "peerDependencies": { "@minecraft/common": "^1.0.0", "@minecraft/server": "^2.0.0 || ^2.14.0-beta.1.27.0-preview.22" } }, "sha512-EZg23JvLmmwM9IhYpH2zCoy//uURw1LfQyeadAZu0IHOwgMdvO60gCwqw30hy7Bj2C2CjbOMy+GQvQgjWpbLsA=="],
 
     "@minecraft/vanilla-data": ["@minecraft/vanilla-data@1.26.60", "", {}, "sha512-6ARh4/fbNRA4XRRrMO3ys0ldO208ipcpyLAf4tpc3KXw/E6EUeaFKuFqJ2ESMQ6sSUUIfK1dNXm9MtFdWj9BPg=="],
 
@@ -304,8 +304,6 @@
     "wrap-ansi-cjs": ["wrap-ansi@7.0.0", "", { "dependencies": { "ansi-styles": "^4.0.0", "string-width": "^4.1.0", "strip-ansi": "^6.0.0" } }, "sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q=="],
 
     "zip-stream": ["zip-stream@6.0.1", "", { "dependencies": { "archiver-utils": "^5.0.0", "compress-commons": "^6.0.2", "readable-stream": "^4.0.0" } }, "sha512-zK7YHHz4ZXpW89AHXUPbQVGKI7uvkd3hzusTdotCg1UxyaVtg0zFJSTfW/Dq5f7OBBVnq6cZIaC8Ti4hb6dtCA=="],
-
-    "@bedrock-oss/bedrock-boost/@minecraft/server": ["@minecraft/server@2.14.0-beta.1.27.0-preview.22", "", { "peerDependencies": { "@minecraft/common": "^1.2.0", "@minecraft/vanilla-data": ">=1.20.70 || 1.27.0-preview.22" } }, "sha512-BZQVXOFsW7+dQs2ixnaD1U0X45SPP5DgliNgfi7od3rq3L45ezx8PjbHNeKDzzWln/+5MtZTepsVg7mQBHEglg=="],
 
     "@bedrock-oss/stylish/@minecraft/server": ["@minecraft/server@2.10.0", "", { "peerDependencies": { "@minecraft/common": "^1.2.0", "@minecraft/vanilla-data": ">=1.20.70" } }, "sha512-d3t8upGn+q4veQdlT6glfllm5ws3gKmTkKhOiL/fkSuoovJVNfyQn76pXVTZm8HVkWYrC8fbKUjOKHWHU3Xmqw=="],
 

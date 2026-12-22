@@ -1,1 +1,0 @@
-import './dynamic_lighting'

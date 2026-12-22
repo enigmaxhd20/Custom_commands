@@ -1,1 +1,0 @@
-import './dynamicProperty/copiler'
