@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "content": [
+    {
+      "path": "biomes_client.json"
+    },
+    {
+      "path": "contents.json"
+    },
+    {
+      "path": "manifest.json"
+    },
+    {
+      "path": "pack_icon.png"
+    },
+    {
+      "path": "splashes.json"
+    },
+    {
+      "path": "texts/en_US.lang"
+    },
+    {
+      "path": "texts/languages.json"
+    },
+    {
+      "path": "textures/item_texture.json"
+    },
+    {
+      "path": "textures/textures_list.json"
+    }
+  ]
+}

@@ -6,10 +6,13 @@
     "uuid": "6c99f05f-0e28-4d34-9bd9-8a5432960246",
     "version": "1.0.0",
     "min_engine_version": "1.26.50",
-    "pack_scope": "any"
+    "pack_scope": "any",
+    "pack_optimization_version": "0.1.0"
   },
   "metadata": {
-    "authors": ["Enigmax"],
+    "authors": [
+      "Enigmax"
+    ],
     "license": "creative commons",
     "product_type": "addon",
     "url": "https:google.com"

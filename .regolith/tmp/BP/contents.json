@@ -1,28 +1,35 @@
 {
-    "content": [
-        {
-            "path": "blocks/crops/turnip/turnip.json"
-        },
-        {
-            "path": "item_catalog/crafting_item_catalog.json"
-        },
-        {
-            "path": "manifest.json"
-        },
-        {
-            "path": "pack_icon.png"
-        },
-        {
-            "path": "recipes/"
-        },
-        {
-            "path": "recipes/"
-        },
-        {
-            "path": "texts/"
-        },
-        {
-            "path": "texts/"
-        }
-    ]
+  "version": 1,
+  "content": [
+    {
+      "path": "contents.json"
+    },
+    {
+      "path": "items/ui/profile.json"
+    },
+    {
+      "path": "manifest.json"
+    },
+    {
+      "path": "manifest.json.bak"
+    },
+    {
+      "path": "pack_icon.png"
+    },
+    {
+      "path": "scripts/main.js"
+    },
+    {
+      "path": "scripts/main.js.map"
+    },
+    {
+      "path": "structures/gametests/test_5x5.mcstructure"
+    },
+    {
+      "path": "texts/en_US.lang"
+    },
+    {
+      "path": "texts/languages.json"
+    }
+  ]
 }
