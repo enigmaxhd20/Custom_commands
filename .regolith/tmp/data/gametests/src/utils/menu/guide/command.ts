@@ -16,234 +16,34 @@ import {
   ObservableNumber,
   ObservableString,
 } from '@minecraft/server-ui';
+import {
+  Saved,
+  Step,
+  DIMENSIONS,
+  DIM_IDS,
+  blockAllowed,
+  cleanName,
+  coords,
+  describe,
+  dimIndex,
+  escapeCommand,
+  execute,
+  findByItem,
+  getSteps,
+  itemExists,
+  loadAll,
+  normalizeItem,
+  parsePos,
+  saveAll,
+  splitCommands,
+  upsert,
+  usage,
+} from './logic';
 
 // ---------- permissão ----------
 const isAdmin = (p: Player) =>
   p.playerPermissionLevel === PlayerPermissionLevel.Operator;
 // alternativa por tag: const isAdmin = (p: Player) => p.hasTag('bs_admin');
-
-// ---------- dados ----------
-const STORE_KEY = 'bs:custom_commands';
-
-interface Step {
-  cmd: string; // sem "/"
-  delay: number; // segundos antes de executar
-  dependent?: boolean; // só roda se a etapa anterior teve sucesso
-  timeout?: number; // segundos tentando até funcionar (0 = uma tentativa)
-}
-
-interface Saved {
-  name: string;
-  kind: 'command' | 'teleport';
-  steps?: Step[]; // comandos
-  command?: string; // formato antigo: "a; b; c" (migrado em getSteps)
-  chain?: boolean; // ligado: sequencial / desligado: todas começam juntas
-  pos?: { x: number; y: number; z: number };
-  dim?: string;
-  allowBlock?: boolean; // padrão: permitido (só false bloqueia)
-  category?: string; // só organização (comandos e teleportes)
-}
-
-const blockAllowed = (c: Saved) => c.allowBlock !== false;
-
-// normaliza etapas (inclui formatos antigos)
-const getSteps = (c: Saved): Step[] => {
-  const raw: Step[] =
-    c.steps ??
-    (c.command ?? '')
-      .split(';')
-      .map((s) => s.trim().replace(/^\//, ''))
-      .filter(Boolean)
-      .map((cmd) => ({ cmd, delay: 0 }));
-
-  return raw.map((s, i) => ({
-    cmd: s.cmd,
-    delay: s.delay ?? 0,
-    timeout: s.timeout ?? 0,
-    // cadeias antigas paravam na falha: equivale a cada etapa ser dependente
-    dependent: s.dependent ?? (c.chain === true && i > 0),
-  }));
-};
-
-const loadAll = (): Saved[] => {
-  try {
-    return JSON.parse(String(world.getDynamicProperty(STORE_KEY) ?? '[]'));
-  } catch {
-    return [];
-  }
-};
-const saveAll = (list: Saved[]) =>
-  world.setDynamicProperty(STORE_KEY, JSON.stringify(list));
-
-const upsert = (entry: Saved) => {
-  const list = loadAll().filter(
-    (c) => c.name.toLowerCase() !== entry.name.toLowerCase(),
-  );
-  list.push(entry);
-  saveAll(list);
-};
-
-// nomes sem espaço, para funcionarem como argumento do comando
-const cleanName = (s: string) => s.trim().replace(/\s+/g, '_');
-
-const DIMENSIONS = [
-  { label: 'Overworld', value: 0 },
-  { label: 'Nether', value: 1 },
-  { label: 'The End', value: 2 },
-];
-const DIM_IDS = ['overworld', 'nether', 'the_end'];
-const dimIndex = (id: string) =>
-  Math.max(0, DIM_IDS.indexOf(id.replace('minecraft:', '')));
-
-const coords = (c: Saved) =>
-  c.pos ? `${c.pos.x} ${c.pos.y} ${c.pos.z} (${c.dim ?? 'overworld'})` : '';
-
-const stepText = (s: Step) => {
-  const tags = [
-    s.delay ? `+${s.delay}s` : '',
-    s.dependent ? 'dep' : '',
-    s.timeout ? `wait ${s.timeout}s` : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
-  return `/${s.cmd}${tags ? ` (${tags})` : ''}`;
-};
-
-const describe = (c: Saved) =>
-  c.kind === 'teleport'
-    ? `Teleport: ${coords(c)}`
-    : getSteps(c)
-        .map(stepText)
-        .join(c.chain ? '  →  ' : '  |  ');
-
-const usage = (c: Saved) =>
-  c.kind === 'teleport' ? `/bs:run ${c.name} @p` : `/bs:run ${c.name}`;
-
-// ---------- execução ----------
-const later = (fn: () => void, seconds: number) =>
-  seconds > 0
-    ? system.runTimeout(fn, Math.max(1, Math.round(seconds * 20)))
-    : system.run(fn);
-
-// true se o comando teve sucesso (sem erro e successCount > 0)
-const tryRun = (cmd: string, targets: Player[], dim: Dimension): boolean => {
-  try {
-    if (targets.length) {
-      let ok = true;
-      for (const t of targets) {
-        if (t.runCommand(cmd).successCount === 0) ok = false;
-      }
-      return ok;
-    }
-    return dim.runCommand(cmd).successCount > 0;
-  } catch {
-    return false;
-  }
-};
-
-// tenta até funcionar ou até estourar o tempo de resposta da etapa
-function runStep(
-  s: Step,
-  targets: Player[],
-  dim: Dimension,
-  done: (ok: boolean) => void,
-) {
-  const started = system.currentTick;
-  const limit = Math.round((s.timeout ?? 0) * 20);
-
-  const attempt = () => {
-    if (tryRun(s.cmd, targets, dim)) return done(true);
-    if (system.currentTick - started >= limit) return done(false);
-    system.runTimeout(attempt, 5);
-  };
-  attempt();
-}
-
-function runSteps(c: Saved, targets: Player[], dim: Dimension) {
-  const steps = getSteps(c);
-
-  const say = (key: string, i: number) => {
-    console.warn(`[bs:run] ${c.name}: step ${i + 1} (${key})`);
-    for (const t of targets) {
-      try {
-        t.sendMessage({ translate: key, with: [String(i + 1)] });
-      } catch {
-        // jogador saiu
-      }
-    }
-  };
-
-  if (c.chain) {
-    // sequencial: atraso conta a partir da etapa anterior
-    let prevOk = true;
-    const next = (i: number) => {
-      if (i >= steps.length) return;
-      const s = steps[i];
-
-      // dependente: pula (sem esperar) se a anterior não teve sucesso
-      if (i > 0 && s.dependent && !prevOk) {
-        say('menu.step_skipped', i);
-        next(i + 1);
-        return;
-      }
-
-      later(() => {
-        runStep(s, targets, dim, (ok) => {
-          prevOk = ok;
-          if (!ok) say('menu.step_failed', i);
-          next(i + 1);
-        });
-      }, s.delay);
-    };
-    next(0);
-    return;
-  }
-
-  // sem cadeia: todas começam juntas, cada uma após o seu atraso
-  // (dependência é ignorada, pois não há ordem de resultado)
-  steps.forEach((s, i) => {
-    later(() => {
-      runStep(s, targets, dim, (ok) => {
-        if (!ok) say('menu.step_failed', i);
-      });
-    }, s.delay);
-  });
-}
-
-// targets: jogadores que recebem o teleporte / executam o comando
-// dim: dimensão usada quando não há alvo (command block)
-function execute(c: Saved, targets: Player[], dim: Dimension): boolean {
-  try {
-    if (c.kind === 'teleport') {
-      if (!c.pos || !targets.length) return false;
-      const dimension = world.getDimension(c.dim ?? 'overworld');
-      for (const t of targets) {
-        t.teleport(c.pos, { dimension });
-        t.sendMessage({ translate: 'menu.teleported', with: [c.name] });
-      }
-      return true;
-    }
-
-    if (!getSteps(c).length) return false;
-    runSteps(c, targets, dim);
-    return true;
-  } catch (e) {
-    for (const t of targets) {
-      t.sendMessage({ translate: 'menu.error', with: [String(e)] });
-    }
-    console.error('[bs:run]', e);
-    return false;
-  }
-}
-
-const parsePos = (text: string) => {
-  const n = text
-    .trim()
-    .split(/[\s,]+/)
-    .map(Number);
-  if (n.length !== 3 || n.some((v) => !Number.isFinite(v))) return undefined;
-  return { x: n[0], y: n[1], z: n[2] };
-};
 
 // fecha o form atual e abre o próximo no tick seguinte
 const open = (form: CustomForm, next: () => void) => {
@@ -414,6 +214,11 @@ function showDetail(player: Player, c: Saved, from: 'list' | 'areas') {
     form.label({ translate: 'menu.category_label', with: [c.category.trim()] });
   }
 
+  if (c.item) form.label({ translate: 'menu.item_label', with: [c.item] });
+  form.label({
+    translate: c.feedback === false ? 'menu.feedback_off' : 'menu.feedback_on',
+  });
+
   form
     .label({ translate: blockAllowed(c) ? 'menu.block_on' : 'menu.block_off' })
     .spacer()
@@ -448,6 +253,9 @@ interface Draft {
   category: string;
   chain: boolean;
   allowBlock: boolean;
+  feedback: boolean;
+  errorMessage: string;
+  item: string;
   steps: Step[];
   original?: string; // nome antes da edição
   initial: string; // estado ao abrir, para saber se houve mudança
@@ -464,8 +272,14 @@ const emptyStep = (): Step => ({
 // etapas preenchidas, sem "/" e sem caixas vazias
 const filledSteps = (d: Draft): Step[] =>
   d.steps
-    .map((s) => ({ ...s, cmd: s.cmd.trim().replace(/^\//, '') }))
-    .filter((s) => s.cmd)
+    // "a; b" numa caixa vira duas etapas
+    .flatMap((s) =>
+      splitCommands(s.cmd).map((cmd, n) => ({
+        ...s,
+        cmd,
+        delay: n === 0 ? s.delay : 0,
+      })),
+    )
     .map((s, i) => (i === 0 ? { ...s, dependent: false } : s));
 
 const draftState = (d: Draft) =>
@@ -474,6 +288,9 @@ const draftState = (d: Draft) =>
     d.category.trim(),
     d.chain,
     d.allowBlock,
+    d.feedback,
+    d.errorMessage.trim(),
+    d.item.trim(),
     filledSteps(d),
   ]);
 
@@ -485,7 +302,12 @@ function newDraft(c?: Saved): Draft {
     category: c?.category ?? '',
     chain: c?.chain === true,
     allowBlock: c ? blockAllowed(c) : true,
-    steps: steps.length ? steps : [emptyStep()],
+    feedback: c?.feedback !== false,
+    errorMessage: c?.errorMessage ?? '',
+    item: c?.item ?? '',
+    steps: steps.length
+      ? steps.map((s) => ({ ...s, cmd: escapeCommand(s.cmd) }))
+      : [emptyStep()],
     original: c?.name,
     initial: '',
   };
@@ -514,6 +336,19 @@ function saveDraft(player: Player, d: Draft): boolean {
     player.sendMessage({ translate: 'menu.need_step' });
     return false;
   }
+  const item = normalizeItem(d.item);
+  if (item) {
+    if (!itemExists(item)) {
+      player.sendMessage({ translate: 'menu.item_invalid', with: [item] });
+      return false;
+    }
+    const owner = findByItem(item);
+    const own = [d.original, finalName].map((n) => n?.toLowerCase());
+    if (owner && !own.includes(owner.name.toLowerCase())) {
+      player.sendMessage({ translate: 'menu.item_used', with: [owner.name] });
+      return false;
+    }
+  }
   if (d.original) saveAll(loadAll().filter((c) => c.name !== d.original));
   upsert({
     name: finalName,
@@ -522,6 +357,9 @@ function saveDraft(player: Player, d: Draft): boolean {
     chain: d.chain,
     allowBlock: d.allowBlock,
     category: d.category.trim() || undefined,
+    feedback: d.feedback,
+    errorMessage: d.errorMessage.trim() || undefined,
+    item: item || undefined,
   });
   drafts.delete(player.id);
   player.sendMessage({ translate: 'menu.saved', with: [finalName] });
@@ -552,6 +390,9 @@ function showBuilder(player: Player) {
   const category = new ObservableString(d.category, cw);
   const chain = new ObservableBoolean(d.chain, cw);
   const allow = new ObservableBoolean(d.allowBlock, cw);
+  const feedback = new ObservableBoolean(d.feedback, cw);
+  const errorMessage = new ObservableString(d.errorMessage, cw);
+  const item = new ObservableString(d.item, cw);
   const boxes = d.steps.map((s) => new ObservableString(s.cmd, cw));
 
   // guarda os campos no rascunho antes de sair desta tela
@@ -560,6 +401,9 @@ function showBuilder(player: Player) {
     d.category = category.getData();
     d.chain = chain.getData();
     d.allowBlock = allow.getData();
+    d.feedback = feedback.getData();
+    d.errorMessage = errorMessage.getData();
+    d.item = item.getData();
     boxes.forEach((box, i) => (d.steps[i].cmd = box.getData()));
   };
 
@@ -577,7 +421,24 @@ function showBuilder(player: Player) {
     .toggle({ translate: 'menu.allow_block' }, allow, {
       description: { translate: 'menu.allow_block_desc' },
     })
-    .divider();
+    .toggle({ translate: 'menu.feedback' }, feedback, {
+      description: { translate: 'menu.feedback_desc' },
+    })
+    .textField({ translate: 'menu.error_message' }, errorMessage, {
+      description: { translate: 'menu.error_message_desc' },
+    })
+    .textField({ translate: 'menu.item' }, item, {
+      description: { translate: 'menu.item_desc' },
+    })
+    .button({ translate: 'menu.item_from_hand' }, () => {
+      const held = player
+        .getComponent('minecraft:inventory')
+        ?.container.getItem(player.selectedSlotIndex);
+      if (held) item.setData(held.typeId);
+      else player.sendMessage({ translate: 'menu.item_empty_hand' });
+    })
+    .divider()
+    .header({ translate: 'menu.steps_header' });
 
   // uma caixa de texto por etapa
   d.steps.forEach((s, i) => {
@@ -726,6 +587,7 @@ interface TeleportDraft {
   location: string;
   dim: number;
   allowBlock: boolean;
+  feedback: boolean;
 }
 
 // draft: valores para reabrir a tela sem perder o que foi digitado
@@ -738,6 +600,7 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
     location: `${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)}`,
     dim: dimIndex(player.dimension.id),
     allowBlock: true,
+    feedback: true,
   };
   const init = draft ?? start;
   const name = new ObservableString(init.name, cw);
@@ -745,6 +608,7 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
   const location = new ObservableString(init.location, cw);
   const dim = new ObservableNumber(init.dim, cw);
   const allowBlock = new ObservableBoolean(init.allowBlock, cw);
+  const feedback = new ObservableBoolean(init.feedback, cw);
   const form = new CustomForm(player, { translate: 'menu.create_teleport' });
 
   const read = (): TeleportDraft => ({
@@ -753,6 +617,7 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
     location: location.getData(),
     dim: dim.getData(),
     allowBlock: allowBlock.getData(),
+    feedback: feedback.getData(),
   });
 
   const save = (v: TeleportDraft): boolean => {
@@ -768,6 +633,7 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
       pos,
       dim: DIM_IDS[v.dim] ?? 'overworld',
       allowBlock: v.allowBlock,
+      feedback: v.feedback,
       category: v.category.trim() || undefined,
     });
     player.sendMessage({ translate: 'menu.saved', with: [finalName] });
@@ -802,6 +668,7 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
     .toggle({ translate: 'menu.allow_block' }, allowBlock, {
       description: { translate: 'menu.allow_block_desc' },
     })
+    .toggle({ translate: 'menu.feedback' }, feedback)
     .spacer()
     .button({ translate: 'menu.save' }, () => {
       if (save(read())) open(form, () => showMain(player));
@@ -898,4 +765,16 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
       return { status: CustomCommandStatus.Success };
     },
   );
+});
+
+// ---------- item associado ----------
+const lastUse = new Map<string, number>();
+
+world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+  const found = findByItem(itemStack.typeId);
+  if (!found) return;
+  // evita repetição enquanto o botão fica pressionado
+  if (system.currentTick - (lastUse.get(source.id) ?? -10) < 10) return;
+  lastUse.set(source.id, system.currentTick);
+  execute(found, [source], source.dimension);
 });
