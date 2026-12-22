@@ -1,1 +1,0 @@
-import "./radom_code"

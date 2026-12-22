@@ -1,4 +1,4 @@
-pack.name=Battle World Retoud
+pack.name=Custom commands
 pack.description=§2This map attempts to recreate the Battle World from Minecraft: Xbox 360 Edition and includes some adaptations.
 
 menu.title=Menu
@@ -24,106 +24,17 @@ menu.deleted=Deleted: %s
 menu.teleported=Teleported to %s
 menu.invalid=Invalid name, command or location.
 menu.error=Error: %s
-## Profile (main)
-bs.title.profile.main=Profile
-bs.button.info.profile=Info
-bs.button.my_friends.profile=My Friends
-bs.button.quest.profile=Quests
-bs.button.how_to_play.profile=How to Play
-bs.button.settings.profile=Settings
-bs.button.chargelogs.profile=Changelogs
-bs.button.faq.profile=FAQ
 
-## Friends
-bs.title.my_friends=My Friends
-bs.body.my_friends=Manage your friends list.
-bs.label.myfriends_empty.myfriends=You have no friends yet.
-bs.button.my_friends.invite=Friend Invites
-bs.button.add_friend.my_friends=Add Friend
-bs.message.player_offline=This player is offline.
+menu.areas=Saved areas
+menu.areas_title=Saved areas
+menu.no_areas=No saved areas yet.
+menu.teleport_here=Teleport
+menu.allow_block=Allow command block
+menu.allow_block_desc=Lets this run without a player (command block). Teleports need a target such as @p.
+menu.block_on=§aCommand block: allowed
+menu.block_off=§cCommand block: not allowed
 
-bs.title.invites.invites=Friend Invites
-bs.label.empyty_invites.invites=You have no pending invites.
-
-bs.title.addfriend.AddFriend=Add Friend
-bs.label.enptyPlayers.Addfriend=No players available.
-bs.message.invite_sent=Friend request sent to %s.
-bs.message.invite_received=%s sent you a friend request.
-
-bs.title.friend.friendOptions=%s
-bs.button.statistics.friendOptions=Statistics
-bs.button.remove.friendOptions=Remove Friend
-
-bs.title.invite=Friend Request
-bs.body.invite_request=%s wants to be your friend.
-bs.button.accept=Accept
-bs.button.decline=Decline
-bs.message.now_friends=You and %s are now friends.
-bs.message.friend_accepted=%s accepted your friend request.
-bs.message.friend_denied=%s declined your friend request.
-bs.message.invite_declined=Friend request declined.
-
-bs.title.remove.friendRemove=Remove Friend
-bs.body.remove.friendRemove=Are you sure you want to remove %s from your friends?
-bs.message.remove.friendRemove=%s removed you from their friends list.
-bs.message.friend_removed=%s was removed from your friends list.
-
-bs.title.friend_statics=Friend Statistics
-bs.body.friend_statics=Statistics for your friend:
-bs.button.back.friend_statics=Back
-bs.label.death_count.friend_statics=§l§4Death Count: §f%s
-bs.label.location.friend_statics=§l§6Location: §f%s
-bs.label.life_count.friend_statics=§l§2Life Count: §f%s
-
-## Changelogs / FAQ / Coming soon
-bs.title.changelogs=§l§7Changelogs
-bs.label.changelogs_history=Add-on update history:
-bs.title.update_003=§5Update 0.0.3
-bs.body.update_003=Waila added to the add-on.
-bs.title.faq=§8FAQ
-bs.body.faq=Hello %s! This add-on is currently under development.
-bs.title.comming=Coming Soon
-bs.body.comming=This feature is not available yet.
-
-## Settings
-bs.title.settings.main=Settings
-bs.body.settings.main=Choose a settings category.
-bs.button.waila.settings.main=Waila
-bs.button.quick_settings.settings.main=Quick Settings
-bs.button.PlayerAdmConfing.SettingsMain=Admin Settings
-
-## Quick settings
-bs.title.quick_settings=Quick Settings
-bs.toggle.waila_show.quick_settings=Show Waila
-bs.toggle.speed_show.quick_settings=Show speed
-bs.toggle.wellcome_show.quick_settings=Show welcome message
-bs.label.definitions.quick_settings=HUD
-bs.toggle.biome_find.quick_settings=Biome discovery message
-bs.toggle.time_hud.quick_settings=Show time
-bs.toggle.dynamic_linght.quick_settings=Dynamic light
-bs.slider.updatefunctions.quick_settings=Update rate
-bs.slider.updatefunctions.descriptions.quick_settings=Regulates the frequency at which functions are executed.
-bs.label.speed_definitions.quick_settings=Speed
-bs.slider.floating-point.quick_settings=Decimal places
-bs.toggle.speed_show_stop.quick_settings=Show speed when stopped
-bs.toggle.stop_score.quick_settings=Show speed on scoreboard
-
-## Admin settings
-bs.title.AdmSettings=Admin Settings
-bs.toggle.gamemodeBlocked.AdmSettings=Lock game mode
-bs.toggle.gamemodeBlocked.descripitions.AdmSettings=Forces the selected game mode for all players. Requires cheats.
-bs.dropdown.selectGamemodeblock.AdmSettings=Locked game mode
-bs.toggle.gamemodeBlockedSurvival.AdmSettings=Lock Survival
-bs.toggle.gamemodeBlockedSurvival.descripitions.AdmSettings=Forces Survival mode. Does not require cheats.
-bs.toggle.gamemodeBlockedConfirm.AdmSettings=Permanent Survival lock
-bs.toggle.gamemodeBlockedConfirm.descripitions.AdmSettings=Locks Survival and prevents turning the lock off.
-bs.title.Confirm=Confirm
-bs.body.confirmLock.Confirm=This will permanently lock the world to Survival. Do you want to continue?
-
-## Common
-bs.button.back=§l§3Back
-bs.button.close=Close
-bs.button.ok=§l§2Ok
-bs.button.faq=§1FAQ
-bs.button.cancel=Cancel
-bs.button.confirm=Confirm
+menu.field_category=Category
+menu.field_category_desc=Optional. Only used to organize the saved areas list.
+menu.no_category=§l§7No category
+menu.category_label=Category: %s

@@ -2,10 +2,10 @@
   "name": "regolith",
   "module": "index.ts",
   "devDependencies": {
-    "@minecraft/server": "^2.13.0-beta.1.26.71-stable",
-    "@minecraft/server-ui": "^2.5.0-beta.1.26.71-stable",
+    "@minecraft/server": "2.14.0-beta.1.27.0-preview.22",
+    "@minecraft/server-ui": "2.6.0-beta.1.27.0-preview.22",
     "@types/bun": "latest",
-    "archiver": "7",
+    "archiver": "7.0.1",
     "esbuild": "latest",
     "ts-morph": "latest",
     "typescript": "latest"

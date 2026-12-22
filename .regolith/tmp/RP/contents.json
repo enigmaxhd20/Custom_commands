@@ -5,9 +5,6 @@
       "path": "biomes_client.json"
     },
     {
-      "path": "blocks.json"
-    },
-    {
       "path": "contents.json"
     },
     {
@@ -36,6 +33,252 @@
     },
     {
       "path": "textures/items/spectate.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/arrow.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_bottom_left.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_bottom_left.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_bottom_middle.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_bottom_middle.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_bottom_right.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_bottom_right.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_center.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_center.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_left_middle.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_left_middle.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_leftmost.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_leftmost.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_middlemost.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_middlemost.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_right_middle.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_right_middle.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_rightmost.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_rightmost.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_top_left.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_top_left.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_top_middle.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_top_middle.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_top_right.json"
+    },
+    {
+      "path": "textures/r4isen1920/waila/border_top_right.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/bubbles.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/a.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/b.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/c.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/d.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/e.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/f.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/a.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/b.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/aa.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ab.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ac.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ad.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ae.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/af.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ag.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ah.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ai.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/aj.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ak.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/al.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/am.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/an.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ao.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ap.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/aq.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ar.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/as.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/at.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/au.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/av.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/aw.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ax.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/ay.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/entity/zz.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/aa.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/ab.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/ac.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/ad.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/ba.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/bb.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/bc.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/bd.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/ca.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/da.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/ea.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/fa.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/fb.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/fc.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/fd.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/fe.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/ff.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/tile/zz.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/tags/z.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/x.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/y.png"
+    },
+    {
+      "path": "textures/r4isen1920/waila/icons/z.png"
     },
     {
       "path": "textures/textures_list.json"
@@ -93,6 +336,36 @@
     },
     {
       "path": "textures/ui/wither_heart_half.png"
+    },
+    {
+      "path": "ui/_ui_defs.json"
+    },
+    {
+      "path": "ui/hud/biome_find.json"
+    },
+    {
+      "path": "ui/hud/test.json"
+    },
+    {
+      "path": "ui/hud/time_screen.json"
+    },
+    {
+      "path": "ui/hud_screen.json"
+    },
+    {
+      "path": "ui/r4isen1920/main.json"
+    },
+    {
+      "path": "ui/r4isen1920/waila/common.json"
+    },
+    {
+      "path": "ui/r4isen1920/waila/entity.json"
+    },
+    {
+      "path": "ui/r4isen1920/waila/main.json"
+    },
+    {
+      "path": "ui/r4isen1920/waila/tile.json"
     }
   ]
 }

@@ -1,8 +1,4 @@
 import './utils/copiler';
-import './components/copiler';
-import './watchdog/copiler';
-import './commands/copiler';
-import './class/copiler';
 /**
  *
  * @author

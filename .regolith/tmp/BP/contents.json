@@ -2,22 +2,7 @@
   "version": 1,
   "content": [
     {
-      "path": "animation_controllers/player.json"
-    },
-    {
-      "path": "animation_controllers/spectator.json"
-    },
-    {
       "path": "contents.json"
-    },
-    {
-      "path": "entities/helper.json"
-    },
-    {
-      "path": "entities/player.json"
-    },
-    {
-      "path": "items/nothing.json"
     },
     {
       "path": "items/ui/profile.json"

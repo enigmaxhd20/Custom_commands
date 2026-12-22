@@ -3,7 +3,7 @@
   "header": {
     "name": "pack.name",
     "description": "pack.description",
-    "uuid": "438616ca-91a0-4174-adda-92864157d7ef",
+    "uuid": "6c99f05f-0e28-4d34-9bd9-8a5432960246",
     "version": "1.0.0",
     "min_engine_version": "1.26.50",
     "pack_scope": "any",
@@ -20,17 +20,13 @@
   "modules": [
     {
       "type": "resources",
-      "uuid": "80a8cc1b-462d-4594-9701-9a8a4bd093e9",
+      "uuid": "98da4d89-0dbe-46be-8c36-b3e625bb8d2d",
       "version": "1.0.0"
     }
   ],
   "dependencies": [
     {
-      "uuid": "6fafa202-6664-41f2-a550-c0b46bd67cfa",
-      "version": "1.0.0"
-    },
-    {
-      "uuid": "e7184887-6890-4867-8c51-6ca34842b031",
+      "uuid": "00f60122-a00e-4234-9807-e43fd2e26c52",
       "version": "1.0.0"
     }
   ]

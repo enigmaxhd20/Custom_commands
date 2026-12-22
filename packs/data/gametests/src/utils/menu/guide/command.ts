@@ -2,19 +2,22 @@ import {
   system,
   world,
   Player,
+  Dimension,
   CommandPermissionLevel,
   CustomCommandParamType,
   CustomCommandStatus,
+  PlayerPermissionLevel,
 } from '@minecraft/server';
 import {
   CustomForm,
+  ObservableBoolean,
   ObservableNumber,
   ObservableString,
 } from '@minecraft/server-ui';
 
 // ---------- permissão ----------
 const isAdmin = (p: Player) =>
-  p.commandPermissionLevel >= CommandPermissionLevel.GameDirectors;
+  p.playerPermissionLevel === PlayerPermissionLevel.Operator;
 // alternativa por tag: const isAdmin = (p: Player) => p.hasTag('bs_admin');
 
 // ---------- dados ----------
@@ -26,7 +29,11 @@ interface Saved {
   command?: string; // vários comandos separados por ";"
   pos?: { x: number; y: number; z: number };
   dim?: string;
+  allowBlock?: boolean; // padrão: permitido (só false bloqueia)
+  category?: string; // só organização, não altera o comando
 }
+
+const blockAllowed = (c: Saved) => c.allowBlock !== false;
 
 const loadAll = (): Saved[] => {
   try {
@@ -46,30 +53,62 @@ const upsert = (entry: Saved) => {
   saveAll(list);
 };
 
+// nomes sem espaço, para funcionarem como argumento do comando
+const cleanName = (s: string) => s.trim().replace(/\s+/g, '_');
+
+const DIMENSIONS = [
+  { label: 'Overworld', value: 0 },
+  { label: 'Nether', value: 1 },
+  { label: 'The End', value: 2 },
+];
+const DIM_IDS = ['overworld', 'nether', 'the_end'];
+const dimIndex = (id: string) =>
+  Math.max(0, DIM_IDS.indexOf(id.replace('minecraft:', '')));
+
+const coords = (c: Saved) =>
+  c.pos ? `${c.pos.x} ${c.pos.y} ${c.pos.z} (${c.dim ?? 'overworld'})` : '';
+
 const describe = (c: Saved) =>
-  c.kind === 'teleport' && c.pos
-    ? `Teleport: ${c.pos.x} ${c.pos.y} ${c.pos.z} (${c.dim ?? 'overworld'})`
+  c.kind === 'teleport'
+    ? `Teleport: ${coords(c)}`
     : `Commands: ${(c.command ?? '')
         .split(';')
         .map((s) => '/' + s.trim().replace(/^\//, ''))
         .join('  ')}`;
 
+const usage = (c: Saved) => `/bs:run ${c.name} @p`;
+
 // ---------- execução ----------
-function execute(player: Player, c: Saved) {
+// targets: jogadores que recebem o teleporte / executam o comando
+// dim: dimensão usada quando não há alvo (command block)
+function execute(c: Saved, targets: Player[], dim: Dimension): boolean {
   try {
-    if (c.kind === 'teleport' && c.pos) {
-      player.teleport(c.pos, {
-        dimension: world.getDimension(c.dim ?? 'overworld'),
-      });
-      player.sendMessage({ translate: 'menu.teleported', with: [c.name] });
-      return;
+    if (c.kind === 'teleport') {
+      if (!c.pos || !targets.length) return false;
+      const dimension = world.getDimension(c.dim ?? 'overworld');
+      for (const t of targets) {
+        t.teleport(c.pos, { dimension });
+        t.sendMessage({ translate: 'menu.teleported', with: [c.name] });
+      }
+      return true;
     }
-    for (const cmd of (c.command ?? '').split(';')) {
-      const clean = cmd.trim().replace(/^\//, '');
-      if (clean) player.runCommand(clean);
+
+    const cmds = (c.command ?? '')
+      .split(';')
+      .map((s) => s.trim().replace(/^\//, ''))
+      .filter(Boolean);
+
+    for (const cmd of cmds) {
+      if (targets.length) for (const t of targets) t.runCommand(cmd);
+      else dim.runCommand(cmd);
     }
+    return true;
   } catch (e) {
-    player.sendMessage({ translate: 'menu.error', with: [String(e)] });
+    for (const t of targets) {
+      t.sendMessage({ translate: 'menu.error', with: [String(e)] });
+    }
+    console.error('[bs:run]', e);
+    return false;
   }
 }
 
@@ -82,125 +121,194 @@ const parsePos = (text: string) => {
   return { x: n[0], y: n[1], z: n[2] };
 };
 
-const DIMENSIONS = [
-  { label: 'Overworld', value: 0 },
-  { label: 'Nether', value: 1 },
-  { label: 'The End', value: 2 },
-];
-const DIM_IDS = ['overworld', 'nether', 'the_end'];
-const dimIndex = (id: string) =>
-  Math.max(0, DIM_IDS.indexOf(id.replace('minecraft:', '')));
+// fecha o form atual e abre o próximo no tick seguinte
+const open = (form: CustomForm, next: () => void) => {
+  form.close();
+  system.run(next);
+};
 
-// navegação: abre o próximo form no tick seguinte
-const go = (fn: () => void) => system.run(fn);
+const fail = (e: unknown) => console.error('[bs:menu]', e);
 
 // ---------- menu principal ----------
 function showMain(player: Player) {
-  const list = loadAll();
-  let form = new CustomForm(player, { translate: 'menu.title' })
-    .closeButton()
-    .button({ translate: 'menu.list' }, () => go(() => showList(player)))
-    .spacer();
+  const form = new CustomForm(player, { translate: 'menu.title' });
 
-  if (list.length) {
-    form = form.label({ translate: 'menu.quick_run' }).divider();
-    for (const c of list) form = form.button(c.name, () => execute(player, c));
-  } else {
-    form = form.label({ translate: 'menu.empty' });
-  }
+  form
+    .closeButton()
+    .button({ translate: 'menu.areas' }, () =>
+      open(form, () => showAreas(player)),
+    )
+    .button({ translate: 'menu.list' }, () =>
+      open(form, () => showList(player)),
+    );
 
   if (isAdmin(player)) {
-    form = form
+    form
       .spacer()
       .divider()
       .button({ translate: 'menu.create_command' }, () =>
-        go(() => showCreateCommand(player)),
+        open(form, () => showCreateCommand(player)),
       )
       .button({ translate: 'menu.create_teleport' }, () =>
-        go(() => showCreateTeleport(player)),
+        open(form, () => showCreateTeleport(player)),
       );
   }
 
-  form.show().catch((e) => console.error(e));
+  form.show().catch(fail);
 }
 
-// ---------- lista visível ----------
+// ---------- áreas salvas, agrupadas por categoria ----------
+function showAreas(player: Player) {
+  const areas = loadAll().filter((c) => c.kind === 'teleport');
+  const form = new CustomForm(player, { translate: 'menu.areas_title' });
+  form.closeButton();
+
+  if (!areas.length) form.label({ translate: 'menu.no_areas' });
+
+  // agrupa por categoria (vazia = sem categoria, vai por último)
+  const groups = new Map<string, Saved[]>();
+  for (const a of areas) {
+    const key = (a.category ?? '').trim();
+    groups.set(key, [...(groups.get(key) ?? []), a]);
+  }
+  const keys = [...groups.keys()].sort((a, b) => {
+    if (a === '') return 1;
+    if (b === '') return -1;
+    return a.localeCompare(b);
+  });
+
+  for (const key of keys) {
+    if (key) form.label(`§l§e${key}`);
+    else form.label({ translate: 'menu.no_category' });
+    form.divider();
+
+    for (const a of groups.get(key) ?? []) {
+      form
+        .label(`§l${a.name}§r\n§7${coords(a)}\n§8${usage(a)}`)
+        .button({ translate: 'menu.teleport_here' }, () => {
+          form.close();
+          execute(a, [player], player.dimension);
+        })
+        .button({ translate: 'menu.open' }, () =>
+          open(form, () => showDetail(player, a, 'areas')),
+        )
+        .spacer();
+    }
+  }
+
+  form
+    .button({ translate: 'menu.back' }, () =>
+      open(form, () => showMain(player)),
+    )
+    .show()
+    .catch(fail);
+}
+
+// ---------- lista de todos os comandos ----------
 function showList(player: Player) {
   const list = loadAll();
-  let form = new CustomForm(player, {
-    translate: 'menu.list_title',
-  }).closeButton();
+  const form = new CustomForm(player, { translate: 'menu.list_title' });
+  form.closeButton();
 
-  if (!list.length) form = form.label({ translate: 'menu.empty' });
+  if (!list.length) form.label({ translate: 'menu.empty' });
 
   for (const c of list) {
-    form = form
+    form
       .label(`§l${c.name}§r\n§7${describe(c)}`)
-      .button({ translate: 'menu.open' }, () => go(() => showDetail(player, c)))
+      .button({ translate: 'menu.open' }, () =>
+        open(form, () => showDetail(player, c, 'list')),
+      )
       .divider();
   }
 
   form
-    .button({ translate: 'menu.back' }, () => go(() => showMain(player)))
+    .button({ translate: 'menu.back' }, () =>
+      open(form, () => showMain(player)),
+    )
     .show()
-    .catch((e) => console.error(e));
+    .catch(fail);
 }
 
 // ---------- detalhe ----------
-function showDetail(player: Player, c: Saved) {
-  let form = new CustomForm(player, c.name)
+function showDetail(player: Player, c: Saved, from: 'list' | 'areas') {
+  const back = () => (from === 'areas' ? showAreas(player) : showList(player));
+  const form = new CustomForm(player, c.name);
+
+  form
     .closeButton()
     .label(describe(c))
+    .label(`§8${usage(c)}`);
+
+  if (c.category?.trim()) {
+    form.label({ translate: 'menu.category_label', with: [c.category.trim()] });
+  }
+
+  form
+    .label({ translate: blockAllowed(c) ? 'menu.block_on' : 'menu.block_off' })
     .spacer()
-    .button({ translate: 'menu.run' }, () => execute(player, c));
+    .button({ translate: 'menu.run' }, () => {
+      form.close();
+      execute(c, [player], player.dimension);
+    });
 
   if (isAdmin(player)) {
-    form = form.button({ translate: 'menu.delete_one' }, () => {
+    form.button({ translate: 'menu.delete_one' }, () => {
       saveAll(loadAll().filter((s) => s.name !== c.name));
       player.sendMessage({ translate: 'menu.deleted', with: [c.name] });
-      go(() => showList(player));
+      open(form, back);
     });
   }
 
   form
-    .button({ translate: 'menu.back' }, () => go(() => showList(player)))
+    .button({ translate: 'menu.back' }, () => open(form, back))
     .show()
-    .catch((e) => console.error(e));
+    .catch(fail);
 }
 
 // ---------- criar comando ----------
 function showCreateCommand(player: Player) {
   const name = new ObservableString('', { clientWritable: true });
   const cmd = new ObservableString('', { clientWritable: true });
+  const allowBlock = new ObservableBoolean(true, { clientWritable: true });
+  const form = new CustomForm(player, { translate: 'menu.create_command' });
 
-  new CustomForm(player, { translate: 'menu.create_command' })
+  form
     .closeButton()
     .textField({ translate: 'menu.field_name' }, name)
     .textField({ translate: 'menu.field_commands' }, cmd, {
       description: { translate: 'menu.field_commands_desc' },
     })
+    .toggle({ translate: 'menu.allow_block' }, allowBlock, {
+      description: { translate: 'menu.allow_block_desc' },
+    })
     .spacer()
     .button({ translate: 'menu.save' }, () => {
-      if (!name.getData().trim() || !cmd.getData().trim()) {
+      const finalName = cleanName(name.getData());
+      if (!finalName || !cmd.getData().trim()) {
         player.sendMessage({ translate: 'menu.invalid' });
         return;
       }
       upsert({
-        name: name.getData().trim(),
+        name: finalName,
         kind: 'command',
         command: cmd.getData().trim(),
+        allowBlock: allowBlock.getData(),
       });
-      player.sendMessage({ translate: 'menu.saved', with: [name.getData()] });
-      go(() => showMain(player));
+      player.sendMessage({ translate: 'menu.saved', with: [finalName] });
+      open(form, () => showMain(player));
     })
+    .button({ translate: 'menu.back' }, () =>
+      open(form, () => showMain(player)),
+    )
     .show()
-    .catch((e) => console.error(e));
+    .catch(fail);
 }
 
 // ---------- criar teleporte ----------
 function showCreateTeleport(player: Player) {
   const { x, y, z } = player.location;
   const name = new ObservableString('', { clientWritable: true });
+  const category = new ObservableString('', { clientWritable: true });
   // campo já preenchido com a posição atual do jogador
   const location = new ObservableString(
     `${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)}`,
@@ -209,35 +317,49 @@ function showCreateTeleport(player: Player) {
   const dim = new ObservableNumber(dimIndex(player.dimension.id), {
     clientWritable: true,
   });
+  const allowBlock = new ObservableBoolean(true, { clientWritable: true });
+  const form = new CustomForm(player, { translate: 'menu.create_teleport' });
 
-  new CustomForm(player, { translate: 'menu.create_teleport' })
+  form
     .closeButton()
     .textField({ translate: 'menu.field_name' }, name)
+    .textField({ translate: 'menu.field_category' }, category, {
+      description: { translate: 'menu.field_category_desc' },
+    })
     .textField({ translate: 'menu.field_location' }, location, {
       description: { translate: 'menu.field_location_desc' },
     })
     .dropdown({ translate: 'menu.field_dimension' }, dim, DIMENSIONS)
+    .toggle({ translate: 'menu.allow_block' }, allowBlock, {
+      description: { translate: 'menu.allow_block_desc' },
+    })
     .spacer()
     .button({ translate: 'menu.save' }, () => {
+      const finalName = cleanName(name.getData());
       const pos = parsePos(location.getData());
-      if (!name.getData().trim() || !pos) {
+      if (!finalName || !pos) {
         player.sendMessage({ translate: 'menu.invalid' });
         return;
       }
       upsert({
-        name: name.getData().trim(),
+        name: finalName,
         kind: 'teleport',
         pos,
         dim: DIM_IDS[dim.getData()] ?? 'overworld',
+        allowBlock: allowBlock.getData(),
+        category: category.getData().trim() || undefined,
       });
-      player.sendMessage({ translate: 'menu.saved', with: [name.getData()] });
-      go(() => showMain(player));
+      player.sendMessage({ translate: 'menu.saved', with: [finalName] });
+      open(form, () => showMain(player));
     })
+    .button({ translate: 'menu.back' }, () =>
+      open(form, () => showMain(player)),
+    )
     .show()
-    .catch((e) => console.error(e));
+    .catch(fail);
 }
 
-// ---------- comandos do chat ----------
+// ---------- comandos do chat / command block ----------
 system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
   customCommandRegistry.registerCommand(
     {
@@ -254,37 +376,64 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
           message: 'Players only.',
         };
       }
-      go(() => showMain(player));
+      // atraso para o chat fechar antes do form abrir
+      system.runTimeout(() => showMain(player), 10);
       return { status: CustomCommandStatus.Success };
     },
   );
 
-  // executa um comando salvo pelo nome: /bs:run casa
+  // /bs:run <nome> [alvo]  — funciona no chat e em command block
   customCommandRegistry.registerCommand(
     {
       name: 'bs:run',
-      description: 'Run a saved command',
+      description: 'Run a saved command or teleport',
       permissionLevel: CommandPermissionLevel.Any,
       cheatsRequired: true,
       mandatoryParameters: [
         { name: 'name', type: CustomCommandParamType.String },
       ],
+      optionalParameters: [
+        { name: 'target', type: CustomCommandParamType.PlayerSelector },
+      ],
     },
-    (origin, name: string) => {
-      const player = origin.sourceEntity;
-      if (!(player instanceof Player)) {
-        return {
-          status: CustomCommandStatus.Failure,
-          message: 'Players only.',
-        };
-      }
+    (origin, name: string, target?: Player[]) => {
       const found = loadAll().find(
         (c) => c.name.toLowerCase() === name.toLowerCase(),
       );
       if (!found) {
         return { status: CustomCommandStatus.Failure, message: 'Not found.' };
       }
-      system.run(() => execute(player, found));
+
+      const caller = origin.sourceEntity ?? origin.initiator;
+      const isPlayer = caller instanceof Player;
+
+      // sem jogador (command block, console): só se a entrada permitir
+      if (!isPlayer && !blockAllowed(found)) {
+        return {
+          status: CustomCommandStatus.Failure,
+          message: 'This command is not allowed from command blocks.',
+        };
+      }
+
+      const targets: Player[] = target?.length
+        ? target
+        : isPlayer
+          ? [caller as Player]
+          : [];
+
+      if (found.kind === 'teleport' && !targets.length) {
+        return {
+          status: CustomCommandStatus.Failure,
+          message: 'Specify a target, e.g. /bs:run ' + found.name + ' @p',
+        };
+      }
+
+      const dim: Dimension =
+        origin.sourceBlock?.dimension ??
+        origin.sourceEntity?.dimension ??
+        world.getDimension('overworld');
+
+      system.run(() => execute(found, targets, dim));
       return { status: CustomCommandStatus.Success };
     },
   );
