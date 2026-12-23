@@ -157,3 +157,49 @@ menu.number_ok=§aGiltigt tal.
 menu.number_empty=§cAnge ett tal.
 menu.number_invalid=§c"%1" är ogiltigt: endast siffror.
 menu.number_range=§cAnvänd ett tal från 1 till %1.
+menu.events=H?ndelser
+menu.events_empty=Inga h?ndelser ?nnu.
+menu.create_event=Skapa h?ndelse
+menu.kind_event=h?ndelse
+menu.event_header=H?ndelse
+menu.event_type=N?r detta h?nder
+menu.event_blockBreak=Spelaren f?rst?r ett block
+menu.event_blockPlace=Spelaren placerar ett block
+menu.event_blockInteract=Spelaren anv?nder ett block
+menu.event_entityKill=Spelaren d?dar en varelse
+menu.event_entityHit=Spelaren tr?ffar en varelse
+menu.event_playerDie=Spelaren d?r
+menu.event_itemUse=Spelaren anv?nder ett f?rem?l
+menu.event_join=Spelaren ansluter till v?rlden
+menu.event_respawn=Spelaren ?teruppst?r
+menu.event_dimensionChange=Spelaren byter dimension
+menu.event_enabled=H?ndelsen ?r aktiverad
+menu.event_on=?aAktiverad
+menu.event_off=?cInaktiverad
+menu.event_enable=Aktivera
+menu.event_disable=Inaktivera
+menu.event_target=Block, varelse eller f?rem?l (villkor)
+menu.event_target_desc=T.ex. dirt, grass_block. Tomt = vilket som.
+menu.event_held=F?rem?l i handen (tomt = vilket som)
+menu.event_tag=Spelar-tag (tomt = vilket som)
+menu.event_sneaking=Smygande
+menu.event_chance=Chans (procent)
+menu.event_variables=?7H?ndelse: {block} {target} {bx} {by} {bz}
+menu.any=Vilket som
+menu.yes=Ja
+menu.no=Nej
+menu.info_target=M?l: %1
+menu.info_held=F?rem?l i handen: %1
+menu.info_tag=Tag: %1
+menu.info_dim=Dimension: %1
+menu.info_sneak_yes=Endast n?r du smyger
+menu.info_sneak_no=Endast n?r du inte smyger
+menu.info_chance=Chans: %1 procent
+menu.step_infinite=Upprepa f?r alltid
+menu.step_infinite_desc=Ignorerar antalet upprepningar. Stoppa med /bs:stop name
+menu.stop=Stoppa k?rning
+
+menu.show_saved=Sparade
+menu.create_new=Skapa ny
+menu.event_held_desc=T.ex. !*_pickaxe = allt utom en hacka. Tomt = alla.
+menu.event_tag_desc=T.ex. vip, !banned. Tomt = alla.

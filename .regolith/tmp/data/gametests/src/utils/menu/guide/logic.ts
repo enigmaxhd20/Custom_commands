@@ -19,12 +19,39 @@ export interface Step {
   timeout?: number; // seconds to keep trying until it works (0 = single attempt)
   repeat?: number; // how many times it runs (default 1)
   interval?: number; // seconds between repetitions
+  infinite?: boolean; // repeats until stopped (ignores repeat)
+}
+
+export const EVENT_TYPES = [
+  'blockBreak',
+  'blockPlace',
+  'blockInteract',
+  'entityKill',
+  'entityHit',
+  'playerDie',
+  'itemUse',
+  'join',
+  'respawn',
+  'dimensionChange',
+] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+
+export interface EventConfig {
+  type: EventType;
+  enabled: boolean;
+  target?: string; // block/entity/item ids, comma separated (empty = any)
+  held?: string; // item in the main hand (empty = any)
+  tag?: string; // player tag (empty = any)
+  dim?: string; // e.g. "nether" (empty = any)
+  sneaking?: 'yes' | 'no'; // undefined = either
+  chance?: number; // 1-100 (%)
 }
 
 export interface Saved {
   name: string;
-  kind: 'command' | 'teleport';
-  steps?: Step[]; // commands
+  kind: 'command' | 'teleport' | 'event';
+  event?: EventConfig; // events only
+  steps?: Step[]; // commands and events
   command?: string; // old format: "a; b; c" (migrated in getSteps)
   chain?: boolean; // on: sequential / off: all start together
   pos?: { x: number; y: number; z: number };
@@ -65,6 +92,7 @@ export const getSteps = (c: Saved): Step[] => {
     timeout: s.timeout ?? 0,
     repeat: s.repeat ?? 1,
     interval: s.interval ?? 0,
+    infinite: s.infinite === true,
     // old chains stopped on failure: same as every step being dependent
     dependent: s.dependent ?? (c.chain === true && i > 0),
   }));
@@ -72,13 +100,15 @@ export const getSteps = (c: Saved): Step[] => {
 
 // the list is split into parts: each dynamic property has a size limit
 const CHUNK = 8000;
-const partKey = (i: number) => (i ? `${STORE_KEY}:${i}` : STORE_KEY);
 
-export const loadAll = (): Saved[] => {
+// works for the world and for a player (both have dynamic properties)
+type Store = Pick<Player, 'getDynamicProperty' | 'setDynamicProperty'>;
+
+export const readList = <T>(store: Store, key: string): T[] => {
   try {
     let text = '';
     for (let i = 0; ; i++) {
-      const part = world.getDynamicProperty(partKey(i));
+      const part = store.getDynamicProperty(i ? `${key}:${i}` : key);
       if (typeof part !== 'string') break;
       text += part;
     }
@@ -88,20 +118,43 @@ export const loadAll = (): Saved[] => {
     return [];
   }
 };
-export const saveAll = (list: Saved[]) => {
+
+export const writeList = (store: Store, key: string, list: unknown[]) => {
+  const partKey = (i: number) => (i ? `${key}:${i}` : key);
   const text = JSON.stringify(list);
   const total = Math.ceil(text.length / CHUNK);
   for (let i = 0; i < total; i++) {
-    world.setDynamicProperty(
+    store.setDynamicProperty(
       partKey(i),
       text.slice(i * CHUNK, (i + 1) * CHUNK),
     );
   }
   // removes leftovers from when the list was larger
-  for (let i = total; world.getDynamicProperty(partKey(i)) !== undefined; i++) {
-    world.setDynamicProperty(partKey(i), undefined);
+  for (let i = total; store.getDynamicProperty(partKey(i)) !== undefined; i++) {
+    store.setDynamicProperty(partKey(i), undefined);
   }
 };
+
+export const loadAll = (): Saved[] => readList<Saved>(world, STORE_KEY);
+// events are read on every block break, hit etc., so they are cached
+let events: Saved[] | undefined;
+export const loadEvents = () =>
+  (events ??= loadAll().filter((c) => c.kind === 'event'));
+export const saveAll = (list: Saved[]) => {
+  events = undefined;
+  writeList(world, STORE_KEY, list);
+};
+
+// short labels shown next to each step
+export const stepTags = (s: Step) =>
+  [
+    s.delay ? `+${s.delay}s` : '',
+    s.dependent ? 'dep' : '',
+    s.timeout ? `wait ${s.timeout}s` : '',
+    s.infinite ? '∞' : (s.repeat ?? 1) > 1 ? `x${s.repeat}` : '',
+  ].filter(Boolean);
+
+export const hasInfinite = (c: Saved) => getSteps(c).some((s) => s.infinite);
 
 export const upsert = (entry: Saved) => {
   const list = loadAll().filter(
@@ -109,6 +162,23 @@ export const upsert = (entry: Saved) => {
   );
   list.push(entry);
   saveAll(list);
+};
+
+// ---------- repetitions ----------
+export const MAX_REPEAT = 10000;
+
+// digits only: "E20", "1e3", "2.5" and "-1" are rejected
+export const repeatError = (text: string): RawMessage | undefined => {
+  const value = text.trim();
+  if (!value) return { translate: 'menu.number_empty' };
+  if (!/^\d+$/.test(value)) {
+    return { translate: 'menu.number_invalid', with: [value] };
+  }
+  const n = Number(value);
+  if (n < 1 || n > MAX_REPEAT) {
+    return { translate: 'menu.number_range', with: [String(MAX_REPEAT)] };
+  }
+  return undefined;
 };
 
 // names without spaces, so they work as a command argument
@@ -149,14 +219,7 @@ export const coords = (c: Saved) =>
   c.pos ? `${c.pos.x} ${c.pos.y} ${c.pos.z} (${c.dim ?? 'overworld'})` : '';
 
 const stepText = (s: Step) => {
-  const tags = [
-    s.delay ? `+${s.delay}s` : '',
-    s.dependent ? 'dep' : '',
-    s.timeout ? `wait ${s.timeout}s` : '',
-    (s.repeat ?? 1) > 1 ? `x${s.repeat}` : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const tags = stepTags(s).join(', ');
   return `/${s.cmd}${tags ? ` (${tags})` : ''}`;
 };
 
@@ -280,8 +343,10 @@ const reportError = (
   );
 };
 
-// {player} {x} {y} {z} {dim}
-const fill = (cmd: string, p: Player) => {
+type Vars = Record<string, string>;
+
+// {player} {x} {y} {z} {dim}; events add {block} {target} {bx} {by} {bz}
+const fill = (cmd: string, p: Player, vars: Vars) => {
   const at = p.location;
   const values: Record<string, string> = {
     player: p.name.includes(' ') ? `"${p.name}"` : p.name,
@@ -289,8 +354,10 @@ const fill = (cmd: string, p: Player) => {
     y: String(Math.floor(at.y)),
     z: String(Math.floor(at.z)),
     dim: p.dimension.id.replace('minecraft:', ''),
+    ...vars,
   };
-  return cmd.replace(/\{(player|x|y|z|dim)\}/g, (_, k: string) => values[k]);
+  // unknown names stay as typed
+  return cmd.replace(/\{(\w+)\}/g, (all, k: string) => values[k] ?? all);
 };
 
 interface Result {
@@ -298,9 +365,23 @@ interface Result {
   failed: Player[]; // targets that still need to retry
 }
 
-const tryRun = (cmd: string, targets: Player[], dim: Dimension): Result => {
+const tryRun = (
+  cmd: string,
+  targets: Player[],
+  dim: Dimension,
+  vars: Vars,
+): Result => {
   const failed: Player[] = [];
   try {
+    // handled here so a step can stop another run reliably
+    const stop = /^bs:stop(?:\s+"?([^"]*?)"?)?\s*$/.exec(cmd);
+    if (stop) {
+      const name = stop[1] || undefined;
+      // same rule as the chat command: regular players stop only their own
+      if (!targets.length || targets.some(isAdmin)) stopRuns(name);
+      else targets.forEach((t) => stopRuns(name, t.id));
+      return { failed };
+    }
     if (!targets.length) {
       return dim.runCommand(cmd).successCount > 0
         ? { failed }
@@ -312,7 +393,7 @@ const tryRun = (cmd: string, targets: Player[], dim: Dimension): Result => {
       return { failed, error: { translate: 'menu.no_target' } };
     }
     for (const t of online) {
-      if (t.runCommand(fill(cmd, t)).successCount === 0) failed.push(t);
+      if (t.runCommand(fill(cmd, t, vars)).successCount === 0) failed.push(t);
     }
     return failed.length
       ? { failed, error: { translate: 'menu.no_effect' } }
@@ -351,6 +432,7 @@ function runStep(
   run: Run,
   targets: Player[],
   dim: Dimension,
+  vars: Vars,
   done: (error?: string | RawMessage) => void,
 ) {
   const limit = Math.round((s.timeout ?? 0) * 20);
@@ -359,17 +441,35 @@ function runStep(
 
   let waiting = targets;
 
+  let reported = false; // endless steps report only the first round
+
   const attempt = () => {
     if (run.cancelled) return;
-    const { error, failed } = tryRun(s.cmd, waiting, dim);
-    if (error) {
-      if (system.currentTick - started >= limit) return done(error);
+    // everyone left: an endless run would never end by itself
+    if (s.infinite && targets.length && !targets.some((t) => t.isValid)) {
+      run.cancelled = true;
+      running.delete(run);
+      return;
+    }
+    const { error, failed } = tryRun(s.cmd, waiting, dim, vars);
+    if (run.cancelled) return; // the step stopped its own run
+    if (error && system.currentTick - started < limit) {
       // those who already succeeded don't run it again
       if (failed.length) waiting = failed;
       system.runTimeout(attempt, 5);
       return;
     }
-    if (--left <= 0) return done();
+    if (s.infinite) {
+      // a failed round does not end the loop; the chain moves on once
+      if (!reported) {
+        reported = true;
+        done(error);
+      }
+    } else if (error) {
+      return done(error);
+    } else if (--left <= 0) {
+      return done();
+    }
     const wait = Math.max(1, Math.round((s.interval ?? 0) * 20));
     system.runTimeout(() => {
       started = system.currentTick;
@@ -386,11 +486,18 @@ const runKey = (c: Saved, targets: Player[], dim: Dimension) =>
 // sequences and repetitions take time: they don't restart while running
 const isBusy = (c: Saved, key: string) => {
   const steps = getSteps(c);
-  if (steps.length < 2 && (steps[0]?.repeat ?? 1) < 2) return false;
+  const single = steps.length < 2 && (steps[0]?.repeat ?? 1) < 2;
+  if (single && !hasInfinite(c)) return false;
   return [...running].some((r) => r.key === key);
 };
 
-function runSteps(c: Saved, targets: Player[], dim: Dimension, owner?: string) {
+function runSteps(
+  c: Saved,
+  targets: Player[],
+  dim: Dimension,
+  owner: string | undefined,
+  vars: Vars,
+) {
   const steps = getSteps(c);
   const key = runKey(c, targets, dim);
   const run: Run = { name: c.name, owner, cancelled: false, key };
@@ -405,7 +512,8 @@ function runSteps(c: Saved, targets: Player[], dim: Dimension, owner?: string) {
       reportError(c, targets, i + 1, steps[i].cmd, error);
     }
     if (--pending > 0) return;
-    running.delete(run);
+    // endless runs stay listed until they are stopped
+    if (!steps.some((s) => s.infinite)) running.delete(run);
     if (!failed) notify(c, targets, 'menu.executed');
   };
 
@@ -429,7 +537,7 @@ function runSteps(c: Saved, targets: Player[], dim: Dimension, owner?: string) {
       }
 
       later(() => {
-        runStep(s, run, targets, dim, (error) => {
+        runStep(s, run, targets, dim, vars, (error) => {
           prevOk = !error;
           finish(i, error);
           next(i + 1);
@@ -442,7 +550,10 @@ function runSteps(c: Saved, targets: Player[], dim: Dimension, owner?: string) {
 
   // no chain: all start together, each after its own delay
   steps.forEach((s, i) => {
-    later(() => runStep(s, run, targets, dim, (e) => finish(i, e)), s.delay);
+    later(
+      () => runStep(s, run, targets, dim, vars, (e) => finish(i, e)),
+      s.delay,
+    );
   });
 }
 
@@ -454,6 +565,8 @@ export function execute(
   dim: Dimension,
   owner?: string,
   overlap = false, // allows starting even if already running
+  vars: Vars = {},
+  quiet = false, // no "already running" message (events)
 ): boolean {
   try {
     if (c.kind === 'teleport') {
@@ -474,11 +587,13 @@ export function execute(
     }
 
     if (!getSteps(c).length) return false;
-    if (!overlap && isBusy(c, runKey(c, targets, dim))) {
-      send(targets, { translate: 'menu.already_running', with: [c.name] });
+    // an endless run is never duplicated
+    if ((!overlap || hasInfinite(c)) && isBusy(c, runKey(c, targets, dim))) {
+      if (!quiet)
+        send(targets, { translate: 'menu.already_running', with: [c.name] });
       return false;
     }
-    runSteps(c, targets, dim, owner);
+    runSteps(c, targets, dim, owner, vars);
     return true;
   } catch (e) {
     reportError(c, targets, 0, c.name, String(e));

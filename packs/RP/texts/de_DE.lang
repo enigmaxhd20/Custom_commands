@@ -157,3 +157,49 @@ menu.number_ok=§aGültige Zahl.
 menu.number_empty=§cGib eine Zahl ein.
 menu.number_invalid=§c"%1" ist ungültig: nur Ziffern.
 menu.number_range=§cVerwende eine Zahl von 1 bis %1.
+menu.events=Ereignisse
+menu.events_empty=Noch keine Ereignisse.
+menu.create_event=Ereignis erstellen
+menu.kind_event=Ereignis
+menu.event_header=Ereignis
+menu.event_type=Wenn dies passiert
+menu.event_blockBreak=Spieler zerst?rt einen Block
+menu.event_blockPlace=Spieler platziert einen Block
+menu.event_blockInteract=Spieler interagiert mit einem Block
+menu.event_entityKill=Spieler t?tet eine Entit?t
+menu.event_entityHit=Spieler trifft eine Entit?t
+menu.event_playerDie=Spieler stirbt
+menu.event_itemUse=Spieler benutzt einen Gegenstand
+menu.event_join=Spieler betritt die Welt
+menu.event_respawn=Spieler erscheint wieder
+menu.event_dimensionChange=Spieler wechselt die Dimension
+menu.event_enabled=Ereignis aktiviert
+menu.event_on=?aAktiviert
+menu.event_off=?cDeaktiviert
+menu.event_enable=Aktivieren
+menu.event_disable=Deaktivieren
+menu.event_target=Block, Entit?t oder Gegenstand (Bedingung)
+menu.event_target_desc=Z. B. dirt, grass_block. Leer = beliebig.
+menu.event_held=Gegenstand in der Hand (leer = beliebig)
+menu.event_tag=Spieler-Tag (leer = beliebig)
+menu.event_sneaking=Schleichen
+menu.event_chance=Chance (Prozent)
+menu.event_variables=?7Ereignis: {block} {target} {bx} {by} {bz}
+menu.any=Beliebig
+menu.yes=Ja
+menu.no=Nein
+menu.info_target=Ziel: %1
+menu.info_held=Gegenstand in der Hand: %1
+menu.info_tag=Tag: %1
+menu.info_dim=Dimension: %1
+menu.info_sneak_yes=Nur beim Schleichen
+menu.info_sneak_no=Nur ohne Schleichen
+menu.info_chance=Chance: %1 Prozent
+menu.step_infinite=F?r immer wiederholen
+menu.step_infinite_desc=Ignoriert die Anzahl der Wiederholungen. Mit /bs:stop name stoppen
+menu.stop=Ausf?hrung stoppen
+
+menu.show_saved=Gespeichert
+menu.create_new=Neu erstellen
+menu.event_held_desc=Z. B. !*_pickaxe = alles außer einer Spitzhacke. Leer = alle.
+menu.event_tag_desc=Z. B. vip, !banned. Leer = alle.

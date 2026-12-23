@@ -44,7 +44,13 @@ import {
   splitCommands,
   upsert,
   usage,
+  EVENT_TYPES,
+  EventConfig,
+  EventType,
+  hasInfinite,
+  stepTags,
 } from './logic';
+import './events';
 import examples from './examples.json';
 /**
  * @author Enigmaxhd20
@@ -111,44 +117,71 @@ function categoryButtons(
 }
 
 // ---------- main menu ----------
+type Kind = Saved['kind'];
+
+// operators manage each kind in its own hub; players only see what they can use
 function showMain(player: Player) {
   const form = new CustomForm(player, { translate: 'menu.title' });
-
-  form
-    .closeButton()
-    .button({ translate: 'menu.list' }, () =>
-      open(form, () => showList(player)),
-    )
-    .button({ translate: 'menu.areas' }, () =>
-      open(form, () => showAreas(player)),
-    );
+  form.closeButton();
 
   if (isAdmin(player)) {
     form
-      .spacer()
-      .divider()
-      .button({ translate: 'menu.create_command' }, () => {
-        // an unsaved new command is restored
-        if (drafts.get(player.id)?.original !== undefined) {
-          drafts.delete(player.id);
-        }
-        open(form, () => showBuilder(player));
-      })
-      .button({ translate: 'menu.create_teleport' }, () =>
-        open(form, () => showCreateTeleport(player)),
+      .button({ translate: 'menu.create_command' }, () =>
+        open(form, () => showHub(player, 'command')),
       )
-      .button(
-        {
-          rawtext: [
-            { translate: 'menu.drafts' },
-            { text: ` (${loadDrafts(player).length})` },
-          ],
-        },
-        () => open(form, () => showDrafts(player)),
+      .button({ translate: 'menu.create_teleport' }, () =>
+        open(form, () => showHub(player, 'teleport')),
+      )
+      .button({ translate: 'menu.create_event' }, () =>
+        open(form, () => showHub(player, 'event')),
+      );
+  } else {
+    form
+      .button({ translate: 'menu.list' }, () =>
+        open(form, () => showList(player)),
+      )
+      .button({ translate: 'menu.areas' }, () =>
+        open(form, () => showAreas(player)),
       );
   }
 
   form.show().catch(fail);
+}
+
+// drafts, saved entries and "create new" of one kind
+function showHub(player: Player, kind: Kind) {
+  if (!isAdmin(player)) return showMain(player);
+  const form = new CustomForm(player, { translate: `menu.create_${kind}` });
+  const count = loadDrafts(player).filter((s) => draftKind(s) === kind).length;
+
+  form
+    .closeButton()
+    .button(
+      { rawtext: [{ translate: 'menu.drafts' }, { text: ` (${count})` }] },
+      () => open(form, () => showDrafts(player, kind)),
+    )
+    .button({ translate: 'menu.show_saved' }, () =>
+      open(form, () => {
+        if (kind === 'command') showList(player);
+        else if (kind === 'teleport') showAreas(player);
+        else showEvents(player);
+      }),
+    )
+    .button({ translate: 'menu.create_new' }, () => {
+      // unfinished work is in the drafts list
+      drafts.delete(player.id);
+      if (kind === 'event') drafts.set(player.id, newEventDraft());
+      open(form, () => {
+        if (kind === 'teleport') showCreateTeleport(player);
+        else showBuilder(player);
+      });
+    })
+    .divider()
+    .button({ translate: 'menu.back' }, () =>
+      open(form, () => showMain(player)),
+    )
+    .show()
+    .catch(fail);
 }
 
 // ---------- teleports: categories, then the items in each one ----------
@@ -193,7 +226,9 @@ function showAreas(player: Player, category?: string) {
 
   form
     .button({ translate: 'menu.back' }, () =>
-      open(form, () => (inside ? showAreas(player) : showMain(player))),
+      open(form, () =>
+        inside ? showAreas(player) : showHub(player, 'teleport'),
+      ),
     )
     .show()
     .catch(fail);
@@ -226,7 +261,54 @@ function showList(player: Player, category?: string) {
 
   form
     .button({ translate: 'menu.back' }, () =>
-      open(form, () => (inside ? showList(player) : showMain(player))),
+      open(form, () =>
+        inside ? showList(player) : showHub(player, 'command'),
+      ),
+    )
+    .show()
+    .catch(fail);
+}
+
+// ---------- events: separate from the saved commands ----------
+const eventText = (type: EventType): UIRawMessage => ({
+  translate: `menu.event_${type}`,
+});
+
+function showEvents(player: Player) {
+  if (!isAdmin(player)) return;
+  const list = loadAll().filter((c) => c.kind === 'event');
+  const form = new CustomForm(player, { translate: 'menu.events' });
+  form.closeButton().spacer();
+  if (!list.length) form.label({ translate: 'menu.events_empty' });
+
+  for (const c of list) {
+    const on = c.event?.enabled !== false;
+    form
+      .label({
+        rawtext: [
+          { text: `§l${c.name}§r\n` },
+          eventText(c.event?.type ?? 'blockBreak'),
+          { text: ' - ' },
+          { translate: on ? 'menu.event_on' : 'menu.event_off' },
+        ],
+      })
+      .button({ translate: 'menu.open' }, () =>
+        open(form, () => showDetail(player, c, 'events')),
+      )
+      .button(
+        { translate: on ? 'menu.event_disable' : 'menu.event_enable' },
+        () => {
+          if (c.event) upsert({ ...c, event: { ...c.event, enabled: !on } });
+          if (on) stopRuns(c.name); // turning it off also ends its loops
+          open(form, () => showEvents(player));
+        },
+      )
+      .divider();
+  }
+
+  form
+    .button({ translate: 'menu.back' }, () =>
+      open(form, () => showHub(player, 'event')),
     )
     .show()
     .catch(fail);
@@ -253,17 +335,23 @@ function showInfo(form: CustomForm, c: Saved) {
   } else {
     section(form, 'menu.steps_header');
     getSteps(c).forEach((s, i) => {
-      const tags = [
-        s.delay ? `+${s.delay}s` : '',
-        s.dependent ? 'dep' : '',
-        s.timeout ? `wait ${s.timeout}s` : '',
-        (s.repeat ?? 1) > 1 ? `x${s.repeat}` : '',
-      ]
-        .filter(Boolean)
-        .join(' - ');
+      const tags = stepTags(s).join(' - ');
       if (i > 0) form.spacer();
       form.label(`§l${i + 1}.§r /${s.cmd}${tags ? `\n§7- ${tags}` : ''}`);
     });
+  }
+
+  if (c.event) {
+    const e = c.event;
+    section(form, 'menu.event_header');
+    form.label({ rawtext: [{ text: '- ' }, eventText(e.type)] });
+    item(form, e.enabled === false ? 'menu.event_off' : 'menu.event_on');
+    if (e.target) item(form, 'menu.info_target', e.target);
+    if (e.held) item(form, 'menu.info_held', e.held);
+    if (e.tag) item(form, 'menu.info_tag', e.tag);
+    if (e.dim) item(form, 'menu.info_dim', dimName(e.dim));
+    if (e.sneaking) item(form, `menu.info_sneak_${e.sneaking}`);
+    item(form, 'menu.info_chance', String(e.chance ?? 100));
   }
 
   section(form, 'menu.info_usage');
@@ -273,21 +361,27 @@ function showInfo(form: CustomForm, c: Saved) {
   section(form, 'menu.info_settings');
   const category = c.category?.trim();
   if (category) item(form, 'menu.category_label', category);
-  item(form, c.everyone ? 'menu.access_all' : 'menu.access_admin');
-  item(form, blockAllowed(c) ? 'menu.block_on' : 'menu.block_off');
+  if (c.kind !== 'event') {
+    item(form, c.everyone ? 'menu.access_all' : 'menu.access_admin');
+    item(form, blockAllowed(c) ? 'menu.block_on' : 'menu.block_off');
+  }
   item(form, c.feedback === false ? 'menu.feedback_off' : 'menu.feedback_on');
-  if (c.kind === 'command') {
+  if (c.kind !== 'teleport') {
     item(form, c.chain ? 'menu.chain_on' : 'menu.chain_off');
   }
   if (c.cooldown) item(form, 'menu.info_cooldown', String(c.cooldown));
   form.divider();
 }
 
-function showDetail(player: Player, c: Saved, from: 'list' | 'areas') {
+type From = 'list' | 'areas' | 'events';
+
+function showDetail(player: Player, c: Saved, from: From) {
   const back = () =>
-    from === 'areas'
-      ? showAreas(player, categoryKey(c))
-      : showList(player, categoryKey(c));
+    from === 'events'
+      ? showEvents(player)
+      : from === 'areas'
+        ? showAreas(player, categoryKey(c))
+        : showList(player, categoryKey(c));
   const form = new CustomForm(player, c.name);
 
   form.closeButton().spacer();
@@ -298,8 +392,16 @@ function showDetail(player: Player, c: Saved, from: 'list' | 'areas') {
     trigger(c, player, [player], player.dimension);
   });
 
+  if (hasInfinite(c)) {
+    form.button({ translate: 'menu.stop' }, () => {
+      // regular players stop only what they started
+      stopRuns(c.name, isAdmin(player) ? undefined : player.id);
+      open(form, () => showDetail(player, c, from));
+    });
+  }
+
   if (isAdmin(player)) {
-    if (c.kind === 'command') {
+    if (c.kind !== 'teleport') {
       form.button({ translate: 'menu.edit' }, () => {
         if (drafts.get(player.id)?.original !== c.name) {
           drafts.set(player.id, newDraft(c));
@@ -345,6 +447,7 @@ function deleteEntry(player: Player, name: string) {
     player.sendMessage(`§c[delete] ${name}: ${String(e)}`);
     return;
   }
+  stopRuns(name);
   // pending drafts of a deleted entry are dropped
   if (drafts.get(player.id)?.original === name) drafts.delete(player.id);
   saveDrafts(
@@ -355,7 +458,7 @@ function deleteEntry(player: Player, name: string) {
 }
 
 // deleting asks for confirmation; cancel returns to the details
-function confirmDelete(player: Player, c: Saved, from: 'list' | 'areas') {
+function confirmDelete(player: Player, c: Saved, from: From) {
   system.runTimeout(() => {
     const form = new CustomForm(player, { translate: 'menu.delete_one' });
     const back = () => showDetail(player, c, from);
@@ -366,7 +469,8 @@ function confirmDelete(player: Player, c: Saved, from: 'list' | 'areas') {
         // runs on the next tick, outside the button callback
         open(form, () => {
           deleteEntry(player, c.name);
-          if (from === 'areas') showAreas(player, categoryKey(c));
+          if (from === 'events') showEvents(player);
+          else if (from === 'areas') showAreas(player, categoryKey(c));
           else showList(player, categoryKey(c));
         }),
       )
@@ -389,6 +493,7 @@ interface Draft {
   everyone: boolean;
   cooldown: number;
   steps: Step[];
+  event?: EventConfig; // set when editing an event
   original?: string; // name before editing
   initial: string; // state when opened, to know if anything changed
   draftId?: string; // set once it is in the drafts list
@@ -438,13 +543,16 @@ function keepCommandDraft(p: Player, d: Draft) {
   drafts.delete(p.id);
 }
 
+const draftKind = (s: StoredDraft): Kind => {
+  if (s.kind === 'teleport') return 'teleport';
+  return s.data.event ? 'event' : 'command';
+};
+
 const draftLabel = (s: StoredDraft): UIRawMessage => ({
   rawtext: [
     s.data.name.trim()
       ? { text: s.data.name.trim() }
       : { translate: 'menu.draft_unnamed' },
-    { text: ' - ' },
-    { translate: `menu.kind_${s.kind}` },
   ],
 });
 
@@ -460,8 +568,8 @@ function openDraft(player: Player, s: StoredDraft) {
   showBuilder(player);
 }
 
-function showDrafts(player: Player) {
-  const list = loadDrafts(player);
+function showDrafts(player: Player, kind: Kind) {
+  const list = loadDrafts(player).filter((s) => draftKind(s) === kind);
   const form = new CustomForm(player, { translate: 'menu.drafts' });
   form.closeButton().spacer();
   if (!list.length) form.label({ translate: 'menu.drafts_empty' });
@@ -473,13 +581,13 @@ function showDrafts(player: Player) {
       )
       .button({ translate: 'menu.draft_delete' }, () => {
         removeDraft(player, s.id);
-        open(form, () => showDrafts(player));
+        open(form, () => showDrafts(player, kind));
       })
       .divider();
   }
   form
     .button({ translate: 'menu.back' }, () =>
-      open(form, () => showMain(player)),
+      open(form, () => showHub(player, kind)),
     )
     .show()
     .catch(fail);
@@ -522,6 +630,7 @@ const draftState = (d: Draft) =>
     d.everyone,
     d.cooldown,
     filledSteps(d),
+    d.event,
   ]);
 
 // no argument: new command, already with one empty box
@@ -539,12 +648,21 @@ function newDraft(c?: Saved): Draft {
     itemRepeat: c?.itemRepeat === true,
     everyone: c?.everyone === true,
     cooldown: c?.cooldown ?? 0,
+    event: c?.event ? { ...c.event } : undefined,
     steps: steps.length
       ? steps.map((s) => ({ ...s, cmd: escapeCommand(s.cmd) }))
       : [emptyStep()],
     original: c?.name,
     initial: '',
   };
+  d.initial = draftState(d);
+  return d;
+}
+
+function newEventDraft(): Draft {
+  const d = newDraft();
+  d.event = { type: 'blockBreak', enabled: true, chance: 100 };
+  d.feedback = false; // a notice on every event would flood the chat
   d.initial = draftState(d);
   return d;
 }
@@ -727,7 +845,7 @@ function saveDraft(player: Player, d: Draft): boolean {
     player.sendMessage({ translate: 'menu.need_step' });
     return false;
   }
-  const item = normalizeItem(d.item);
+  const item = d.event ? '' : normalizeItem(d.item);
   if (item) {
     if (!itemExists(item)) {
       player.sendMessage({ translate: 'menu.item_invalid', with: [item] });
@@ -741,9 +859,12 @@ function saveDraft(player: Player, d: Draft): boolean {
     }
   }
   if (d.original) saveAll(loadAll().filter((c) => c.name !== d.original));
+  // the old loops would keep running the previous steps
+  if (d.original) stopRuns(d.original);
   upsert({
     name: finalName,
-    kind: 'command',
+    kind: d.event ? 'event' : 'command',
+    event: d.event,
     steps,
     chain: d.chain,
     allowBlock: d.allowBlock,
@@ -788,8 +909,41 @@ function showBuilder(player: Player) {
   const cooldown = new ObservableNumber(d.cooldown, cw);
   const boxes = d.steps.map((s) => new ObservableString(s.cmd, cw));
 
+  // event fields (unused for plain commands)
+  const ev = d.event;
+  const dimensions = ['', ...listDimensions(player.dimension.id)];
+  if (ev?.dim && !dimensions.includes(ev.dim)) dimensions.push(ev.dim);
+  const sneakOptions = ['', 'yes', 'no'] as const;
+  const type = new ObservableNumber(
+    Math.max(0, EVENT_TYPES.indexOf(ev?.type ?? 'blockBreak')),
+    cw,
+  );
+  const enabled = new ObservableBoolean(ev?.enabled !== false, cw);
+  const target = new ObservableString(ev?.target ?? '', cw);
+  const held = new ObservableString(ev?.held ?? '', cw);
+  const tag = new ObservableString(ev?.tag ?? '', cw);
+  const evDim = new ObservableNumber(
+    Math.max(0, dimensions.indexOf(ev?.dim ?? '')),
+    cw,
+  );
+  const sneaking = new ObservableNumber(
+    Math.max(0, sneakOptions.indexOf(ev?.sneaking ?? '')),
+    cw,
+  );
+  const chance = new ObservableNumber(ev?.chance ?? 100, cw);
+
   // stores the fields in the draft before leaving this screen
   const sync = () => {
+    if (ev) {
+      ev.type = EVENT_TYPES[type.getData()] ?? 'blockBreak';
+      ev.enabled = enabled.getData();
+      ev.target = target.getData().trim() || undefined;
+      ev.held = held.getData().trim() || undefined;
+      ev.tag = tag.getData().trim() || undefined;
+      ev.dim = dimensions[evDim.getData()] || undefined;
+      ev.sneaking = sneakOptions[sneaking.getData()] || undefined;
+      ev.chance = chance.getData();
+    }
     d.name = name.getData();
     d.category = category.getData();
     d.chain = chain.getData();
@@ -818,23 +972,78 @@ function showBuilder(player: Player) {
   name.subscribe(refresh); // runs after liveName's own listener
   refresh();
 
-  const form = new CustomForm(player, { translate: 'menu.create_command' });
+  const form = new CustomForm(player, {
+    translate: ev ? 'menu.create_event' : 'menu.create_command',
+  });
   form
     .closeButton()
     .spacer()
     .textField({ translate: 'menu.field_name' }, name)
-    .label(check.status)
-    .textField({ translate: 'menu.field_category' }, category, {
-      description: { translate: 'menu.field_category_desc' },
-    })
+    .label(check.status);
+
+  if (ev) {
+    form
+      .dropdown(
+        { translate: 'menu.event_type' },
+        type,
+        EVENT_TYPES.map((t, value) => ({ label: eventText(t), value })),
+      )
+      .toggle({ translate: 'menu.event_enabled' }, enabled)
+      .textField({ translate: 'menu.event_target' }, target, {
+        description: { translate: 'menu.event_target_desc' },
+      })
+      .textField({ translate: 'menu.event_held' }, held, {
+        description: { translate: 'menu.event_held_desc' },
+      })
+      .textField({ translate: 'menu.event_tag' }, tag, {
+        description: { translate: 'menu.event_tag_desc' },
+      })
+      .dropdown(
+        { translate: 'menu.field_dimension' },
+        evDim,
+        dimensions.map((id, value) => ({
+          label: id ? dimName(id) : { translate: 'menu.any' },
+          value,
+        })),
+      )
+      .dropdown(
+        { translate: 'menu.event_sneaking' },
+        sneaking,
+        sneakOptions.map((o, value) => ({
+          label: { translate: o ? `menu.${o}` : 'menu.any' },
+          value,
+        })),
+      )
+      .slider({ translate: 'menu.event_chance' }, chance, 1, 100, { step: 1 });
+  } else {
+    form
+      .textField({ translate: 'menu.field_category' }, category, {
+        description: { translate: 'menu.field_category_desc' },
+      })
+      .toggle({ translate: 'menu.allow_players' }, everyone, {
+        description: { translate: 'menu.allow_players_desc' },
+      })
+      .toggle({ translate: 'menu.allow_block' }, allow, {
+        description: { translate: 'menu.allow_block_desc' },
+      })
+      .textField({ translate: 'menu.item' }, item, {
+        description: { translate: 'menu.item_desc' },
+      })
+      .button({ translate: 'menu.item_from_hand' }, () => {
+        const held = player
+          .getComponent('minecraft:inventory')
+          ?.container.getItem(player.selectedSlotIndex);
+        if (held) item.setData(held.typeId);
+        else player.sendMessage({ translate: 'menu.item_empty_hand' });
+      })
+      .toggle({ translate: 'menu.item_repeat' }, itemRepeat, {
+        description: { translate: 'menu.item_repeat_desc' },
+      });
+  }
+
+  form
     .toggle({ translate: 'menu.field_chain' }, chain, {
       description: { translate: 'menu.field_chain_desc' },
-    })
-    .toggle({ translate: 'menu.allow_players' }, everyone, {
-      description: { translate: 'menu.allow_players_desc' },
-    })
-    .toggle({ translate: 'menu.allow_block' }, allow, {
-      description: { translate: 'menu.allow_block_desc' },
     })
     .toggle({ translate: 'menu.feedback' }, feedback, {
       description: { translate: 'menu.feedback_desc' },
@@ -845,36 +1054,17 @@ function showBuilder(player: Player) {
     .textField({ translate: 'menu.error_message' }, errorMessage, {
       description: { translate: 'menu.error_message_desc' },
     })
-    .textField({ translate: 'menu.item' }, item, {
-      description: { translate: 'menu.item_desc' },
-    })
-    .button({ translate: 'menu.item_from_hand' }, () => {
-      const held = player
-        .getComponent('minecraft:inventory')
-        ?.container.getItem(player.selectedSlotIndex);
-      if (held) item.setData(held.typeId);
-      else player.sendMessage({ translate: 'menu.item_empty_hand' });
-    })
-    .toggle({ translate: 'menu.item_repeat' }, itemRepeat, {
-      description: { translate: 'menu.item_repeat_desc' },
-    })
     .slider({ translate: 'menu.cooldown_field' }, cooldown, 0, 300, {
       step: 1,
     })
     .divider()
     .header({ translate: 'menu.steps_header' })
     .label({ translate: 'menu.variables' });
+  if (ev) form.label({ translate: 'menu.event_variables' });
 
   // one text box per step
   d.steps.forEach((s, i) => {
-    const tags = [
-      s.delay ? `+${s.delay}s` : '',
-      s.dependent ? 'dep' : '',
-      s.timeout ? `wait ${s.timeout}s` : '',
-      (s.repeat ?? 1) > 1 ? `x${s.repeat}` : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    const tags = stepTags(s).join(' · ');
 
     form.textField(
       { translate: 'menu.step_box', with: [String(i + 1)] },
@@ -909,7 +1099,7 @@ function showBuilder(player: Player) {
       () => {
         sync();
         open(form, () => {
-          if (saveDraft(player, d)) showMain(player);
+          if (saveDraft(player, d)) leaveEditor(player, d);
           else system.runTimeout(() => showBuilder(player), 5);
         });
       },
@@ -920,7 +1110,7 @@ function showBuilder(player: Player) {
       open(form, () => {
         keepCommandDraft(player, d);
         player.sendMessage({ translate: 'menu.draft_kept' });
-        showMain(player);
+        leaveEditor(player, d);
       });
     })
     .button({ translate: 'menu.back' }, () => {
@@ -930,10 +1120,10 @@ function showBuilder(player: Player) {
         if (draftState(d) === d.initial) {
           drafts.delete(player.id);
           removeDraft(player, d.draftId);
-          showMain(player);
+          leaveEditor(player, d);
           return;
         }
-        askExitDraft(player, d, () => showMain(player));
+        askExitDraft(player, d, () => leaveEditor(player, d));
       });
     });
 
@@ -942,6 +1132,10 @@ function showBuilder(player: Player) {
     closeDraft(player);
   });
 }
+
+// menu to return to after leaving the editor
+const leaveEditor = (player: Player, d: Draft) =>
+  showHub(player, d.event ? 'event' : 'command');
 
 // delay, timeout, dependency and order of a step
 function showStepOptions(player: Player, index: number) {
@@ -964,6 +1158,7 @@ function showStepOptions(player: Player, index: number) {
   repeat.subscribe(checkRepeat);
   checkRepeat(repeat.getData());
   const interval = new ObservableNumber(cur.interval ?? 0, cw);
+  const infinite = new ObservableBoolean(cur.infinite === true, cw);
 
   const sync = () => {
     cur.delay = delay.getData();
@@ -972,6 +1167,7 @@ function showStepOptions(player: Player, index: number) {
     // an invalid number keeps the last valid one
     if (!repeatError(repeat.getData())) cur.repeat = Number(repeat.getData());
     cur.interval = interval.getData();
+    cur.infinite = infinite.getData();
   };
 
   const form = new CustomForm(player, {
@@ -1001,6 +1197,9 @@ function showStepOptions(player: Player, index: number) {
     })
     .textField({ translate: 'menu.step_repeat' }, repeat)
     .label(repeatStatus)
+    .toggle({ translate: 'menu.step_infinite' }, infinite, {
+      description: { translate: 'menu.step_infinite_desc' },
+    })
     .slider({ translate: 'menu.step_interval' }, interval, 0, 60, {
       step: 0.5,
     });
@@ -1138,7 +1337,9 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
     translate: init.original ? 'menu.edit' : 'menu.create_teleport',
   });
   const leave = () =>
-    init.original ? showAreas(player, init.category.trim()) : showMain(player);
+    init.original
+      ? showAreas(player, init.category.trim())
+      : showHub(player, 'teleport');
 
   const read = (): TeleportDraft => ({
     name: name.getData(),
@@ -1249,7 +1450,7 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
       open(form, () => {
         storeDraft(player, { kind: 'teleport', data: v });
         player.sendMessage({ translate: 'menu.draft_kept' });
-        showMain(player);
+        showHub(player, 'teleport');
       });
     })
     .button({ translate: 'menu.back' }, () => {

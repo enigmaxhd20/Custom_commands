@@ -157,3 +157,49 @@ menu.number_ok=§aGeldig getal.
 menu.number_empty=§cVoer een getal in.
 menu.number_invalid=§c"%1" is ongeldig: alleen cijfers.
 menu.number_range=§cGebruik een getal van 1 tot %1.
+menu.events=Gebeurtenissen
+menu.events_empty=Nog geen gebeurtenissen.
+menu.create_event=Gebeurtenis maken
+menu.kind_event=gebeurtenis
+menu.event_header=Gebeurtenis
+menu.event_type=Wanneer dit gebeurt
+menu.event_blockBreak=Speler breekt een blok
+menu.event_blockPlace=Speler plaatst een blok
+menu.event_blockInteract=Speler gebruikt een blok
+menu.event_entityKill=Speler doodt een entiteit
+menu.event_entityHit=Speler raakt een entiteit
+menu.event_playerDie=Speler sterft
+menu.event_itemUse=Speler gebruikt een voorwerp
+menu.event_join=Speler betreedt de wereld
+menu.event_respawn=Speler respawnt
+menu.event_dimensionChange=Speler verandert van dimensie
+menu.event_enabled=Gebeurtenis ingeschakeld
+menu.event_on=?aIngeschakeld
+menu.event_off=?cUitgeschakeld
+menu.event_enable=Inschakelen
+menu.event_disable=Uitschakelen
+menu.event_target=Blok, entiteit of voorwerp (voorwaarde)
+menu.event_target_desc=Bijv. dirt, grass_block. Leeg = elke.
+menu.event_held=Voorwerp in de hand (leeg = elk)
+menu.event_tag=Spelertag (leeg = elke)
+menu.event_sneaking=Sluipen
+menu.event_chance=Kans (procent)
+menu.event_variables=?7Gebeurtenis: {block} {target} {bx} {by} {bz}
+menu.any=Elke
+menu.yes=Ja
+menu.no=Nee
+menu.info_target=Doel: %1
+menu.info_held=Voorwerp in de hand: %1
+menu.info_tag=Tag: %1
+menu.info_dim=Dimensie: %1
+menu.info_sneak_yes=Alleen tijdens het sluipen
+menu.info_sneak_no=Alleen wanneer niet geslopen wordt
+menu.info_chance=Kans: %1 procent
+menu.step_infinite=Voor altijd herhalen
+menu.step_infinite_desc=Negeert het aantal herhalingen. Stop met /bs:stop name
+menu.stop=Uitvoering stoppen
+
+menu.show_saved=Opgeslagen
+menu.create_new=Nieuw maken
+menu.event_held_desc=Bijv. !*_pickaxe = alles behalve een houweel. Leeg = alles.
+menu.event_tag_desc=Bijv. vip, !banned. Leeg = alles.

@@ -157,3 +157,49 @@ menu.number_ok=§aGeçerli sayı.
 menu.number_empty=§cBir sayı girin.
 menu.number_invalid=§c"%1" geçersiz: yalnızca rakamlar.
 menu.number_range=§c1 ile %1 arasında bir sayı kullanın.
+menu.events=Etkinlikler
+menu.events_empty=Hen?z etkinlik yok.
+menu.create_event=Etkinlik olu?tur
+menu.kind_event=etkinlik
+menu.event_header=Etkinlik
+menu.event_type=Bu oldu?unda
+menu.event_blockBreak=Oyuncu bir blok k?rar
+menu.event_blockPlace=Oyuncu bir blok koyar
+menu.event_blockInteract=Oyuncu bir blokla etkile?ime girer
+menu.event_entityKill=Oyuncu bir varl?k ?ld?r?r
+menu.event_entityHit=Oyuncu bir varl??a vurur
+menu.event_playerDie=Oyuncu ?l?r
+menu.event_itemUse=Oyuncu bir e?ya kullan?r
+menu.event_join=Oyuncu d?nyaya kat?l?r
+menu.event_respawn=Oyuncu yeniden do?ar
+menu.event_dimensionChange=Oyuncu boyut de?i?tirir
+menu.event_enabled=Etkinlik etkin
+menu.event_on=?aEtkin
+menu.event_off=?cDevre d???
+menu.event_enable=Etkinle?tir
+menu.event_disable=Devre d??? b?rak
+menu.event_target=Blok, varl?k veya e?ya (ko?ul)
+menu.event_target_desc=?rn. dirt, grass_block. Bo? = herhangi biri.
+menu.event_held=Eldeki e?ya (bo? = herhangi biri)
+menu.event_tag=Oyuncu etiketi (bo? = herhangi biri)
+menu.event_sneaking=E?iliyor
+menu.event_chance=?ans (y?zde)
+menu.event_variables=?7Etkinlik: {block} {target} {bx} {by} {bz}
+menu.any=Herhangi biri
+menu.yes=Evet
+menu.no=Hay?r
+menu.info_target=Hedef: %1
+menu.info_held=Eldeki e?ya: %1
+menu.info_tag=Etiket: %1
+menu.info_dim=Boyut: %1
+menu.info_sneak_yes=Yaln?zca e?ilirken
+menu.info_sneak_no=Yaln?zca e?ilmezken
+menu.info_chance=?ans: %1 y?zde
+menu.step_infinite=Sonsuza kadar tekrarla
+menu.step_infinite_desc=Tekrar say?s?n? yok sayar. /bs:stop name ile durdur
+menu.stop=?al??may? durdur
+
+menu.show_saved=Kaydedilenler
+menu.create_new=Yeni oluştur
+menu.event_held_desc=Örn. !*_pickaxe = kazma dışındaki her şey. Boş = herhangi biri.
+menu.event_tag_desc=Örn. vip, !banned. Boş = herhangi biri.

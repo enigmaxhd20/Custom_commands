@@ -157,3 +157,49 @@ menu.number_ok=§aGyldigt tal.
 menu.number_empty=§cIndtast et tal.
 menu.number_invalid=§c"%1" er ugyldig: kun tal.
 menu.number_range=§cBrug et tal fra 1 til %1.
+menu.events=Begivenheder
+menu.events_empty=Ingen begivenheder endnu.
+menu.create_event=Opret begivenhed
+menu.kind_event=begivenhed
+menu.event_header=Begivenhed
+menu.event_type=N?r dette sker
+menu.event_blockBreak=Spilleren ?del?gger en blok
+menu.event_blockPlace=Spilleren placerer en blok
+menu.event_blockInteract=Spilleren bruger en blok
+menu.event_entityKill=Spilleren dr?ber en enhed
+menu.event_entityHit=Spilleren rammer en enhed
+menu.event_playerDie=Spilleren d?r
+menu.event_itemUse=Spilleren bruger en genstand
+menu.event_join=Spilleren deltager i verdenen
+menu.event_respawn=Spilleren genopst?r
+menu.event_dimensionChange=Spilleren skifter dimension
+menu.event_enabled=Begivenheden er aktiveret
+menu.event_on=?aAktiveret
+menu.event_off=?cDeaktiveret
+menu.event_enable=Aktiv?r
+menu.event_disable=Deaktiv?r
+menu.event_target=Blok, enhed eller genstand (betingelse)
+menu.event_target_desc=F.eks. dirt, grass_block. Tom = enhver.
+menu.event_held=Genstand i h?nden (tom = enhver)
+menu.event_tag=Spillertag (tom = enhver)
+menu.event_sneaking=Sniger sig
+menu.event_chance=Chance (procent)
+menu.event_variables=?7Begivenhed: {block} {target} {bx} {by} {bz}
+menu.any=Enhver
+menu.yes=Ja
+menu.no=Nej
+menu.info_target=M?l: %1
+menu.info_held=Genstand i h?nden: %1
+menu.info_tag=Tag: %1
+menu.info_dim=Dimension: %1
+menu.info_sneak_yes=Kun ved snigning
+menu.info_sneak_no=Kun uden snigning
+menu.info_chance=Chance: %1 procent
+menu.step_infinite=Gentag for evigt
+menu.step_infinite_desc=Ignorerer gentagelsesantallet. Stop med /bs:stop name
+menu.stop=Stop k?rsel
+
+menu.show_saved=Gemte
+menu.create_new=Opret ny
+menu.event_held_desc=F.eks. !*_pickaxe = alt undtagen en hakke. Tom = alle.
+menu.event_tag_desc=F.eks. vip, !banned. Tom = alle.

@@ -157,3 +157,49 @@ menu.number_ok=§aKelvollinen numero.
 menu.number_empty=§cSyötä numero.
 menu.number_invalid=§c"%1" ei kelpaa: vain numerot.
 menu.number_range=§cKäytä numeroa välillä 1–%1.
+menu.events=Tapahtumat
+menu.events_empty=Ei tapahtumia viel?.
+menu.create_event=Luo tapahtuma
+menu.kind_event=tapahtuma
+menu.event_header=Tapahtuma
+menu.event_type=Kun t?m? tapahtuu
+menu.event_blockBreak=Pelaaja rikkoo lohkon
+menu.event_blockPlace=Pelaaja asettaa lohkon
+menu.event_blockInteract=Pelaaja k?ytt?? lohkoa
+menu.event_entityKill=Pelaaja tappaa olennon
+menu.event_entityHit=Pelaaja osuu olentoon
+menu.event_playerDie=Pelaaja kuolee
+menu.event_itemUse=Pelaaja k?ytt?? esineen
+menu.event_join=Pelaaja liittyy maailmaan
+menu.event_respawn=Pelaaja syntyy uudelleen
+menu.event_dimensionChange=Pelaaja vaihtaa ulottuvuutta
+menu.event_enabled=Tapahtuma k?yt?ss?
+menu.event_on=?aK?yt?ss?
+menu.event_off=?cPois k?yt?st?
+menu.event_enable=Ota k?ytt??n
+menu.event_disable=Poista k?yt?st?
+menu.event_target=Lohko, olento tai esine (ehto)
+menu.event_target_desc=Esim. dirt, grass_block. Tyhj? = mik? tahansa.
+menu.event_held=K?dess? oleva esine (tyhj? = mik? tahansa)
+menu.event_tag=Pelaajan tunniste (tyhj? = mik? tahansa)
+menu.event_sneaking=Hiipiv?
+menu.event_chance=Todenn?k?isyys (prosenttia)
+menu.event_variables=?7Tapahtuma: {block} {target} {bx} {by} {bz}
+menu.any=Mik? tahansa
+menu.yes=Kyll?
+menu.no=Ei
+menu.info_target=Kohde: %1
+menu.info_held=K?dess?: %1
+menu.info_tag=Tunniste: %1
+menu.info_dim=Ulottuvuus: %1
+menu.info_sneak_yes=Vain hiipiess?
+menu.info_sneak_no=Vain ilman hiipi?minen
+menu.info_chance=Todenn?k?isyys: %1 prosenttia
+menu.step_infinite=Toista loputtomasti
+menu.step_infinite_desc=Ohittaa toistom??r?n. Lopeta komennolla /bs:stop name
+menu.stop=Pys?yt? suoritus
+
+menu.show_saved=Tallennetut
+menu.create_new=Luo uusi
+menu.event_held_desc=Esim. !*_pickaxe = mikä tahansa muu kuin hakku. Tyhjä = mikä tahansa.
+menu.event_tag_desc=Esim. vip, !banned. Tyhjä = mikä tahansa.

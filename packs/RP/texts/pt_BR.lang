@@ -157,3 +157,49 @@ menu.number_ok=§aNúmero válido.
 menu.number_empty=§cDigite um número.
 menu.number_invalid=§c"%1" é inválido: apenas dígitos.
 menu.number_range=§cUse um número de 1 a %1.
+menu.events=Eventos
+menu.events_empty=Ainda n?o h? eventos.
+menu.create_event=Criar evento
+menu.kind_event=evento
+menu.event_header=Evento
+menu.event_type=Quando isso acontece
+menu.event_blockBreak=O jogador quebra um bloco
+menu.event_blockPlace=O jogador coloca um bloco
+menu.event_blockInteract=O jogador interage com um bloco
+menu.event_entityKill=O jogador mata uma entidade
+menu.event_entityHit=O jogador acerta uma entidade
+menu.event_playerDie=O jogador morre
+menu.event_itemUse=O jogador usa um item
+menu.event_join=O jogador entra no mundo
+menu.event_respawn=O jogador reaparece
+menu.event_dimensionChange=O jogador muda de dimens?o
+menu.event_enabled=Evento ativado
+menu.event_on=?aAtivado
+menu.event_off=?cDesativado
+menu.event_enable=Ativar
+menu.event_disable=Desativar
+menu.event_target=Bloco, entidade ou item (condi??o)
+menu.event_target_desc=Ex.: dirt, grass_block. Vazio = qualquer.
+menu.event_held=Item na m?o (vazio = qualquer)
+menu.event_tag=Tag do jogador (vazio = qualquer)
+menu.event_sneaking=Agachado
+menu.event_chance=Chance (porcentagem)
+menu.event_variables=?7Evento: {block} {target} {bx} {by} {bz}
+menu.any=Qualquer
+menu.yes=Sim
+menu.no=N?o
+menu.info_target=Alvo: %1
+menu.info_held=Item na m?o: %1
+menu.info_tag=Tag: %1
+menu.info_dim=Dimens?o: %1
+menu.info_sneak_yes=Somente agachado
+menu.info_sneak_no=Somente quando n?o estiver agachado
+menu.info_chance=Chance: %1 por cento
+menu.step_infinite=Repetir para sempre
+menu.step_infinite_desc=Ignora a quantidade de repeti??es. Pare com /bs:stop name
+menu.stop=Parar execu??o
+
+menu.show_saved=Salvos
+menu.create_new=Criar novo
+menu.event_held_desc=Ex.: !*_pickaxe = qualquer coisa, exceto uma picareta. Vazio = qualquer.
+menu.event_tag_desc=Ex.: vip, !banned. Vazio = qualquer.

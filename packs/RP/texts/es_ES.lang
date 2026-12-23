@@ -157,3 +157,49 @@ menu.number_ok=§aNúmero válido.
 menu.number_empty=§cIntroduce un número.
 menu.number_invalid=§c"%1" no es válido: solo dígitos.
 menu.number_range=§cUsa un número del 1 al %1.
+menu.events=Eventos
+menu.events_empty=A?n no hay eventos.
+menu.create_event=Crear evento
+menu.kind_event=evento
+menu.event_header=Evento
+menu.event_type=Cuando sucede esto
+menu.event_blockBreak=El jugador rompe un bloque
+menu.event_blockPlace=El jugador coloca un bloque
+menu.event_blockInteract=El jugador interact?a con un bloque
+menu.event_entityKill=El jugador mata a una entidad
+menu.event_entityHit=El jugador golpea a una entidad
+menu.event_playerDie=El jugador muere
+menu.event_itemUse=El jugador usa un objeto
+menu.event_join=El jugador entra al mundo
+menu.event_respawn=El jugador reaparece
+menu.event_dimensionChange=El jugador cambia de dimensi?n
+menu.event_enabled=Evento activado
+menu.event_on=?aActivado
+menu.event_off=?cDesactivado
+menu.event_enable=Activar
+menu.event_disable=Desactivar
+menu.event_target=Bloque, entidad u objeto (condici?n)
+menu.event_target_desc=Ej.: dirt, grass_block. Vac?o = cualquiera.
+menu.event_held=Objeto en la mano (vac?o = cualquiera)
+menu.event_tag=Etiqueta del jugador (vac?a = cualquiera)
+menu.event_sneaking=Agachado
+menu.event_chance=Probabilidad (porcentaje)
+menu.event_variables=?7Evento: {block} {target} {bx} {by} {bz}
+menu.any=Cualquiera
+menu.yes=S?
+menu.no=No
+menu.info_target=Objetivo: %1
+menu.info_held=Objeto en la mano: %1
+menu.info_tag=Etiqueta: %1
+menu.info_dim=Dimensi?n: %1
+menu.info_sneak_yes=Solo al estar agachado
+menu.info_sneak_no=Solo al no estar agachado
+menu.info_chance=Probabilidad: %1 por ciento
+menu.step_infinite=Repetir indefinidamente
+menu.step_infinite_desc=Ignora el n?mero de repeticiones. Det?n con /bs:stop name
+menu.stop=Detener ejecuci?n
+
+menu.show_saved=Guardados
+menu.create_new=Crear nuevo
+menu.event_held_desc=Ej.: !*_pickaxe = cualquier cosa excepto un pico. Vacío = cualquiera.
+menu.event_tag_desc=Ej.: vip, !banned. Vacío = cualquiera.

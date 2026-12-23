@@ -157,3 +157,49 @@ menu.number_ok=§aNombre valide.
 menu.number_empty=§cSaisissez un nombre.
 menu.number_invalid=§c"%1" est invalide : chiffres uniquement.
 menu.number_range=§cUtilisez un nombre entre 1 et %1.
+menu.events=?v?nements
+menu.events_empty=Aucun ?v?nement pour l'instant.
+menu.create_event=Cr?er un ?v?nement
+menu.kind_event=?v?nement
+menu.event_header=?v?nement
+menu.event_type=Quand cela se produit
+menu.event_blockBreak=Le joueur casse un bloc
+menu.event_blockPlace=Le joueur place un bloc
+menu.event_blockInteract=Le joueur interagit avec un bloc
+menu.event_entityKill=Le joueur tue une entit?
+menu.event_entityHit=Le joueur frappe une entit?
+menu.event_playerDie=Le joueur meurt
+menu.event_itemUse=Le joueur utilise un objet
+menu.event_join=Le joueur rejoint le monde
+menu.event_respawn=Le joueur r?appara?t
+menu.event_dimensionChange=Le joueur change de dimension
+menu.event_enabled=?v?nement activ?
+menu.event_on=?aActiv?
+menu.event_off=?cD?sactiv?
+menu.event_enable=Activer
+menu.event_disable=D?sactiver
+menu.event_target=Bloc, entit? ou objet (condition)
+menu.event_target_desc=Ex. : dirt, grass_block. Vide = tout.
+menu.event_held=Objet en main (vide = tout)
+menu.event_tag=Tag du joueur (vide = tout)
+menu.event_sneaking=Accroupi
+menu.event_chance=Chance (pourcentage)
+menu.event_variables=?7?v?nement : {block} {target} {bx} {by} {bz}
+menu.any=Tout
+menu.yes=Oui
+menu.no=Non
+menu.info_target=Cible : %1
+menu.info_held=Objet en main : %1
+menu.info_tag=Tag : %1
+menu.info_dim=Dimension : %1
+menu.info_sneak_yes=Seulement en ?tant accroupi
+menu.info_sneak_no=Seulement sans ?tre accroupi
+menu.info_chance=Chance : %1 pour cent
+menu.step_infinite=R?p?ter ind?finiment
+menu.step_infinite_desc=Ignore le nombre de r?p?titions. Arr?tez avec /bs:stop name
+menu.stop=Arr?ter l'ex?cution
+
+menu.show_saved=Enregistrés
+menu.create_new=Créer nouveau
+menu.event_held_desc=Ex. : !*_pickaxe = tout sauf une pioche. Vide = tout.
+menu.event_tag_desc=Ex. : vip, !banned. Vide = tout.

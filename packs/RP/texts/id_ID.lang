@@ -157,3 +157,49 @@ menu.number_ok=§aAngka valid.
 menu.number_empty=§cMasukkan angka.
 menu.number_invalid=§c"%1" tidak valid: hanya angka.
 menu.number_range=§cGunakan angka dari 1 sampai %1.
+menu.events=Acara
+menu.events_empty=Belum ada acara.
+menu.create_event=Buat acara
+menu.kind_event=acara
+menu.event_header=Acara
+menu.event_type=Saat ini terjadi
+menu.event_blockBreak=Pemain menghancurkan blok
+menu.event_blockPlace=Pemain menempatkan blok
+menu.event_blockInteract=Pemain berinteraksi dengan blok
+menu.event_entityKill=Pemain membunuh entitas
+menu.event_entityHit=Pemain memukul entitas
+menu.event_playerDie=Pemain mati
+menu.event_itemUse=Pemain menggunakan benda
+menu.event_join=Pemain bergabung ke dunia
+menu.event_respawn=Pemain muncul kembali
+menu.event_dimensionChange=Pemain berpindah dimensi
+menu.event_enabled=Acara aktif
+menu.event_on=?aAktif
+menu.event_off=?cNonaktif
+menu.event_enable=Aktifkan
+menu.event_disable=Nonaktifkan
+menu.event_target=Blok, entitas, atau benda (syarat)
+menu.event_target_desc=Contoh: dirt, grass_block. Kosong = apa saja.
+menu.event_held=Benda di tangan (kosong = apa saja)
+menu.event_tag=Tag pemain (kosong = apa saja)
+menu.event_sneaking=Menyelinap
+menu.event_chance=Peluang (persen)
+menu.event_variables=?7Acara: {block} {target} {bx} {by} {bz}
+menu.any=Apa saja
+menu.yes=Ya
+menu.no=Tidak
+menu.info_target=Target: %1
+menu.info_held=Benda di tangan: %1
+menu.info_tag=Tag: %1
+menu.info_dim=Dimensi: %1
+menu.info_sneak_yes=Hanya saat menyelinap
+menu.info_sneak_no=Hanya saat tidak menyelinap
+menu.info_chance=Peluang: %1 persen
+menu.step_infinite=Ulangi selamanya
+menu.step_infinite_desc=Mengabaikan jumlah pengulangan. Hentikan dengan /bs:stop name
+menu.stop=Hentikan eksekusi
+
+menu.show_saved=Tersimpan
+menu.create_new=Buat baru
+menu.event_held_desc=Cth. !*_pickaxe = apa pun selain beliung. Kosong = apa pun.
+menu.event_tag_desc=Cth. vip, !banned. Kosong = apa pun.

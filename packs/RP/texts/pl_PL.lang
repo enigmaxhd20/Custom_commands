@@ -157,3 +157,49 @@ menu.number_ok=§aPoprawna liczba.
 menu.number_empty=§cWpisz liczbę.
 menu.number_invalid=§c"%1" jest nieprawidłowa: tylko cyfry.
 menu.number_range=§cUżyj liczby od 1 do %1.
+menu.events=Zdarzenia
+menu.events_empty=Brak zdarze?.
+menu.create_event=Utw?rz zdarzenie
+menu.kind_event=zdarzenie
+menu.event_header=Zdarzenie
+menu.event_type=Gdy wyst?pi to zdarzenie
+menu.event_blockBreak=Gracz niszczy blok
+menu.event_blockPlace=Gracz stawia blok
+menu.event_blockInteract=Gracz u?ywa bloku
+menu.event_entityKill=Gracz zabija byt
+menu.event_entityHit=Gracz uderza byt
+menu.event_playerDie=Gracz umiera
+menu.event_itemUse=Gracz u?ywa przedmiotu
+menu.event_join=Gracz do??cza do ?wiata
+menu.event_respawn=Gracz si? odradza
+menu.event_dimensionChange=Gracz zmienia wymiar
+menu.event_enabled=Zdarzenie w??czone
+menu.event_on=?aW??czone
+menu.event_off=?cWy??czone
+menu.event_enable=W??cz
+menu.event_disable=Wy??cz
+menu.event_target=Blok, byt lub przedmiot (warunek)
+menu.event_target_desc=Np. dirt, grass_block. Puste = dowolny.
+menu.event_held=Przedmiot w r?ce (puste = dowolny)
+menu.event_tag=Tag gracza (puste = dowolny)
+menu.event_sneaking=Kucanie
+menu.event_chance=Szansa (procent)
+menu.event_variables=?7Zdarzenie: {block} {target} {bx} {by} {bz}
+menu.any=Dowolny
+menu.yes=Tak
+menu.no=Nie
+menu.info_target=Cel: %1
+menu.info_held=Przedmiot w r?ce: %1
+menu.info_tag=Tag: %1
+menu.info_dim=Wymiar: %1
+menu.info_sneak_yes=Tylko podczas kucania
+menu.info_sneak_no=Tylko bez kucania
+menu.info_chance=Szansa: %1 procent
+menu.step_infinite=Powtarzaj w niesko?czono??
+menu.step_infinite_desc=Ignoruje liczb? powt?rze?. Zatrzymaj poleceniem /bs:stop name
+menu.stop=Zatrzymaj wykonywanie
+
+menu.show_saved=Zapisane
+menu.create_new=Utwórz nowy
+menu.event_held_desc=Np. !*_pickaxe = wszystko oprócz kilofa. Puste = dowolne.
+menu.event_tag_desc=Np. vip, !banned. Puste = dowolne.

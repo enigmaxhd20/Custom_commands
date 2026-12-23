@@ -156,3 +156,49 @@ menu.number_ok=§aValid number.
 menu.number_empty=§cType a number.
 menu.number_invalid=§c"%1" is invalid: digits only.
 menu.number_range=§cUse a number from 1 to %1.
+
+menu.events=Events
+menu.events_empty=No events yet.
+menu.create_event=Create event
+menu.kind_event=event
+menu.event_header=Event
+menu.event_type=When this happens
+menu.event_blockBreak=Player breaks a block
+menu.event_blockPlace=Player places a block
+menu.event_blockInteract=Player interacts with a block
+menu.event_entityKill=Player kills an entity
+menu.event_entityHit=Player hits an entity
+menu.event_playerDie=Player dies
+menu.event_itemUse=Player uses an item
+menu.event_join=Player joins the world
+menu.event_respawn=Player respawns
+menu.event_dimensionChange=Player changes dimension
+menu.event_enabled=Event enabled
+menu.event_on=§aEnabled
+menu.event_off=§cDisabled
+menu.event_enable=Enable
+menu.event_disable=Disable
+menu.event_target=Block, entity or item (condition)
+menu.event_target_desc=E.g. dirt, grass_block. Empty = any.
+menu.event_held=Item in hand (empty = any)
+menu.event_tag=Player tag (empty = any)
+menu.event_sneaking=Sneaking
+menu.event_chance=Chance (percent)
+menu.event_variables=§7Event: {block} {target} {bx} {by} {bz}
+menu.any=Any
+menu.yes=Yes
+menu.no=No
+menu.info_target=Target: %1
+menu.info_held=Item in hand: %1
+menu.info_tag=Tag: %1
+menu.info_dim=Dimension: %1
+menu.info_sneak_yes=Only while sneaking
+menu.info_sneak_no=Only while not sneaking
+menu.info_chance=Chance: %1 percent
+menu.step_infinite=Repeat forever
+menu.step_infinite_desc=Ignores the repeat count. Stop with /bs:stop name
+menu.stop=Stop running
+menu.show_saved=Saved
+menu.create_new=Create new
+menu.event_held_desc=E.g. !*_pickaxe = anything but a pickaxe. Empty = any.
+menu.event_tag_desc=E.g. vip, !banned. Empty = any.

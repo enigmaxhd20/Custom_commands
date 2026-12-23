@@ -26,10 +26,79 @@
       "path": "structures/gametests/test_5x5.mcstructure"
     },
     {
+      "path": "texts/ar_SA.lang"
+    },
+    {
+      "path": "texts/bg_BG.lang"
+    },
+    {
+      "path": "texts/cs_CZ.lang"
+    },
+    {
+      "path": "texts/da_DK.lang"
+    },
+    {
+      "path": "texts/de_DE.lang"
+    },
+    {
+      "path": "texts/el_GR.lang"
+    },
+    {
       "path": "texts/en_US.lang"
     },
     {
+      "path": "texts/es_ES.lang"
+    },
+    {
+      "path": "texts/fi_FI.lang"
+    },
+    {
+      "path": "texts/fr_FR.lang"
+    },
+    {
+      "path": "texts/id_ID.lang"
+    },
+    {
+      "path": "texts/it_IT.lang"
+    },
+    {
+      "path": "texts/ja_JP.lang"
+    },
+    {
+      "path": "texts/ko_KR.lang"
+    },
+    {
       "path": "texts/languages.json"
+    },
+    {
+      "path": "texts/nl_NL.lang"
+    },
+    {
+      "path": "texts/pl_PL.lang"
+    },
+    {
+      "path": "texts/pt_BR.lang"
+    },
+    {
+      "path": "texts/ru_RU.lang"
+    },
+    {
+      "path": "texts/sv_SE.lang"
+    },
+    {
+      "path": "texts/th_TH.lang"
+    },
+    {
+      "path": "texts/tr_TR.lang"
+    },
+    {
+      "path": "texts/uk_UA.lang"
+    },
+    {
+      "path": "texts/zh_CN.lang"
+    },
+    {
+      "path": "texts/zh_TW.lang"
     }
   ]
 }

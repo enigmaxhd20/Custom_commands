@@ -157,3 +157,49 @@ menu.number_ok=§aPlatné číslo.
 menu.number_empty=§cZadejte číslo.
 menu.number_invalid=§c"%1" je neplatné: pouze číslice.
 menu.number_range=§cPoužijte číslo od 1 do %1.
+menu.events=Ud?losti
+menu.events_empty=Zat?m ??dn? ud?losti.
+menu.create_event=Vytvo?it ud?lost
+menu.kind_event=ud?lost
+menu.event_header=Ud?lost
+menu.event_type=Kdy? se stane
+menu.event_blockBreak=Hr?? rozbije blok
+menu.event_blockPlace=Hr?? polo?? blok
+menu.event_blockInteract=Hr?? interaguje s blokem
+menu.event_entityKill=Hr?? zabije entitu
+menu.event_entityHit=Hr?? zas?hne entitu
+menu.event_playerDie=Hr?? zem?e
+menu.event_itemUse=Hr?? pou?ije p?edm?t
+menu.event_join=Hr?? se p?ipoj? do sv?ta
+menu.event_respawn=Hr?? se znovu objev?
+menu.event_dimensionChange=Hr?? zm?n? dimenzi
+menu.event_enabled=Ud?lost je zapnut?
+menu.event_on=?aZapnuto
+menu.event_off=?cVypnuto
+menu.event_enable=Zapnout
+menu.event_disable=Vypnout
+menu.event_target=Blok, entita nebo p?edm?t (podm?nka)
+menu.event_target_desc=Nap?. dirt, grass_block. Pr?zdn? = cokoli.
+menu.event_held=P?edm?t v ruce (pr?zdn? = cokoli)
+menu.event_tag=Zna?ka hr??e (pr?zdn? = cokoli)
+menu.event_sneaking=P?ikr?en?
+menu.event_chance=?ance (procenta)
+menu.event_variables=?7Ud?lost: {block} {target} {bx} {by} {bz}
+menu.any=Cokoli
+menu.yes=Ano
+menu.no=Ne
+menu.info_target=C?l: %1
+menu.info_held=P?edm?t v ruce: %1
+menu.info_tag=Zna?ka: %1
+menu.info_dim=Dimenze: %1
+menu.info_sneak_yes=Pouze p?i p?ikr?en?
+menu.info_sneak_no=Pouze bez p?ikr?en?
+menu.info_chance=?ance: %1 procent
+menu.step_infinite=Opakovat nav?dy
+menu.step_infinite_desc=Ignoruje po?et opakov?n?. Zastavte pomoc? /bs:stop name
+menu.stop=Zastavit spu?t?n?
+
+menu.show_saved=Uložené
+menu.create_new=Vytvořit nový
+menu.event_held_desc=Např. !*_pickaxe = cokoli kromě krumpáče. Prázdné = cokoli.
+menu.event_tag_desc=Např. vip, !banned. Prázdné = cokoli.
