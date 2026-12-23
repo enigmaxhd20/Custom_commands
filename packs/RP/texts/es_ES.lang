@@ -1,0 +1,145 @@
+pack.name=Comandos personalizados
+pack.description=§2Este addon facilita añadir y copiar comandos complejos o de varias partes.
+menu.list=Ver comandos
+menu.title=Creador de Comads
+menu.list_title=Todos los comandos
+menu.quick_run=Ejecución rápida
+menu.empty=Aún no hay comandos guardados.
+menu.create_command=Crear comando
+menu.create_teleport=Crear teletransporte
+menu.field_name=Nombre
+menu.field_commands=Comandos
+menu.field_commands_desc=Sin "/". Separa varios con ;
+menu.field_location=Ubicación
+menu.field_location_desc=Formato: x y z (rellenado con tu posición)
+menu.field_dimension=Dimensión
+menu.open=Abrir
+menu.run=Ejecutar
+menu.delete_one=Eliminar
+menu.back=Volver
+menu.save=Guardar
+menu.saved=Guardado: %s
+menu.deleted=Eliminado: %s
+menu.teleported=Teletransportado a %s
+menu.invalid=Nombre, comando o ubicación no válidos.
+menu.error=Error: %s
+
+menu.areas=Áreas guardadas
+menu.areas_title=Áreas guardadas
+menu.no_areas=Aún no hay áreas guardadas.
+menu.teleport_here=Teletransportar
+menu.allow_block=Permitir bloque de comandos
+menu.allow_block_desc=Permite ejecutar esto sin un jugador (bloque de comandos). Los teletransportes necesitan un objetivo como @p.
+menu.block_on=§aBloque de comandos: permitido
+menu.block_off=§cBloque de comandos: no permitido
+
+menu.field_category=Categoría
+menu.field_category_desc=Opcional. Solo se usa para organizar la lista de áreas guardadas.
+menu.no_category=§l§7Sin categoría
+menu.category_label=Categoría: %s
+
+menu.field_chain_desc=Activado: los pasos se ejecutan en orden y cada retraso cuenta desde que termina el paso anterior. Desactivado: todos los pasos empiezan a la vez, cada uno tras su propio retraso (los pasos dependientes se ignoran).
+menu.step_timeout=Tiempo de respuesta (segundos)
+menu.step_timeout_desc=Sigue reintentando el comando hasta que funcione. 0 = intentar una vez. Si se acaba el tiempo, el paso cuenta como fallido.
+menu.step_dependent=Depende del paso anterior
+menu.step_dependent_desc=Solo se ejecuta si el paso anterior tuvo éxito; de lo contrario, se omite. Requiere Pasos en cadena activado.
+menu.step_skipped=Paso %s omitido (el paso anterior falló).
+
+menu.edit=Editar
+menu.field_chain=Pasos en cadena
+menu.chain_on=§aCadena: activada (secuencial, se detiene si falla)
+menu.chain_off=§7Cadena: desactivada (pasos independientes)
+menu.steps=Pasos
+menu.steps_empty=Aún no hay pasos. Añade al menos uno.
+menu.add_step=Añadir paso
+menu.edit_step=Editar paso
+menu.step_title=Paso %s
+menu.step_command=Comando
+menu.step_command_desc=Sin "/".
+menu.step_delay=Retraso (segundos)
+menu.step_delay_desc=Cadena activada: esperar tras el paso anterior. Cadena desactivada: esperar desde el inicio.
+menu.move_up=Subir
+menu.move_down=Bajar
+menu.remove_step=Eliminar paso
+menu.need_step=Añade al menos un paso.
+menu.step_failed=El paso %s falló.
+menu.step_failed_chain=El paso %s falló. Se detuvo la cadena.
+
+menu.section_general=§l§eGeneral
+menu.section_steps=§l§ePasos
+menu.section_this_step=§l§eEste paso
+menu.steps_saved=§l§ePasos guardados
+menu.select_step=Seleccionar paso
+menu.edit_selected=Editar paso seleccionado
+
+menu.step_box=Paso %s
+menu.step_options=Opciones del paso %s
+menu.confirm_title=¿Guardar cambios?
+menu.confirm_body=Tienes cambios sin guardar.
+menu.discard=Descartar
+
+menu.steps_header=Pasos
+menu.executed=Comando %s ejecutado.
+menu.feedback=Respuestas
+menu.feedback_desc=Mostrar mensajes de éxito y error
+menu.feedback_on=Respuestas: activadas
+menu.feedback_off=Respuestas: desactivadas
+menu.error_message=Mensaje de error
+menu.error_message_desc=Se envía cuando algo falla
+menu.item=Objeto vinculado
+menu.item_desc=Ej. stick. Vacío = ninguno
+menu.item_from_hand=Usar objeto en mano
+menu.item_empty_hand=Tu mano está vacía.
+menu.item_invalid=Objeto desconocido: %s
+menu.item_used=Este objeto ya está siendo usado por %s.
+menu.item_label=Objeto: %s
+
+menu.success_message=Texto del mensaje
+menu.success_message_desc=Usa {player} para el nombre. Vacío = predeterminado
+menu.step_error=Error en el paso %1: /%2
+menu.no_effect=El comando no tuvo efecto (no se encontró ningún objetivo o nada cambió).
+
+menu.admin_only=Solo operadores
+menu.required_tag=Etiqueta requerida
+menu.required_tag_desc=Vacío = cualquier jugador
+menu.cooldown_field=Tiempo de espera (segundos)
+menu.cooldown=Espera %s segundos.
+menu.no_permission=No tienes permiso.
+menu.name_used=Ya existe una entrada guardada llamada %s.
+menu.variables=Variables: {player} {x} {y} {z} {dim}
+menu.step_repeat=Repeticiones
+menu.step_interval=Intervalo (segundos)
+menu.step_test=Probar paso
+menu.step_duplicate=Duplicar paso
+menu.duplicate=Duplicar comando
+
+menu.lock_on=Solo administradores y bloques de comandos: ACTIVADO
+menu.lock_off=Solo administradores y bloques de comandos: DESACTIVADO
+
+menu.dim_missing=La dimensión %s no está disponible. Comprueba que su addon esté activo.
+menu.allow_players=Permitir jugadores
+menu.allow_players_desc=Desactivado: solo los operadores pueden usarlo
+menu.access_all=Acceso: operadores y jugadores
+menu.access_admin=Acceso: solo operadores
+menu.delete_body=¿Eliminar "%s"? Esto no se puede deshacer.
+menu.no_target=No hay jugadores disponibles.
+menu.name_ok=§aNombre válido
+menu.name_empty=§cEscribe un nombre
+menu.name_spaces=§cSin espacios (usa _)
+menu.name_chars=§cSolo letras, números, _ - .
+menu.name_long=§cMáximo de 32 caracteres
+menu.save_replace=Reemplazar "%s"
+menu.save_new=Guardar como nuevo
+menu.save_new_hint=Para guardar como nuevo, escribe un nombre diferente.
+menu.keep_editing=Seguir editando
+menu.item_not_copied=El objeto permanece en el comando anterior.
+
+menu.already_running=§e"%s" ya se está ejecutando.
+menu.item_repeat=El objeto se ejecuta repetidamente
+menu.item_repeat_desc=Mantén pulsado el botón para repetir, incluso mientras el comando sigue ejecutándose
+
+menu.draft_kept=§7Borrador guardado. Ábrelo de nuevo para continuar.
+menu.info_location=Ubicación
+menu.info_usage=Cómo usar
+menu.info_settings=Opciones
+menu.info_cooldown=Tiempo de reutilización: %ss

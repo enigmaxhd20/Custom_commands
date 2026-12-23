@@ -1,0 +1,145 @@
+pack.name=Özel komutlar
+pack.description=§2Bu eklenti, çok parçalı veya karmaşık komutları eklemeyi ve kopyalamayı kolaylaştırır.
+menu.list=Komutları görüntüle
+menu.title=Comads Oluşturucu
+menu.list_title=Tüm komutlar
+menu.quick_run=Hızlı çalıştır
+menu.empty=Henüz kayıtlı komut yok.
+menu.create_command=Komut oluştur
+menu.create_teleport=Işınlanma oluştur
+menu.field_name=Ad
+menu.field_commands=Komutlar
+menu.field_commands_desc="/" olmadan. Birden fazlasını ; ile ayırın
+menu.field_location=Konum
+menu.field_location_desc=Biçim: x y z (konumunuzla önceden doldurulur)
+menu.field_dimension=Boyut
+menu.open=Aç
+menu.run=Çalıştır
+menu.delete_one=Sil
+menu.back=Geri
+menu.save=Kaydet
+menu.saved=Kaydedildi: %s
+menu.deleted=Silindi: %s
+menu.teleported=%s konumuna ışınlandı
+menu.invalid=Geçersiz ad, komut veya konum.
+menu.error=Hata: %s
+
+menu.areas=Kayıtlı alanlar
+menu.areas_title=Kayıtlı alanlar
+menu.no_areas=Henüz kayıtlı alan yok.
+menu.teleport_here=Işınla
+menu.allow_block=Komut bloğuna izin ver
+menu.allow_block_desc=Bunun oyuncu olmadan (komut bloğu) çalışmasını sağlar. Işınlanmalar @p gibi bir hedef gerektirir.
+menu.block_on=§aKomut bloğu: izin verildi
+menu.block_off=§cKomut bloğu: izin verilmedi
+
+menu.field_category=Kategori
+menu.field_category_desc=İsteğe bağlı. Yalnızca kayıtlı alan listesini düzenlemek için kullanılır.
+menu.no_category=§l§7Kategori yok
+menu.category_label=Kategori: %s
+
+menu.field_chain_desc=Açık: adımlar sırayla çalışır ve her gecikme önceki adımın bitiminden itibaren sayılır. Kapalı: tüm adımlar birlikte başlar, her biri kendi gecikmesinden sonra çalışır (bağımlı adımlar yok sayılır).
+menu.step_timeout=Yanıt süresi (saniye)
+menu.step_timeout_desc=Başarılı olana kadar komutu yeniden dener. 0 = bir kez dene. Süre dolarsa adım başarısız sayılır.
+menu.step_dependent=Önceki adıma bağlı
+menu.step_dependent_desc=Yalnızca önceki adım başarılı olursa çalışır; aksi takdirde atlanır. Zincir adımların açık olmasını gerektirir.
+menu.step_skipped=%s. adım atlandı (önceki adım başarısız oldu).
+
+menu.edit=Düzenle
+menu.field_chain=Adımları zincirle
+menu.chain_on=§aZincir: açık (sıralı, hatada durur)
+menu.chain_off=§7Zincir: kapalı (bağımsız adımlar)
+menu.steps=Adımlar
+menu.steps_empty=Henüz adım yok. En az bir tane ekleyin.
+menu.add_step=Adım ekle
+menu.edit_step=Adımı düzenle
+menu.step_title=Adım %s
+menu.step_command=Komut
+menu.step_command_desc="/" olmadan.
+menu.step_delay=Gecikme (saniye)
+menu.step_delay_desc=Zincir açık: önceki adımdan sonra bekle. Zincir kapalı: baştan itibaren bekle.
+menu.move_up=Yukarı taşı
+menu.move_down=Aşağı taşı
+menu.remove_step=Adımı kaldır
+menu.need_step=En az bir adım ekleyin.
+menu.step_failed=%s. adım başarısız oldu.
+menu.step_failed_chain=%s. adım başarısız oldu. Zincir durduruldu.
+
+menu.section_general=§l§eGenel
+menu.section_steps=§l§eAdımlar
+menu.section_this_step=§l§eBu adım
+menu.steps_saved=§l§eKayıtlı adımlar
+menu.select_step=Adım seç
+menu.edit_selected=Seçili adımı düzenle
+
+menu.step_box=Adım %s
+menu.step_options=Adım %s seçenekleri
+menu.confirm_title=Değişiklikler kaydedilsin mi?
+menu.confirm_body=Kaydedilmemiş değişiklikleriniz var.
+menu.discard=At
+
+menu.steps_header=Adımlar
+menu.executed=%s komutu çalıştırıldı.
+menu.feedback=Geri bildirim
+menu.feedback_desc=Başarı ve hata mesajlarını göster
+menu.feedback_on=Geri bildirim: açık
+menu.feedback_off=Geri bildirim: kapalı
+menu.error_message=Hata mesajı
+menu.error_message_desc=Bir şey başarısız olduğunda gönderilir
+menu.item=Bağlı eşya
+menu.item_desc=Örn. stick. Boş = yok
+menu.item_from_hand=Eldeki eşyayı kullan
+menu.item_empty_hand=Eliniz boş.
+menu.item_invalid=Bilinmeyen eşya: %s
+menu.item_used=Bu eşya zaten %s tarafından kullanılıyor.
+menu.item_label=Eşya: %s
+
+menu.success_message=Mesaj metni
+menu.success_message_desc=Ad için {player} kullanın. Boş = varsayılan
+menu.step_error=%1. adımda hata: /%2
+menu.no_effect=Komutun bir etkisi olmadı (hedef bulunamadı veya hiçbir şey değişmedi).
+
+menu.admin_only=Yalnızca operatörler
+menu.required_tag=Gerekli etiket
+menu.required_tag_desc=Boş = herhangi bir oyuncu
+menu.cooldown_field=Bekleme süresi (saniye)
+menu.cooldown=%s saniye bekleyin.
+menu.no_permission=İzniniz yok.
+menu.name_used=%s adlı kayıtlı bir girdi zaten var.
+menu.variables=Değişkenler: {player} {x} {y} {z} {dim}
+menu.step_repeat=Tekrarlar
+menu.step_interval=Aralık (saniye)
+menu.step_test=Adımı test et
+menu.step_duplicate=Adımı çoğalt
+menu.duplicate=Komutu çoğalt
+
+menu.lock_on=Yalnızca yöneticiler ve komut blokları: AÇIK
+menu.lock_off=Yalnızca yöneticiler ve komut blokları: KAPALI
+
+menu.dim_missing=%s boyutu kullanılamıyor. Eklentisinin etkin olduğunu kontrol edin.
+menu.allow_players=Oyunculara izin ver
+menu.allow_players_desc=Kapalı: yalnızca operatörler kullanabilir
+menu.access_all=Erişim: operatörler ve oyuncular
+menu.access_admin=Erişim: yalnızca operatörler
+menu.delete_body="%s" silinsin mi? Bu işlem geri alınamaz.
+menu.no_target=Kullanılabilir oyuncu yok.
+menu.name_ok=§aGeçerli ad
+menu.name_empty=§cBir ad yazın
+menu.name_spaces=§cBoşluk olamaz (_ kullanın)
+menu.name_chars=§cYalnızca harfler, sayılar, _ - .
+menu.name_long=§cEn fazla 32 karakter
+menu.save_replace="%s" üzerine yaz
+menu.save_new=Yeni olarak kaydet
+menu.save_new_hint=Yeni olarak kaydetmek için farklı bir ad yazın.
+menu.keep_editing=Düzenlemeye devam et
+menu.item_not_copied=Eşya eski komutta kalır.
+
+menu.already_running=§e"%s" zaten çalışıyor.
+menu.item_repeat=Öğe tekrar tekrar çalışır
+menu.item_repeat_desc=Düğmeye basılı tutmak, komut hala çalışırken bile tekrarlatır
+
+menu.draft_kept=§7Taslak saklandı. Devam etmek için tekrar açın.
+menu.info_location=Konum
+menu.info_usage=Nasıl kullanılır
+menu.info_settings=Seçenekler
+menu.info_cooldown=Bekleme süresi: %ss

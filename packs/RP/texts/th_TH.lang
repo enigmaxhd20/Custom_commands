@@ -1,0 +1,145 @@
+pack.name=คำสั่งแบบกำหนดเอง
+pack.description=§2ส่วนเสริมนี้ช่วยให้เพิ่มและคัดลอกคำสั่งหลายส่วนหรือคำสั่งที่ซับซ้อนได้ง่ายขึ้น
+menu.list=ดูคำสั่ง
+menu.title=ตัวสร้าง Comads
+menu.list_title=คำสั่งทั้งหมด
+menu.quick_run=เรียกใช้ด่วน
+menu.empty=ยังไม่มีคำสั่งที่บันทึกไว้
+menu.create_command=สร้างคำสั่ง
+menu.create_teleport=สร้างจุดเทเลพอร์ต
+menu.field_name=ชื่อ
+menu.field_commands=คำสั่ง
+menu.field_commands_desc=ไม่ต้องใส่ "/" คั่นหลายคำสั่งด้วย ;
+menu.field_location=ตำแหน่ง
+menu.field_location_desc=รูปแบบ: x y z (กรอกตำแหน่งปัจจุบันของคุณไว้ล่วงหน้า)
+menu.field_dimension=มิติ
+menu.open=เปิด
+menu.run=เรียกใช้
+menu.delete_one=ลบ
+menu.back=กลับ
+menu.save=บันทึก
+menu.saved=บันทึกแล้ว: %s
+menu.deleted=ลบแล้ว: %s
+menu.teleported=เทเลพอร์ตไปยัง %s แล้ว
+menu.invalid=ชื่อ คำสั่ง หรือตำแหน่งไม่ถูกต้อง
+menu.error=ข้อผิดพลาด: %s
+
+menu.areas=พื้นที่ที่บันทึกไว้
+menu.areas_title=พื้นที่ที่บันทึกไว้
+menu.no_areas=ยังไม่มีพื้นที่ที่บันทึกไว้
+menu.teleport_here=เทเลพอร์ต
+menu.allow_block=อนุญาตบล็อกคำสั่ง
+menu.allow_block_desc=อนุญาตให้ทำงานโดยไม่มีผู้เล่น (บล็อกคำสั่ง) การเทเลพอร์ตต้องระบุเป้าหมายเช่น @p
+menu.block_on=§aบล็อกคำสั่ง: อนุญาต
+menu.block_off=§cบล็อกคำสั่ง: ไม่อนุญาต
+
+menu.field_category=หมวดหมู่
+menu.field_category_desc=ไม่บังคับ ใช้สำหรับจัดระเบียบรายการพื้นที่ที่บันทึกไว้เท่านั้น
+menu.no_category=§l§7ไม่มีหมวดหมู่
+menu.category_label=หมวดหมู่: %s
+
+menu.field_chain_desc=เปิด: ขั้นตอนจะทำงานตามลำดับและนับเวลารอหลังขั้นตอนก่อนหน้าเสร็จสิ้น ปิด: ทุกขั้นตอนเริ่มพร้อมกัน โดยรอตามเวลารอของตัวเอง (ขั้นตอนที่ขึ้นต่อกันจะถูกข้าม)
+menu.step_timeout=เวลาตอบสนอง (วินาที)
+menu.step_timeout_desc=ลองคำสั่งซ้ำจนกว่าจะสำเร็จ 0 = ลองครั้งเดียว หากหมดเวลาจะถือว่าขั้นตอนนี้ล้มเหลว
+menu.step_dependent=ขึ้นอยู่กับขั้นตอนก่อนหน้า
+menu.step_dependent_desc=ทำงานเฉพาะเมื่อขั้นตอนก่อนหน้าสำเร็จ มิฉะนั้นจะถูกข้าม ต้องเปิดใช้งานการเชื่อมขั้นตอน
+menu.step_skipped=ข้ามขั้นตอนที่ %s แล้ว (ขั้นตอนก่อนหน้าล้มเหลว)
+
+menu.edit=แก้ไข
+menu.field_chain=เชื่อมขั้นตอน
+menu.chain_on=§aสายโซ่: เปิด (ตามลำดับ หยุดเมื่อผิดพลาด)
+menu.chain_off=§7สายโซ่: ปิด (ขั้นตอนอิสระ)
+menu.steps=ขั้นตอน
+menu.steps_empty=ยังไม่มีขั้นตอน โปรดเพิ่มอย่างน้อยหนึ่งขั้นตอน
+menu.add_step=เพิ่มขั้นตอน
+menu.edit_step=แก้ไขขั้นตอน
+menu.step_title=ขั้นตอนที่ %s
+menu.step_command=คำสั่ง
+menu.step_command_desc=ไม่ต้องใส่ "/"
+menu.step_delay=เวลารอ (วินาที)
+menu.step_delay_desc=สายโซ่เปิด: รอหลังขั้นตอนก่อนหน้า สายโซ่ปิด: รอตั้งแต่เริ่มต้น
+menu.move_up=เลื่อนขึ้น
+menu.move_down=เลื่อนลง
+menu.remove_step=ลบขั้นตอน
+menu.need_step=โปรดเพิ่มอย่างน้อยหนึ่งขั้นตอน
+menu.step_failed=ขั้นตอนที่ %s ล้มเหลว
+menu.step_failed_chain=ขั้นตอนที่ %s ล้มเหลว สายโซ่หยุดทำงานแล้ว
+
+menu.section_general=§l§eทั่วไป
+menu.section_steps=§l§eขั้นตอน
+menu.section_this_step=§l§eขั้นตอนนี้
+menu.steps_saved=§l§eขั้นตอนที่บันทึกไว้
+menu.select_step=เลือกขั้นตอน
+menu.edit_selected=แก้ไขขั้นตอนที่เลือก
+
+menu.step_box=ขั้นตอนที่ %s
+menu.step_options=ตัวเลือกของขั้นตอนที่ %s
+menu.confirm_title=บันทึกการเปลี่ยนแปลงหรือไม่?
+menu.confirm_body=คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก
+menu.discard=ละทิ้ง
+
+menu.steps_header=ขั้นตอน
+menu.executed=ดำเนินการคำสั่ง %s แล้ว
+menu.feedback=การตอบกลับ
+menu.feedback_desc=แสดงข้อความสำเร็จและข้อผิดพลาด
+menu.feedback_on=การตอบกลับ: เปิด
+menu.feedback_off=การตอบกลับ: ปิด
+menu.error_message=ข้อความแสดงข้อผิดพลาด
+menu.error_message_desc=ส่งเมื่อเกิดความล้มเหลว
+menu.item=ไอเทมที่เชื่อมโยง
+menu.item_desc=เช่น stick ว่าง = ไม่มี
+menu.item_from_hand=ใช้ไอเทมในมือ
+menu.item_empty_hand=มือของคุณว่างเปล่า
+menu.item_invalid=ไม่รู้จักไอเทม: %s
+menu.item_used=ไอเทมนี้ถูกใช้งานโดย %s อยู่แล้ว
+menu.item_label=ไอเทม: %s
+
+menu.success_message=ข้อความแจ้งเตือน
+menu.success_message_desc=ใช้ {player} แทนชื่อ ว่าง = ค่าเริ่มต้น
+menu.step_error=ข้อผิดพลาดในขั้นตอนที่ %1: /%2
+menu.no_effect=คำสั่งไม่มีผล (ไม่พบเป้าหมายหรือไม่มีการเปลี่ยนแปลง)
+
+menu.admin_only=เฉพาะผู้ดูแลระบบ
+menu.required_tag=แท็กที่ต้องมี
+menu.required_tag_desc=ว่าง = ผู้เล่นคนใดก็ได้
+menu.cooldown_field=คูลดาวน์ (วินาที)
+menu.cooldown=กรุณารอ %s วินาที
+menu.no_permission=คุณไม่มีสิทธิ์
+menu.name_used=มีรายการที่บันทึกไว้ชื่อ %s อยู่แล้ว
+menu.variables=ตัวแปร: {player} {x} {y} {z} {dim}
+menu.step_repeat=จำนวนครั้งที่ซ้ำ
+menu.step_interval=ช่วงห่าง (วินาที)
+menu.step_test=ทดสอบขั้นตอน
+menu.step_duplicate=ทำซ้ำขั้นตอน
+menu.duplicate=ทำซ้ำคำสั่ง
+
+menu.lock_on=เฉพาะผู้ดูแลระบบและบล็อกคำสั่ง: เปิด
+menu.lock_off=เฉพาะผู้ดูแลระบบและบล็อกคำสั่ง: ปิด
+
+menu.dim_missing=ไม่พบมิติ %s โปรดตรวจสอบว่าส่วนเสริมของมิตินั้นเปิดใช้งานอยู่หรือไม่
+menu.allow_players=อนุญาตผู้เล่น
+menu.allow_players_desc=ปิด: เฉพาะผู้ดูแลระบบเท่านั้นที่ใช้ได้
+menu.access_all=การเข้าถึง: ผู้ดูแลระบบและผู้เล่น
+menu.access_admin=การเข้าถึง: เฉพาะผู้ดูแลระบบ
+menu.delete_body=ลบ "%s" หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้
+menu.no_target=ไม่มีผู้เล่นที่พร้อมใช้งาน
+menu.name_ok=§aชื่อถูกต้อง
+menu.name_empty=§cกรุณาป้อนชื่อ
+menu.name_spaces=§cห้ามมีช่องว่าง (ใช้ _)
+menu.name_chars=§cใช้ได้เฉพาะตัวอักษร ตัวเลข _ - . เท่านั้น
+menu.name_long=§cสูงสุด 32 ตัวอักษร
+menu.save_replace=แทนที่ "%s"
+menu.save_new=บันทึกเป็นรายการใหม่
+menu.save_new_hint=หากต้องการบันทึกเป็นรายการใหม่ โปรดป้อนชื่ออื่น
+menu.keep_editing=แก้ไขต่อ
+menu.item_not_copied=ไอเทมจะยังคงอยู่ที่คำสั่งเดิม
+
+menu.already_running=§e"%s" กำลังทำงานอยู่แล้ว
+menu.item_repeat=ไอเทมทำงานซ้ำ
+menu.item_repeat_desc=กดปุ่มค้างเพื่อทำซ้ำ แม้ในขณะที่คำสั่งยังทำงานอยู่
+
+menu.draft_kept=§7เก็บแบบร่างไว้แล้ว เปิดอีกครั้งเพื่อดำเนินการต่อ
+menu.info_location=ตำแหน่ง
+menu.info_usage=วิธีใช้
+menu.info_settings=ตัวเลือก
+menu.info_cooldown=คูลดาวน์: %ss

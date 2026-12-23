@@ -1,0 +1,145 @@
+pack.name=أوامر مخصصة
+pack.description=§2تسهّل هذه الإضافة إضافة ونسخ الأوامر متعددة الأجزاء أو المعقدة.
+menu.list=عرض الأوامر
+menu.title=منشئ Comads
+menu.list_title=جميع الأوامر
+menu.quick_run=تشغيل سريع
+menu.empty=لا توجد أوامر محفوظة بعد.
+menu.create_command=إنشاء أمر
+menu.create_teleport=إنشاء انتقال فوري
+menu.field_name=الاسم
+menu.field_commands=الأوامر
+menu.field_commands_desc=بدون "/". افصل بين الأوامر المتعددة بـ ;
+menu.field_location=الموقع
+menu.field_location_desc=الصيغة: x y z (معبأة مسبقًا بموقعك)
+menu.field_dimension=البُعد
+menu.open=فتح
+menu.run=تشغيل
+menu.delete_one=حذف
+menu.back=رجوع
+menu.save=حفظ
+menu.saved=تم الحفظ: %s
+menu.deleted=تم الحذف: %s
+menu.teleported=تم الانتقال إلى %s
+menu.invalid=الاسم أو الأمر أو الموقع غير صالح.
+menu.error=خطأ: %s
+
+menu.areas=المناطق المحفوظة
+menu.areas_title=المناطق المحفوظة
+menu.no_areas=لا توجد مناطق محفوظة بعد.
+menu.teleport_here=انتقال
+menu.allow_block=السماح بكتلة الأوامر
+menu.allow_block_desc=يسمح بتشغيل هذا دون لاعب (كتلة أوامر). تحتاج عمليات الانتقال إلى هدف مثل @p.
+menu.block_on=§aكتلة الأوامر: مسموح
+menu.block_off=§cكتلة الأوامر: غير مسموح
+
+menu.field_category=الفئة
+menu.field_category_desc=اختياري. يُستخدم فقط لتنظيم قائمة المناطق المحفوظة.
+menu.no_category=§l§7بدون فئة
+menu.category_label=الفئة: %s
+
+menu.field_chain_desc=تشغيل: تعمل الخطوات بالترتيب ويبدأ كل تأخير بعد انتهاء الخطوة السابقة. إيقاف: تبدأ جميع الخطوات معًا، كل واحدة بعد تأخيرها الخاص (يتم تجاهل الخطوات المعتمدة).
+menu.step_timeout=وقت الاستجابة (بالثواني)
+menu.step_timeout_desc=يستمر في إعادة محاولة الأمر حتى ينجح. 0 = محاولة واحدة. إذا انتهى الوقت تُعد الخطوة فاشلة.
+menu.step_dependent=يعتمد على الخطوة السابقة
+menu.step_dependent_desc=يعمل فقط إذا نجحت الخطوة السابقة؛ وإلا يتم تخطيه. يتطلب تفعيل ربط الخطوات.
+menu.step_skipped=تم تخطي الخطوة %s (فشلت الخطوة السابقة).
+
+menu.edit=تعديل
+menu.field_chain=ربط الخطوات
+menu.chain_on=§aالسلسلة: تشغيل (متسلسل، يتوقف عند الفشل)
+menu.chain_off=§7السلسلة: إيقاف (خطوات مستقلة)
+menu.steps=الخطوات
+menu.steps_empty=لا توجد خطوات بعد. أضف خطوة واحدة على الأقل.
+menu.add_step=إضافة خطوة
+menu.edit_step=تعديل الخطوة
+menu.step_title=الخطوة %s
+menu.step_command=الأمر
+menu.step_command_desc=بدون "/".
+menu.step_delay=التأخير (بالثواني)
+menu.step_delay_desc=السلسلة مشغّلة: انتظر بعد الخطوة السابقة. السلسلة متوقفة: انتظر من البداية.
+menu.move_up=تحريك لأعلى
+menu.move_down=تحريك لأسفل
+menu.remove_step=إزالة الخطوة
+menu.need_step=أضف خطوة واحدة على الأقل.
+menu.step_failed=فشلت الخطوة %s.
+menu.step_failed_chain=فشلت الخطوة %s. تم إيقاف السلسلة.
+
+menu.section_general=§l§eعام
+menu.section_steps=§l§eالخطوات
+menu.section_this_step=§l§eهذه الخطوة
+menu.steps_saved=§l§eالخطوات المحفوظة
+menu.select_step=اختر خطوة
+menu.edit_selected=تعديل الخطوة المحددة
+
+menu.step_box=الخطوة %s
+menu.step_options=خيارات الخطوة %s
+menu.confirm_title=حفظ التغييرات؟
+menu.confirm_body=لديك تغييرات غير محفوظة.
+menu.discard=تجاهل
+
+menu.steps_header=الخطوات
+menu.executed=تم تنفيذ الأمر %s.
+menu.feedback=التغذية الراجعة
+menu.feedback_desc=إظهار رسائل النجاح والخطأ
+menu.feedback_on=التغذية الراجعة: تشغيل
+menu.feedback_off=التغذية الراجعة: إيقاف
+menu.error_message=رسالة الخطأ
+menu.error_message_desc=تُرسل عند حدوث فشل
+menu.item=عنصر مرتبط
+menu.item_desc=مثال: stick. فارغ = لا شيء
+menu.item_from_hand=استخدام العنصر في اليد
+menu.item_empty_hand=يدك فارغة.
+menu.item_invalid=عنصر غير معروف: %s
+menu.item_used=هذا العنصر مستخدم بالفعل بواسطة %s.
+menu.item_label=العنصر: %s
+
+menu.success_message=نص الرسالة
+menu.success_message_desc=استخدم {player} للاسم. فارغ = افتراضي
+menu.step_error=خطأ في الخطوة %1: /%2
+menu.no_effect=لم يكن للأمر أي تأثير (لم يُعثر على هدف أو لم يتغير شيء).
+
+menu.admin_only=للمشغلين فقط
+menu.required_tag=الوسم المطلوب
+menu.required_tag_desc=فارغ = أي لاعب
+menu.cooldown_field=فترة الانتظار (بالثواني)
+menu.cooldown=انتظر %s ثانية.
+menu.no_permission=ليس لديك إذن.
+menu.name_used=يوجد إدخال محفوظ باسم %s بالفعل.
+menu.variables=المتغيرات: {player} {x} {y} {z} {dim}
+menu.step_repeat=التكرارات
+menu.step_interval=الفاصل الزمني (بالثواني)
+menu.step_test=اختبار الخطوة
+menu.step_duplicate=تكرار الخطوة
+menu.duplicate=تكرار الأمر
+
+menu.lock_on=المشرفون وكتل الأوامر فقط: تشغيل
+menu.lock_off=المشرفون وكتل الأوامر فقط: إيقاف
+
+menu.dim_missing=البُعد %s غير متاح. تحقق من أن إضافته نشطة.
+menu.allow_players=السماح للاعبين
+menu.allow_players_desc=إيقاف: يمكن للمشغلين فقط استخدامه
+menu.access_all=الوصول: المشغلون واللاعبون
+menu.access_admin=الوصول: المشغلون فقط
+menu.delete_body=حذف "%s"؟ لا يمكن التراجع عن هذا الإجراء.
+menu.no_target=لا يوجد لاعب متاح.
+menu.name_ok=§aاسم صالح
+menu.name_empty=§cاكتب اسمًا
+menu.name_spaces=§cبدون مسافات (استخدم _)
+menu.name_chars=§cأحرف وأرقام و _ - . فقط
+menu.name_long=§cالحد الأقصى 32 حرفًا
+menu.save_replace=استبدال "%s"
+menu.save_new=حفظ كجديد
+menu.save_new_hint=للحفظ كجديد، اكتب اسمًا مختلفًا.
+menu.keep_editing=متابعة التعديل
+menu.item_not_copied=يبقى العنصر على الأمر القديم.
+
+menu.already_running=§e"%s" قيد التشغيل بالفعل.
+menu.item_repeat=يتم تشغيل العنصر بشكل متكرر
+menu.item_repeat_desc=يؤدي الضغط المستمر على الزر إلى التكرار، حتى أثناء استمرار تشغيل الأمر
+
+menu.draft_kept=§7تم الاحتفاظ بالمسودة. افتحها مرة أخرى للمتابعة.
+menu.info_location=الموقع
+menu.info_usage=طريقة الاستخدام
+menu.info_settings=الإعدادات
+menu.info_cooldown=وقت الانتظار: %ss

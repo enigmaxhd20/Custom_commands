@@ -1,0 +1,145 @@
+pack.name=Персонализирани команди
+pack.description=§2Тази добавка улеснява добавянето и копирането на многочастни или сложни команди.
+menu.list=Преглед на команди
+menu.title=Създател на Comads
+menu.list_title=Всички команди
+menu.quick_run=Бързо изпълнение
+menu.empty=Все още няма запазени команди.
+menu.create_command=Създай команда
+menu.create_teleport=Създай телепорт
+menu.field_name=Име
+menu.field_commands=Команди
+menu.field_commands_desc=Без "/". Разделяйте няколко с ;
+menu.field_location=Местоположение
+menu.field_location_desc=Формат: x y z (попълнено с вашата позиция)
+menu.field_dimension=Измерение
+menu.open=Отвори
+menu.run=Изпълни
+menu.delete_one=Изтрий
+menu.back=Назад
+menu.save=Запази
+menu.saved=Запазено: %s
+menu.deleted=Изтрито: %s
+menu.teleported=Телепортиран до %s
+menu.invalid=Невалидно име, команда или местоположение.
+menu.error=Грешка: %s
+
+menu.areas=Запазени зони
+menu.areas_title=Запазени зони
+menu.no_areas=Все още няма запазени зони.
+menu.teleport_here=Телепортирай
+menu.allow_block=Позволи команден блок
+menu.allow_block_desc=Позволява изпълнение без играч (команден блок). Телепортите изискват цел като @p.
+menu.block_on=§aКоманден блок: позволен
+menu.block_off=§cКоманден блок: не е позволен
+
+menu.field_category=Категория
+menu.field_category_desc=По избор. Използва се само за организиране на списъка със запазени зони.
+menu.no_category=§l§7Без категория
+menu.category_label=Категория: %s
+
+menu.field_chain_desc=Вкл: стъпките се изпълняват по ред и всяко забавяне се брои след края на предишната стъпка. Изкл: всички стъпки започват едновременно, всяка след собственото си забавяне (зависимите стъпки се пропускат).
+menu.step_timeout=Време за отговор (секунди)
+menu.step_timeout_desc=Продължава да опитва командата, докато успее. 0 = опит веднъж. Ако времето изтече, стъпката се брои за неуспешна.
+menu.step_dependent=Зависи от предишната стъпка
+menu.step_dependent_desc=Изпълнява се само ако предишната стъпка е успешна; иначе се пропуска. Изисква включено свързване на стъпки.
+menu.step_skipped=Стъпка %s пропусната (предишната стъпка се провали).
+
+menu.edit=Редактирай
+menu.field_chain=Свързване на стъпки
+menu.chain_on=§aВерига: вкл (последователна, спира при грешка)
+menu.chain_off=§7Верига: изкл (независими стъпки)
+menu.steps=Стъпки
+menu.steps_empty=Все още няма стъпки. Добавете поне една.
+menu.add_step=Добави стъпка
+menu.edit_step=Редактирай стъпка
+menu.step_title=Стъпка %s
+menu.step_command=Команда
+menu.step_command_desc=Без "/".
+menu.step_delay=Забавяне (секунди)
+menu.step_delay_desc=Верига вкл: изчакване след предишната стъпка. Верига изкл: изчакване от началото.
+menu.move_up=Премести нагоре
+menu.move_down=Премести надолу
+menu.remove_step=Премахни стъпка
+menu.need_step=Добавете поне една стъпка.
+menu.step_failed=Стъпка %s се провали.
+menu.step_failed_chain=Стъпка %s се провали. Веригата беше спряна.
+
+menu.section_general=§l§eОбщи
+menu.section_steps=§l§eСтъпки
+menu.section_this_step=§l§eТази стъпка
+menu.steps_saved=§l§eЗапазени стъпки
+menu.select_step=Избери стъпка
+menu.edit_selected=Редактирай избраната стъпка
+
+menu.step_box=Стъпка %s
+menu.step_options=Опции за стъпка %s
+menu.confirm_title=Запазване на промените?
+menu.confirm_body=Имате незапазени промени.
+menu.discard=Отхвърли
+
+menu.steps_header=Стъпки
+menu.executed=Команда %s е изпълнена.
+menu.feedback=Обратна връзка
+menu.feedback_desc=Показване на съобщения за успех и грешка
+menu.feedback_on=Обратна връзка: вкл
+menu.feedback_off=Обратна връзка: изкл
+menu.error_message=Съобщение за грешка
+menu.error_message_desc=Изпраща се, когато нещо се провали
+menu.item=Свързан предмет
+menu.item_desc=Напр. stick. Празно = няма
+menu.item_from_hand=Използвай предмета в ръката
+menu.item_empty_hand=Ръката ви е празна.
+menu.item_invalid=Непознат предмет: %s
+menu.item_used=Този предмет вече се използва от %s.
+menu.item_label=Предмет: %s
+
+menu.success_message=Текст на съобщението
+menu.success_message_desc=Използвайте {player} за името. Празно = по подразбиране
+menu.step_error=Грешка в стъпка %1: /%2
+menu.no_effect=Командата нямаше ефект (не е намерена цел или нищо не се промени).
+
+menu.admin_only=Само оператори
+menu.required_tag=Задължителен етикет
+menu.required_tag_desc=Празно = всеки играч
+menu.cooldown_field=Време за изчакване (секунди)
+menu.cooldown=Изчакайте %s секунди.
+menu.no_permission=Нямате разрешение.
+menu.name_used=Вече съществува запазен запис с име %s.
+menu.variables=Променливи: {player} {x} {y} {z} {dim}
+menu.step_repeat=Повторения
+menu.step_interval=Интервал (секунди)
+menu.step_test=Тествай стъпка
+menu.step_duplicate=Дублирай стъпка
+menu.duplicate=Дублирай команда
+
+menu.lock_on=Само администратори и командни блокове: ВКЛ
+menu.lock_off=Само администратори и командни блокове: ИЗКЛ
+
+menu.dim_missing=Измерение %s не е налично. Проверете дали неговата добавка е активна.
+menu.allow_players=Позволи играчи
+menu.allow_players_desc=Изкл: само оператори могат да го използват
+menu.access_all=Достъп: оператори и играчи
+menu.access_admin=Достъп: само оператори
+menu.delete_body=Изтриване на "%s"? Това не може да бъде отменено.
+menu.no_target=Няма наличен играч.
+menu.name_ok=§aВалидно име
+menu.name_empty=§cВъведете име
+menu.name_spaces=§cБез интервали (използвайте _)
+menu.name_chars=§cСамо букви, цифри, _ - .
+menu.name_long=§cМаксимум 32 знака
+menu.save_replace=Замени "%s"
+menu.save_new=Запази като ново
+menu.save_new_hint=За да запазите като ново, въведете различно име.
+menu.keep_editing=Продължи редактирането
+menu.item_not_copied=Предметът остава на старата команда.
+
+menu.already_running=§e"%s" вече е стартирано.
+menu.item_repeat=Предметът се изпълнява многократно
+menu.item_repeat_desc=Задържането на бутона повтаря изпълнението, дори докато командата все още се изпълнява
+
+menu.draft_kept=§7Черновата е запазена. Отворете я отново, за да продължите.
+menu.info_location=Местоположение
+menu.info_usage=Как се използва
+menu.info_settings=Настройки
+menu.info_cooldown=Време за изчакване: %ss

@@ -1,0 +1,145 @@
+pack.name=Пользовательские команды
+pack.description=§2Этот аддон упрощает добавление и копирование составных или сложных команд.
+menu.list=Просмотр команд
+menu.title=Создатель Comads
+menu.list_title=Все команды
+menu.quick_run=Быстрый запуск
+menu.empty=Сохранённых команд пока нет.
+menu.create_command=Создать команду
+menu.create_teleport=Создать телепорт
+menu.field_name=Название
+menu.field_commands=Команды
+menu.field_commands_desc=Без «/». Разделяйте несколько через ;
+menu.field_location=Координаты
+menu.field_location_desc=Формат: x y z (заполнено вашей позицией)
+menu.field_dimension=Измерение
+menu.open=Открыть
+menu.run=Выполнить
+menu.delete_one=Удалить
+menu.back=Назад
+menu.save=Сохранить
+menu.saved=Сохранено: %s
+menu.deleted=Удалено: %s
+menu.teleported=Телепортирован в %s
+menu.invalid=Неверное название, команда или координаты.
+menu.error=Ошибка: %s
+
+menu.areas=Сохранённые зоны
+menu.areas_title=Сохранённые зоны
+menu.no_areas=Сохранённых зон пока нет.
+menu.teleport_here=Телепорт
+menu.allow_block=Разрешить командный блок
+menu.allow_block_desc=Позволяет запускать без игрока (командный блок). Для телепортов нужна цель, например @p.
+menu.block_on=§aКомандный блок: разрешён
+menu.block_off=§cКомандный блок: запрещён
+
+menu.field_category=Категория
+menu.field_category_desc=Необязательно. Используется только для сортировки списка сохранённых зон.
+menu.no_category=§l§7Без категории
+menu.category_label=Категория: %s
+
+menu.field_chain_desc=Вкл: шаги выполняются по порядку, и каждая задержка отсчитывается после завершения предыдущего шага. Выкл: все шаги запускаются одновременно, каждый со своей задержкой (зависимые шаги игнорируются).
+menu.step_timeout=Время отклика (секунды)
+menu.step_timeout_desc=Повторяет команду до успешного выполнения. 0 = одна попытка. Если время вышло, шаг считается неудачным.
+menu.step_dependent=Зависит от предыдущего шага
+menu.step_dependent_desc=Выполняется только при успехе предыдущего шага, иначе пропускается. Требуется включённая цепочка шагов.
+menu.step_skipped=Шаг %s пропущен (предыдущий шаг не удался).
+
+menu.edit=Изменить
+menu.field_chain=Цепочка шагов
+menu.chain_on=§aЦепочка: вкл (последовательно, стоп при ошибке)
+menu.chain_off=§7Цепочка: выкл (независимые шаги)
+menu.steps=Шаги
+menu.steps_empty=Шагов пока нет. Добавьте хотя бы один.
+menu.add_step=Добавить шаг
+menu.edit_step=Изменить шаг
+menu.step_title=Шаг %s
+menu.step_command=Команда
+menu.step_command_desc=Без «/».
+menu.step_delay=Задержка (секунды)
+menu.step_delay_desc=Цепочка вкл: ждать после предыдущего шага. Цепочка выкл: ждать с самого начала.
+menu.move_up=Вверх
+menu.move_down=Вниз
+menu.remove_step=Удалить шаг
+menu.need_step=Добавьте хотя бы один шаг.
+menu.step_failed=Шаг %s завершился с ошибкой.
+menu.step_failed_chain=Шаг %s завершился с ошибкой. Цепочка остановлена.
+
+menu.section_general=§l§eОсновное
+menu.section_steps=§l§eШаги
+menu.section_this_step=§l§eЭтот шаг
+menu.steps_saved=§l§eСохранённые шаги
+menu.select_step=Выбрать шаг
+menu.edit_selected=Изменить выбранный шаг
+
+menu.step_box=Шаг %s
+menu.step_options=Настройки шага %s
+menu.confirm_title=Сохранить изменения?
+menu.confirm_body=У вас есть несохранённые изменения.
+menu.discard=Отменить
+
+menu.steps_header=Шаги
+menu.executed=Команда %s выполнена.
+menu.feedback=Отклик
+menu.feedback_desc=Показывать сообщения об успехе и ошибках
+menu.feedback_on=Отклик: вкл
+menu.feedback_off=Отклик: выкл
+menu.error_message=Сообщение об ошибке
+menu.error_message_desc=Отправляется при сбое
+menu.item=Привязанный предмет
+menu.item_desc=Напр. stick. Пусто = нет
+menu.item_from_hand=Взять предмет из руки
+menu.item_empty_hand=Ваша рука пуста.
+menu.item_invalid=Неизвестный предмет: %s
+menu.item_used=Этот предмет уже используется в %s.
+menu.item_label=Предмет: %s
+
+menu.success_message=Текст сообщения
+menu.success_message_desc=Используйте {player} для имени. Пусто = по умолчанию
+menu.step_error=Ошибка на шаге %1: /%2
+menu.no_effect=Команда не дала эффекта (цель не найдена или ничего не изменилось).
+
+menu.admin_only=Только операторы
+menu.required_tag=Требуемый тег
+menu.required_tag_desc=Пусто = любой игрок
+menu.cooldown_field=Перезарядка (секунды)
+menu.cooldown=Подождите %s секунд.
+menu.no_permission=У вас нет прав.
+menu.name_used=Сохранённая запись с именем %s уже существует.
+menu.variables=Переменные: {player} {x} {y} {z} {dim}
+menu.step_repeat=Повторы
+menu.step_interval=Интервал (секунды)
+menu.step_test=Тест шага
+menu.step_duplicate=Дублировать шаг
+menu.duplicate=Дублировать команду
+
+menu.lock_on=Только админы и командные блоки: ВКЛ
+menu.lock_off=Только админы и командные блоки: ВЫКЛ
+
+menu.dim_missing=Измерение %s недоступно. Проверьте, активен ли его аддон.
+menu.allow_players=Разрешить игрокам
+menu.allow_players_desc=Выкл: использовать могут только операторы
+menu.access_all=Доступ: операторы и игроки
+menu.access_admin=Доступ: только операторы
+menu.delete_body=Удалить «%s»? Это действие нельзя отменить.
+menu.no_target=Нет доступных игроков.
+menu.name_ok=§aДопустимое название
+menu.name_empty=§cВведите название
+menu.name_spaces=§cБез пробелов (используйте _)
+menu.name_chars=§cТолько буквы, цифры, _ - .
+menu.name_long=§cМаксимум 32 символа
+menu.save_replace=Заменить «%s»
+menu.save_new=Сохранить как новую
+menu.save_new_hint=Чтобы сохранить как новую, введите другое название.
+menu.keep_editing=Продолжить редактирование
+menu.item_not_copied=Предмет останется на старой команде.
+
+menu.already_running=§e"%s" уже выполняется.
+menu.item_repeat=Предмет выполняется повторно
+menu.item_repeat_desc=Удержание кнопки повторяет действие, даже если команда ещё выполняется
+
+menu.draft_kept=§7Черновик сохранён. Откройте его снова, чтобы продолжить.
+menu.info_location=Местоположение
+menu.info_usage=Как использовать
+menu.info_settings=Параметры
+menu.info_cooldown=Перезарядка: %ss

@@ -1,0 +1,145 @@
+pack.name=Brugerdefinerede kommandoer
+pack.description=§2Denne tilføjelsespakke gør det lettere at tilføje og kopiere kommandoer i flere dele eller komplekse kommandoer.
+menu.list=Vis kommandoer
+menu.title=Comads-skaber
+menu.list_title=Alle kommandoer
+menu.quick_run=Hurtig kørsel
+menu.empty=Ingen gemte kommandoer endnu.
+menu.create_command=Opret kommando
+menu.create_teleport=Opret teleportering
+menu.field_name=Navn
+menu.field_commands=Kommandoer
+menu.field_commands_desc=Uden "/". Adskil flere med ;
+menu.field_location=Placering
+menu.field_location_desc=Format: x y z (forudfyldt med din position)
+menu.field_dimension=Dimension
+menu.open=Åbn
+menu.run=Kør
+menu.delete_one=Slet
+menu.back=Tilbage
+menu.save=Gem
+menu.saved=Gemt: %s
+menu.deleted=Slettet: %s
+menu.teleported=Teleporteret til %s
+menu.invalid=Ugyldigt navn, kommando eller placering.
+menu.error=Fejl: %s
+
+menu.areas=Gemte områder
+menu.areas_title=Gemte områder
+menu.no_areas=Ingen gemte områder endnu.
+menu.teleport_here=Teleporter
+menu.allow_block=Tillad kommandoblok
+menu.allow_block_desc=Gør det muligt at køre uden en spiller (kommandoblok). Teleporteringer kræver et mål som @p.
+menu.block_on=§aKommandoblok: tilladt
+menu.block_off=§cKommandoblok: ikke tilladt
+
+menu.field_category=Kategori
+menu.field_category_desc=Valgfri. Bruges kun til at organisere listen over gemte områder.
+menu.no_category=§l§7Ingen kategori
+menu.category_label=Kategori: %s
+
+menu.field_chain_desc=Til: trin kører i rækkefølge, og hver forsinkelse tælles fra det forrige trin slutter. Fra: alle trin starter på samme tid, hver efter sin egen forsinkelse (afhængige trin ignoreres).
+menu.step_timeout=Svartid (sekunder)
+menu.step_timeout_desc=Bliver ved med at prøve kommandoen igen, indtil den lykkes. 0 = prøv én gang. Hvis tiden løber ud, tæller trinnet som mislykket.
+menu.step_dependent=Afhænger af forrige trin
+menu.step_dependent_desc=Kører kun, hvis det forrige trin lykkedes; ellers springes det over. Kræver Kæd trin slået til.
+menu.step_skipped=Sprang trin %s over (forrige trin mislykkedes).
+
+menu.edit=Rediger
+menu.field_chain=Kæd trin
+menu.chain_on=§aKæde: til (sekventiel, stopper ved fejl)
+menu.chain_off=§7Kæde: fra (uafhængige trin)
+menu.steps=Trin
+menu.steps_empty=Ingen trin endnu. Tilføj mindst ét.
+menu.add_step=Tilføj trin
+menu.edit_step=Rediger trin
+menu.step_title=Trin %s
+menu.step_command=Kommando
+menu.step_command_desc=Uden "/".
+menu.step_delay=Forsinkelse (sekunder)
+menu.step_delay_desc=Kæde til: vent efter forrige trin. Kæde fra: vent fra start.
+menu.move_up=Flyt op
+menu.move_down=Flyt ned
+menu.remove_step=Fjern trin
+menu.need_step=Tilføj mindst ét trin.
+menu.step_failed=Trin %s mislykkedes.
+menu.step_failed_chain=Trin %s mislykkedes. Kæden blev stoppet.
+
+menu.section_general=§l§eGenerelt
+menu.section_steps=§l§eTrin
+menu.section_this_step=§l§eDette trin
+menu.steps_saved=§l§eGemte trin
+menu.select_step=Vælg trin
+menu.edit_selected=Rediger valgt trin
+
+menu.step_box=Trin %s
+menu.step_options=Muligheder for trin %s
+menu.confirm_title=Gem ændringer?
+menu.confirm_body=Du har ikke-gemte ændringer.
+menu.discard=Kassér
+
+menu.steps_header=Trin
+menu.executed=Kommandoen %s blev kørt.
+menu.feedback=Feedback
+menu.feedback_desc=Vis succes- og fejlmeddelelser
+menu.feedback_on=Feedback: til
+menu.feedback_off=Feedback: fra
+menu.error_message=Fejlmeddelelse
+menu.error_message_desc=Sendes, når noget mislykkes
+menu.item=Tilknyttet genstand
+menu.item_desc=F.eks. stick. Tom = ingen
+menu.item_from_hand=Brug genstand i hånden
+menu.item_empty_hand=Din hånd er tom.
+menu.item_invalid=Ukendt genstand: %s
+menu.item_used=Denne genstand bruges allerede af %s.
+menu.item_label=Genstand: %s
+
+menu.success_message=Beskedtekst
+menu.success_message_desc=Brug {player} til navnet. Tom = standard
+menu.step_error=Fejl i trin %1: /%2
+menu.no_effect=Kommandoen havde ingen effekt (intet mål fundet eller intet ændret).
+
+menu.admin_only=Kun operatorer
+menu.required_tag=Påkrævet tag
+menu.required_tag_desc=Tom = enhver spiller
+menu.cooldown_field=Nedkøling (sekunder)
+menu.cooldown=Vent %s sekunder.
+menu.no_permission=Du har ikke tilladelse.
+menu.name_used=En gemt post med navnet %s findes allerede.
+menu.variables=Variabler: {player} {x} {y} {z} {dim}
+menu.step_repeat=Gentagelser
+menu.step_interval=Interval (sekunder)
+menu.step_test=Test trin
+menu.step_duplicate=Dupliker trin
+menu.duplicate=Dupliker kommando
+
+menu.lock_on=Kun administratorer og kommandoblokke: TIL
+menu.lock_off=Kun administratorer og kommandoblokke: FRA
+
+menu.dim_missing=Dimensionen %s er ikke tilgængelig. Kontrollér, om dens tilføjelsespakke er aktiv.
+menu.allow_players=Tillad spillere
+menu.allow_players_desc=Fra: kun operatorer kan bruge den
+menu.access_all=Adgang: operatorer og spillere
+menu.access_admin=Adgang: kun operatorer
+menu.delete_body=Slet "%s"? Dette kan ikke fortrydes.
+menu.no_target=Ingen tilgængelig spiller.
+menu.name_ok=§aGyldigt navn
+menu.name_empty=§cIndtast et navn
+menu.name_spaces=§cIngen mellemrum (brug _)
+menu.name_chars=§cKun bogstaver, tal, _ - .
+menu.name_long=§cMaksimalt 32 tegn
+menu.save_replace=Erstat "%s"
+menu.save_new=Gem som ny
+menu.save_new_hint=Indtast et andet navn for at gemme som ny.
+menu.keep_editing=Fortsæt redigering
+menu.item_not_copied=Genstanden forbliver på den gamle kommando.
+
+menu.already_running=§e"%s" kører allerede.
+menu.item_repeat=Genstanden kører gentagne gange
+menu.item_repeat_desc=Hold knappen nede for at gentage, selv mens kommandoen stadig kører
+
+menu.draft_kept=§7Kladde gemt. Åbn den igen for at fortsætte.
+menu.info_location=Placering
+menu.info_usage=Sådan bruges det
+menu.info_settings=Indstillinger
+menu.info_cooldown=Nedkøling: %ss

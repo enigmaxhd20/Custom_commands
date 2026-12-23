@@ -1,0 +1,145 @@
+pack.name=Anpassade kommandon
+pack.description=§2Detta tillägg gör det enklare att lägga till och kopiera flerstegskommandon eller komplexa kommandon.
+menu.list=Visa kommandon
+menu.title=Comads-skapare
+menu.list_title=Alla kommandon
+menu.quick_run=Snabbkörning
+menu.empty=Inga sparade kommandon ännu.
+menu.create_command=Skapa kommando
+menu.create_teleport=Skapa teleportering
+menu.field_name=Namn
+menu.field_commands=Kommandon
+menu.field_commands_desc=Utan "/". Separera flera med ;
+menu.field_location=Plats
+menu.field_location_desc=Format: x y z (förifylld med din position)
+menu.field_dimension=Dimension
+menu.open=Öppna
+menu.run=Kör
+menu.delete_one=Ta bort
+menu.back=Tillbaka
+menu.save=Spara
+menu.saved=Sparat: %s
+menu.deleted=Borttaget: %s
+menu.teleported=Teleporterad till %s
+menu.invalid=Ogiltigt namn, kommando eller plats.
+menu.error=Fel: %s
+
+menu.areas=Sparade områden
+menu.areas_title=Sparade områden
+menu.no_areas=Inga sparade områden ännu.
+menu.teleport_here=Teleportera
+menu.allow_block=Tillåt kommandoblock
+menu.allow_block_desc=Låter detta köras utan en spelare (kommandoblock). Teleporteringar behöver ett mål som @p.
+menu.block_on=§aKommandoblock: tillåtet
+menu.block_off=§cKommandoblock: inte tillåtet
+
+menu.field_category=Kategori
+menu.field_category_desc=Valfritt. Används bara för att organisera listan med sparade områden.
+menu.no_category=§l§7Ingen kategori
+menu.category_label=Kategori: %s
+
+menu.field_chain_desc=På: stegen körs i ordning och varje fördröjning räknas från att föregående steg avslutas. Av: alla steg startar samtidigt, vart och ett efter sin egen fördröjning (beroende steg ignoreras).
+menu.step_timeout=Svarstid (sekunder)
+menu.step_timeout_desc=Försöker igen tills kommandot lyckas. 0 = försök en gång. Om tiden tar slut räknas steget som misslyckat.
+menu.step_dependent=Beroende av föregående steg
+menu.step_dependent_desc=Körs bara om föregående steg lyckades; annars hoppas det över. Kräver Kedja steg på.
+menu.step_skipped=Steg %s överhoppat (föregående steg misslyckades).
+
+menu.edit=Redigera
+menu.field_chain=Kedja steg
+menu.chain_on=§aKedja: på (sekventiell, stoppar vid fel)
+menu.chain_off=§7Kedja: av (fristående steg)
+menu.steps=Steg
+menu.steps_empty=Inga steg ännu. Lägg till minst ett.
+menu.add_step=Lägg till steg
+menu.edit_step=Redigera steg
+menu.step_title=Steg %s
+menu.step_command=Kommando
+menu.step_command_desc=Utan "/".
+menu.step_delay=Fördröjning (sekunder)
+menu.step_delay_desc=Kedja på: vänta efter föregående steg. Kedja av: vänta från start.
+menu.move_up=Flytta upp
+menu.move_down=Flytta ner
+menu.remove_step=Ta bort steg
+menu.need_step=Lägg till minst ett steg.
+menu.step_failed=Steg %s misslyckades.
+menu.step_failed_chain=Steg %s misslyckades. Kedjan stoppades.
+
+menu.section_general=§l§eAllmänt
+menu.section_steps=§l§eSteg
+menu.section_this_step=§l§eDetta steg
+menu.steps_saved=§l§eSparade steg
+menu.select_step=Välj steg
+menu.edit_selected=Redigera valt steg
+
+menu.step_box=Steg %s
+menu.step_options=Alternativ för steg %s
+menu.confirm_title=Spara ändringar?
+menu.confirm_body=Du har osparade ändringar.
+menu.discard=Ignorera
+
+menu.steps_header=Steg
+menu.executed=Kommandot %s kördes.
+menu.feedback=Återkoppling
+menu.feedback_desc=Visa framgångs- och felmeddelanden
+menu.feedback_on=Återkoppling: på
+menu.feedback_off=Återkoppling: av
+menu.error_message=Felmeddelande
+menu.error_message_desc=Skickas när något misslyckas
+menu.item=Länkat föremål
+menu.item_desc=T.ex. stick. Tomt = inget
+menu.item_from_hand=Använd föremål i handen
+menu.item_empty_hand=Din hand är tom.
+menu.item_invalid=Okänt föremål: %s
+menu.item_used=Detta föremål används redan av %s.
+menu.item_label=Föremål: %s
+
+menu.success_message=Meddelandetext
+menu.success_message_desc=Använd {player} för namnet. Tomt = standard
+menu.step_error=Fel i steg %1: /%2
+menu.no_effect=Kommandot hade ingen effekt (inget mål hittades eller inget ändrades).
+
+menu.admin_only=Endast operatörer
+menu.required_tag=Obligatorisk tagg
+menu.required_tag_desc=Tomt = valfri spelare
+menu.cooldown_field=Nedkylning (sekunder)
+menu.cooldown=Vänta %s sekunder.
+menu.no_permission=Du har inte behörighet.
+menu.name_used=En sparad post med namnet %s finns redan.
+menu.variables=Variabler: {player} {x} {y} {z} {dim}
+menu.step_repeat=Upprepningar
+menu.step_interval=Intervall (sekunder)
+menu.step_test=Testa steg
+menu.step_duplicate=Duplicera steg
+menu.duplicate=Duplicera kommando
+
+menu.lock_on=Endast administratörer och kommandoblock: PÅ
+menu.lock_off=Endast administratörer och kommandoblock: AV
+
+menu.dim_missing=Dimensionen %s är inte tillgänglig. Kontrollera att dess tillägg är aktivt.
+menu.allow_players=Tillåt spelare
+menu.allow_players_desc=Av: endast operatörer kan använda det
+menu.access_all=Åtkomst: operatörer och spelare
+menu.access_admin=Åtkomst: endast operatörer
+menu.delete_body=Ta bort "%s"? Detta går inte att ångra.
+menu.no_target=Ingen spelare tillgänglig.
+menu.name_ok=§aGiltigt namn
+menu.name_empty=§cSkriv ett namn
+menu.name_spaces=§cInga mellanslag (använd _)
+menu.name_chars=§cEndast bokstäver, siffror, _ - .
+menu.name_long=§cMaximalt 32 tecken
+menu.save_replace=Ersätt "%s"
+menu.save_new=Spara som ny
+menu.save_new_hint=Skriv ett annat namn för att spara som ny.
+menu.keep_editing=Fortsätt redigera
+menu.item_not_copied=Föremålet ligger kvar på det gamla kommandot.
+
+menu.already_running=§e"%s" körs redan.
+menu.item_repeat=Föremålet körs upprepade gånger
+menu.item_repeat_desc=Håll ned knappen för att upprepa, även medan kommandot fortfarande körs
+
+menu.draft_kept=§7Utkastet sparades. Öppna det igen för att fortsätta.
+menu.info_location=Plats
+menu.info_usage=Så använder du
+menu.info_settings=Alternativ
+menu.info_cooldown=Återhämtningstid: %ss

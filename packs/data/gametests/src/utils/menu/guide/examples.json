@@ -1,0 +1,112 @@
+[
+  {
+    "name": "example_hello",
+    "kind": "command",
+    "category": "Example",
+    "chain": false,
+    "steps": [
+      {
+        "cmd": "title @s actionbar Hello, {player}!",
+        "delay": 0
+      },
+      {
+        "cmd": "playsound random.orb @s",
+        "delay": 0
+      }
+    ]
+  },
+  {
+    "name": "example_countdown",
+    "kind": "command",
+    "category": "Example",
+    "chain": true,
+    "steps": [
+      {
+        "cmd": "title @s title 3",
+        "delay": 0
+      },
+      {
+        "cmd": "title @s title 2",
+        "delay": 1
+      },
+      {
+        "cmd": "title @s title 1",
+        "delay": 1
+      },
+      {
+        "cmd": "title @s title Go!",
+        "delay": 1
+      },
+      {
+        "cmd": "playsound random.levelup @s",
+        "delay": 0
+      }
+    ]
+  },
+  {
+    "name": "example_particles",
+    "kind": "command",
+    "category": "Example",
+    "chain": false,
+    "steps": [
+      {
+        "cmd": "particle minecraft:totem_particle ~ ~1 ~",
+        "delay": 0,
+        "repeat": 10,
+        "interval": 0.5
+      }
+    ]
+  },
+  {
+    "name": "example_kit",
+    "kind": "command",
+    "category": "Example",
+    "chain": false,
+    "cooldown": 30,
+    "steps": [
+      {
+        "cmd": "give @s bread 8",
+        "delay": 0
+      },
+      {
+        "cmd": "give @s torch 16",
+        "delay": 0
+      }
+    ]
+  },
+  {
+    "name": "example_heal",
+    "kind": "command",
+    "category": "Example",
+    "chain": false,
+    "allowBlock": false,
+    "steps": [
+      {
+        "cmd": "effect @s instant_health 1 4 true",
+        "delay": 0
+      },
+      {
+        "cmd": "effect @s saturation 1 4 true",
+        "delay": 0
+      }
+    ]
+  },
+  {
+    "name": "example_diamond",
+    "kind": "command",
+    "category": "Example",
+    "chain": true,
+    "errorMessage": "You need a diamond.",
+    "steps": [
+      {
+        "cmd": "testfor @s[hasitem={item=diamond}]",
+        "delay": 0
+      },
+      {
+        "cmd": "say {player} has a diamond!",
+        "delay": 0,
+        "dependent": true
+      }
+    ]
+  }
+]

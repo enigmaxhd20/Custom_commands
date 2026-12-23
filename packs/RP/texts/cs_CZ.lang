@@ -1,0 +1,145 @@
+pack.name=Vlastní příkazy
+pack.description=§2Tento doplněk usnadňuje přidávání a kopírování vícedílných nebo složitých příkazů.
+menu.list=Zobrazit příkazy
+menu.title=Tvůrce Comads
+menu.list_title=Všechny příkazy
+menu.quick_run=Rychlé spuštění
+menu.empty=Zatím nejsou uloženy žádné příkazy.
+menu.create_command=Vytvořit příkaz
+menu.create_teleport=Vytvořit teleport
+menu.field_name=Název
+menu.field_commands=Příkazy
+menu.field_commands_desc=Bez "/". Více příkazů oddělte znakem ;
+menu.field_location=Poloha
+menu.field_location_desc=Formát: x y z (předvyplněno vaší pozicí)
+menu.field_dimension=Dimenze
+menu.open=Otevřít
+menu.run=Spustit
+menu.delete_one=Smazat
+menu.back=Zpět
+menu.save=Uložit
+menu.saved=Uloženo: %s
+menu.deleted=Smazáno: %s
+menu.teleported=Teleportováno na %s
+menu.invalid=Neplatný název, příkaz nebo poloha.
+menu.error=Chyba: %s
+
+menu.areas=Uložené oblasti
+menu.areas_title=Uložené oblasti
+menu.no_areas=Zatím nejsou uloženy žádné oblasti.
+menu.teleport_here=Teleportovat
+menu.allow_block=Povolit příkazový blok
+menu.allow_block_desc=Umožňuje spuštění bez hráče (příkazový blok). Teleporty vyžadují cíl, například @p.
+menu.block_on=§aPříkazový blok: povolen
+menu.block_off=§cPříkazový blok: nepovolen
+
+menu.field_category=Kategorie
+menu.field_category_desc=Volitelné. Slouží pouze k uspořádání seznamu uložených oblastí.
+menu.no_category=§l§7Bez kategorie
+menu.category_label=Kategorie: %s
+
+menu.field_chain_desc=Zap.: kroky probíhají postupně a každé zpoždění se počítá po dokončení předchozího kroku. Vyp.: všechny kroky začnou najednou, každý po svém vlastním zpoždění (závislé kroky jsou ignorovány).
+menu.step_timeout=Doba odezvy (sekundy)
+menu.step_timeout_desc=Opakuje příkaz, dokud se nezdaří. 0 = jeden pokus. Pokud vyprší čas, krok se považuje za neúspěšný.
+menu.step_dependent=Závisí na předchozím kroku
+menu.step_dependent_desc=Spustí se pouze tehdy, pokud předchozí krok uspěl; jinak se přeskočí. Vyžaduje zapnuté řetězení kroků.
+menu.step_skipped=Krok %s přeskočen (předchozí krok selhal).
+
+menu.edit=Upravit
+menu.field_chain=Řetězit kroky
+menu.chain_on=§aŘetěz: zap. (postupně, zastaví se při chybě)
+menu.chain_off=§7Řetěz: vyp. (nezávislé kroky)
+menu.steps=Kroky
+menu.steps_empty=Zatím žádné kroky. Přidejte alespoň jeden.
+menu.add_step=Přidat krok
+menu.edit_step=Upravit krok
+menu.step_title=Krok %s
+menu.step_command=Příkaz
+menu.step_command_desc=Bez "/".
+menu.step_delay=Zpoždění (sekundy)
+menu.step_delay_desc=Řetěz zap.: čekat po předchozím kroku. Řetěz vyp.: čekat od začátku.
+menu.move_up=Posunout nahoru
+menu.move_down=Posunout dolů
+menu.remove_step=Odstranit krok
+menu.need_step=Přidejte alespoň jeden krok.
+menu.step_failed=Krok %s selhal.
+menu.step_failed_chain=Krok %s selhal. Řetěz byl zastaven.
+
+menu.section_general=§l§eObecné
+menu.section_steps=§l§eKroky
+menu.section_this_step=§l§eTento krok
+menu.steps_saved=§l§eUložené kroky
+menu.select_step=Vybrat krok
+menu.edit_selected=Upravit vybraný krok
+
+menu.step_box=Krok %s
+menu.step_options=Možnosti kroku %s
+menu.confirm_title=Uložit změny?
+menu.confirm_body=Máte neuložené změny.
+menu.discard=Zahodit
+
+menu.steps_header=Kroky
+menu.executed=Příkaz %s byl spuštěn.
+menu.feedback=Zpětná vazba
+menu.feedback_desc=Zobrazovat zprávy o úspěchu a chybách
+menu.feedback_on=Zpětná vazba: zap.
+menu.feedback_off=Zpětná vazba: vyp.
+menu.error_message=Chybová zpráva
+menu.error_message_desc=Odesílá se při selhání
+menu.item=Propojený předmět
+menu.item_desc=Např. stick. Prázdné = žádný
+menu.item_from_hand=Použít předmět z ruky
+menu.item_empty_hand=Vaše ruka je prázdná.
+menu.item_invalid=Neznámý předmět: %s
+menu.item_used=Tento předmět již používá %s.
+menu.item_label=Předmět: %s
+
+menu.success_message=Text zprávy
+menu.success_message_desc=Použijte {player} pro jméno. Prázdné = výchozí
+menu.step_error=Chyba v kroku %1: /%2
+menu.no_effect=Příkaz neměl žádný účinek (nebyl nalezen cíl nebo se nic nezměnilo).
+
+menu.admin_only=Pouze operátoři
+menu.required_tag=Vyžadovaný štítek
+menu.required_tag_desc=Prázdné = jakýkoli hráč
+menu.cooldown_field=Doba zotavení (sekundy)
+menu.cooldown=Počkejte %s sekund.
+menu.no_permission=Nemáte oprávnění.
+menu.name_used=Uložená položka s názvem %s již existuje.
+menu.variables=Proměnné: {player} {x} {y} {z} {dim}
+menu.step_repeat=Opakování
+menu.step_interval=Interval (sekundy)
+menu.step_test=Otestovat krok
+menu.step_duplicate=Duplikovat krok
+menu.duplicate=Duplikovat příkaz
+
+menu.lock_on=Pouze správci a příkazové bloky: ZAP.
+menu.lock_off=Pouze správci a příkazové bloky: VYP.
+
+menu.dim_missing=Dimenze %s není dostupná. Zkontrolujte, zda je její doplněk aktivní.
+menu.allow_players=Povolit hráčům
+menu.allow_players_desc=Vyp.: mohou používat pouze operátoři
+menu.access_all=Přístup: operátoři a hráči
+menu.access_admin=Přístup: pouze operátoři
+menu.delete_body=Smazat "%s"? Tuto akci nelze vrátit zpět.
+menu.no_target=Žádný dostupný hráč.
+menu.name_ok=§aPlatný název
+menu.name_empty=§cZadejte název
+menu.name_spaces=§cBez mezer (použijte _)
+menu.name_chars=§cPouze písmena, čísla, _ - .
+menu.name_long=§cMaximálně 32 znaků
+menu.save_replace=Nahradit "%s"
+menu.save_new=Uložit jako nový
+menu.save_new_hint=Pro uložení jako nový zadejte jiný název.
+menu.keep_editing=Pokračovat v úpravách
+menu.item_not_copied=Předmět zůstává u starého příkazu.
+
+menu.already_running=§e"%s" už běží.
+menu.item_repeat=Předmět se spouští opakovaně
+menu.item_repeat_desc=Podržením tlačítka se příkaz opakuje, i když ještě běží
+
+menu.draft_kept=§7Koncept byl zachován. Otevřete ho znovu a pokračujte.
+menu.info_location=Poloha
+menu.info_usage=Jak používat
+menu.info_settings=Možnosti
+menu.info_cooldown=Obnovovací čas: %ss

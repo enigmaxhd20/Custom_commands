@@ -1,0 +1,145 @@
+pack.name=Benutzerdefinierte Befehle
+pack.description=§2Dieses Addon erleichtert das Hinzufügen und Kopieren mehrteiliger oder komplexer Befehle.
+menu.list=Befehle anzeigen
+menu.title=Comads-Ersteller
+menu.list_title=Alle Befehle
+menu.quick_run=Schnellausführung
+menu.empty=Noch keine Befehle gespeichert.
+menu.create_command=Befehl erstellen
+menu.create_teleport=Teleport erstellen
+menu.field_name=Name
+menu.field_commands=Befehle
+menu.field_commands_desc=Ohne "/". Mehrere mit ; trennen
+menu.field_location=Position
+menu.field_location_desc=Format: x y z (mit deiner Position vorausgefüllt)
+menu.field_dimension=Dimension
+menu.open=Öffnen
+menu.run=Ausführen
+menu.delete_one=Löschen
+menu.back=Zurück
+menu.save=Speichern
+menu.saved=Gespeichert: %s
+menu.deleted=Gelöscht: %s
+menu.teleported=Teleportiert zu %s
+menu.invalid=Ungültiger Name, Befehl oder ungültige Position.
+menu.error=Fehler: %s
+
+menu.areas=Gespeicherte Bereiche
+menu.areas_title=Gespeicherte Bereiche
+menu.no_areas=Noch keine Bereiche gespeichert.
+menu.teleport_here=Teleportieren
+menu.allow_block=Befehlsblock erlauben
+menu.allow_block_desc=Ermöglicht die Ausführung ohne Spieler (Befehlsblock). Teleports benötigen ein Ziel wie @p.
+menu.block_on=§aBefehlsblock: erlaubt
+menu.block_off=§cBefehlsblock: nicht erlaubt
+
+menu.field_category=Kategorie
+menu.field_category_desc=Optional. Wird nur zur Sortierung der gespeicherten Bereiche verwendet.
+menu.no_category=§l§7Keine Kategorie
+menu.category_label=Kategorie: %s
+
+menu.field_chain_desc=Ein: Schritte laufen der Reihe nach ab und jede Verzögerung zählt ab dem Ende des vorherigen Schritts. Aus: Alle Schritte starten gleichzeitig, jeweils nach eigener Verzögerung (abhängige Schritte werden ignoriert).
+menu.step_timeout=Antwortzeit (Sekunden)
+menu.step_timeout_desc=Versucht den Befehl erneut, bis er gelingt. 0 = einmal versuchen. Läuft die Zeit ab, gilt der Schritt als fehlgeschlagen.
+menu.step_dependent=Abhängig vom vorherigen Schritt
+menu.step_dependent_desc=Wird nur ausgeführt, wenn der vorherige Schritt erfolgreich war; andernfalls übersprungen. Erfordert aktivierte Schrittkette.
+menu.step_skipped=Schritt %s übersprungen (vorheriger Schritt fehlgeschlagen).
+
+menu.edit=Bearbeiten
+menu.field_chain=Schritte verketten
+menu.chain_on=§aKette: ein (sequenziell, stoppt bei Fehler)
+menu.chain_off=§7Kette: aus (unabhängige Schritte)
+menu.steps=Schritte
+menu.steps_empty=Noch keine Schritte. Füge mindestens einen hinzu.
+menu.add_step=Schritt hinzufügen
+menu.edit_step=Schritt bearbeiten
+menu.step_title=Schritt %s
+menu.step_command=Befehl
+menu.step_command_desc=Ohne "/".
+menu.step_delay=Verzögerung (Sekunden)
+menu.step_delay_desc=Kette ein: Warten nach dem vorherigen Schritt. Kette aus: Warten ab dem Start.
+menu.move_up=Nach oben
+menu.move_down=Nach unten
+menu.remove_step=Schritt entfernen
+menu.need_step=Füge mindestens einen Schritt hinzu.
+menu.step_failed=Schritt %s fehlgeschlagen.
+menu.step_failed_chain=Schritt %s fehlgeschlagen. Die Kette wurde gestoppt.
+
+menu.section_general=§l§eAllgemein
+menu.section_steps=§l§eSchritte
+menu.section_this_step=§l§eDieser Schritt
+menu.steps_saved=§l§eGespeicherte Schritte
+menu.select_step=Schritt auswählen
+menu.edit_selected=Ausgewählten Schritt bearbeiten
+
+menu.step_box=Schritt %s
+menu.step_options=Optionen für Schritt %s
+menu.confirm_title=Änderungen speichern?
+menu.confirm_body=Du hast ungespeicherte Änderungen.
+menu.discard=Verwerfen
+
+menu.steps_header=Schritte
+menu.executed=Befehl %s ausgeführt.
+menu.feedback=Rückmeldung
+menu.feedback_desc=Erfolgs- und Fehlermeldungen anzeigen
+menu.feedback_on=Rückmeldung: ein
+menu.feedback_off=Rückmeldung: aus
+menu.error_message=Fehlermeldung
+menu.error_message_desc=Wird gesendet, wenn etwas fehlschlägt
+menu.item=Verknüpftes Item
+menu.item_desc=Z. B. stick. Leer = keines
+menu.item_from_hand=Item in der Hand verwenden
+menu.item_empty_hand=Deine Hand ist leer.
+menu.item_invalid=Unbekanntes Item: %s
+menu.item_used=Dieses Item wird bereits von %s verwendet.
+menu.item_label=Item: %s
+
+menu.success_message=Nachrichtentext
+menu.success_message_desc=Verwende {player} für den Namen. Leer = Standard
+menu.step_error=Fehler in Schritt %1: /%2
+menu.no_effect=Der Befehl hatte keine Wirkung (kein Ziel gefunden oder nichts geändert).
+
+menu.admin_only=Nur Operatoren
+menu.required_tag=Erforderlicher Tag
+menu.required_tag_desc=Leer = jeder Spieler
+menu.cooldown_field=Abklingzeit (Sekunden)
+menu.cooldown=Warte %s Sekunden.
+menu.no_permission=Du hast keine Berechtigung.
+menu.name_used=Ein gespeicherter Eintrag mit dem Namen %s existiert bereits.
+menu.variables=Variablen: {player} {x} {y} {z} {dim}
+menu.step_repeat=Wiederholungen
+menu.step_interval=Intervall (Sekunden)
+menu.step_test=Schritt testen
+menu.step_duplicate=Schritt duplizieren
+menu.duplicate=Befehl duplizieren
+
+menu.lock_on=Nur Admins und Befehlsblöcke: EIN
+menu.lock_off=Nur Admins und Befehlsblöcke: AUS
+
+menu.dim_missing=Dimension %s ist nicht verfügbar. Prüfe, ob das zugehörige Addon aktiv ist.
+menu.allow_players=Spieler erlauben
+menu.allow_players_desc=Aus: Nur Operatoren können es nutzen
+menu.access_all=Zugriff: Operatoren und Spieler
+menu.access_admin=Zugriff: nur Operatoren
+menu.delete_body="%s" löschen? Dies kann nicht rückgängig gemacht werden.
+menu.no_target=Kein Spieler verfügbar.
+menu.name_ok=§aGültiger Name
+menu.name_empty=§cGib einen Namen ein
+menu.name_spaces=§cKeine Leerzeichen (verwende _)
+menu.name_chars=§cNur Buchstaben, Zahlen, _ - .
+menu.name_long=§cMaximal 32 Zeichen
+menu.save_replace="%s" ersetzen
+menu.save_new=Als neu speichern
+menu.save_new_hint=Gib einen anderen Namen ein, um als neu zu speichern.
+menu.keep_editing=Weiter bearbeiten
+menu.item_not_copied=Das Item bleibt beim alten Befehl.
+
+menu.already_running=§e"%s" läuft bereits.
+menu.item_repeat=Item wird wiederholt ausgeführt
+menu.item_repeat_desc=Durch Gedrückthalten der Taste wird wiederholt ausgeführt, auch wenn der Befehl noch läuft
+
+menu.draft_kept=§7Entwurf behalten. Öffne ihn erneut, um fortzufahren.
+menu.info_location=Standort
+menu.info_usage=Verwendung
+menu.info_settings=Optionen
+menu.info_cooldown=Abklingzeit: %ss

@@ -1,0 +1,145 @@
+pack.name=Perintah kustom
+pack.description=§2Add-on ini memudahkan penambahan dan penyalinan perintah multi-bagian atau kompleks.
+menu.list=Lihat perintah
+menu.title=Pembuat Comads
+menu.list_title=Semua perintah
+menu.quick_run=Jalankan cepat
+menu.empty=Belum ada perintah tersimpan.
+menu.create_command=Buat perintah
+menu.create_teleport=Buat teleportasi
+menu.field_name=Nama
+menu.field_commands=Perintah
+menu.field_commands_desc=Tanpa "/". Pisahkan beberapa perintah dengan ;
+menu.field_location=Lokasi
+menu.field_location_desc=Format: x y z (terisi otomatis dengan posisimu)
+menu.field_dimension=Dimensi
+menu.open=Buka
+menu.run=Jalankan
+menu.delete_one=Hapus
+menu.back=Kembali
+menu.save=Simpan
+menu.saved=Tersimpan: %s
+menu.deleted=Dihapus: %s
+menu.teleported=Diteleportasi ke %s
+menu.invalid=Nama, perintah, atau lokasi tidak valid.
+menu.error=Kesalahan: %s
+
+menu.areas=Area tersimpan
+menu.areas_title=Area tersimpan
+menu.no_areas=Belum ada area tersimpan.
+menu.teleport_here=Teleportasi
+menu.allow_block=Izinkan blok perintah
+menu.allow_block_desc=Memungkinkan ini berjalan tanpa pemain (blok perintah). Teleportasi membutuhkan target seperti @p.
+menu.block_on=§aBlok perintah: diizinkan
+menu.block_off=§cBlok perintah: tidak diizinkan
+
+menu.field_category=Kategori
+menu.field_category_desc=Opsional. Hanya digunakan untuk mengatur daftar area tersimpan.
+menu.no_category=§l§7Tanpa kategori
+menu.category_label=Kategori: %s
+
+menu.field_chain_desc=Aktif: langkah berjalan berurutan dan setiap jeda dihitung setelah langkah sebelumnya selesai. Nonaktif: semua langkah mulai bersamaan, masing-masing setelah jedanya sendiri (langkah bergantung diabaikan).
+menu.step_timeout=Waktu respons (detik)
+menu.step_timeout_desc=Terus mencoba ulang perintah sampai berhasil. 0 = coba sekali. Jika waktu habis, langkah dianggap gagal.
+menu.step_dependent=Bergantung pada langkah sebelumnya
+menu.step_dependent_desc=Hanya berjalan jika langkah sebelumnya berhasil; jika tidak, dilewati. Memerlukan Rangkai langkah aktif.
+menu.step_skipped=Langkah %s dilewati (langkah sebelumnya gagal).
+
+menu.edit=Edit
+menu.field_chain=Rangkai langkah
+menu.chain_on=§aRantai: aktif (berurutan, berhenti saat gagal)
+menu.chain_off=§7Rantai: nonaktif (langkah independen)
+menu.steps=Langkah
+menu.steps_empty=Belum ada langkah. Tambahkan setidaknya satu.
+menu.add_step=Tambah langkah
+menu.edit_step=Edit langkah
+menu.step_title=Langkah %s
+menu.step_command=Perintah
+menu.step_command_desc=Tanpa "/".
+menu.step_delay=Jeda (detik)
+menu.step_delay_desc=Rantai aktif: tunggu setelah langkah sebelumnya. Rantai nonaktif: tunggu dari awal.
+menu.move_up=Pindah ke atas
+menu.move_down=Pindah ke bawah
+menu.remove_step=Hapus langkah
+menu.need_step=Tambahkan setidaknya satu langkah.
+menu.step_failed=Langkah %s gagal.
+menu.step_failed_chain=Langkah %s gagal. Rantai dihentikan.
+
+menu.section_general=§l§eUmum
+menu.section_steps=§l§eLangkah
+menu.section_this_step=§l§eLangkah ini
+menu.steps_saved=§l§eLangkah tersimpan
+menu.select_step=Pilih langkah
+menu.edit_selected=Edit langkah terpilih
+
+menu.step_box=Langkah %s
+menu.step_options=Opsi langkah %s
+menu.confirm_title=Simpan perubahan?
+menu.confirm_body=Kamu punya perubahan yang belum disimpan.
+menu.discard=Buang
+
+menu.steps_header=Langkah
+menu.executed=Perintah %s dijalankan.
+menu.feedback=Umpan balik
+menu.feedback_desc=Tampilkan pesan berhasil dan kesalahan
+menu.feedback_on=Umpan balik: aktif
+menu.feedback_off=Umpan balik: nonaktif
+menu.error_message=Pesan kesalahan
+menu.error_message_desc=Dikirim saat terjadi kegagalan
+menu.item=Item tertaut
+menu.item_desc=Mis. stick. Kosong = tidak ada
+menu.item_from_hand=Gunakan item di tangan
+menu.item_empty_hand=Tanganmu kosong.
+menu.item_invalid=Item tidak dikenal: %s
+menu.item_used=Item ini sudah digunakan oleh %s.
+menu.item_label=Item: %s
+
+menu.success_message=Teks pesan
+menu.success_message_desc=Gunakan {player} untuk nama. Kosong = bawaan
+menu.step_error=Kesalahan pada langkah %1: /%2
+menu.no_effect=Perintah tidak berefek (target tidak ditemukan atau tidak ada yang berubah).
+
+menu.admin_only=Hanya operator
+menu.required_tag=Tag wajib
+menu.required_tag_desc=Kosong = pemain mana pun
+menu.cooldown_field=Waktu tunggu (detik)
+menu.cooldown=Tunggu %s detik.
+menu.no_permission=Kamu tidak punya izin.
+menu.name_used=Entri tersimpan bernama %s sudah ada.
+menu.variables=Variabel: {player} {x} {y} {z} {dim}
+menu.step_repeat=Pengulangan
+menu.step_interval=Interval (detik)
+menu.step_test=Uji langkah
+menu.step_duplicate=Gandakan langkah
+menu.duplicate=Gandakan perintah
+
+menu.lock_on=Hanya admin dan blok perintah: AKTIF
+menu.lock_off=Hanya admin dan blok perintah: NONAKTIF
+
+menu.dim_missing=Dimensi %s tidak tersedia. Periksa apakah add-on-nya aktif.
+menu.allow_players=Izinkan pemain
+menu.allow_players_desc=Nonaktif: hanya operator yang bisa menggunakan
+menu.access_all=Akses: operator dan pemain
+menu.access_admin=Akses: hanya operator
+menu.delete_body=Hapus "%s"? Tindakan ini tidak bisa dibatalkan.
+menu.no_target=Tidak ada pemain yang tersedia.
+menu.name_ok=§aNama valid
+menu.name_empty=§cMasukkan nama
+menu.name_spaces=§cTanpa spasi (gunakan _)
+menu.name_chars=§cHanya huruf, angka, _ - .
+menu.name_long=§cMaksimal 32 karakter
+menu.save_replace=Ganti "%s"
+menu.save_new=Simpan sebagai baru
+menu.save_new_hint=Untuk menyimpan sebagai baru, masukkan nama lain.
+menu.keep_editing=Lanjutkan mengedit
+menu.item_not_copied=Item tetap berada di perintah lama.
+
+menu.already_running=§e"%s" sudah berjalan.
+menu.item_repeat=Item dijalankan berulang kali
+menu.item_repeat_desc=Menahan tombol akan mengulang, bahkan saat perintah masih berjalan
+
+menu.draft_kept=§7Draf disimpan. Buka lagi untuk melanjutkan.
+menu.info_location=Lokasi
+menu.info_usage=Cara menggunakan
+menu.info_settings=Opsi
+menu.info_cooldown=Waktu tunggu: %ss

@@ -1,0 +1,145 @@
+pack.name=Comandi personalizzati
+pack.description=§2Questo addon rende più semplice aggiungere e copiare comandi complessi o su più parti.
+menu.list=Visualizza comandi
+menu.title=Creatore di Comads
+menu.list_title=Tutti i comandi
+menu.quick_run=Esecuzione rapida
+menu.empty=Nessun comando salvato.
+menu.create_command=Crea comando
+menu.create_teleport=Crea teletrasporto
+menu.field_name=Nome
+menu.field_commands=Comandi
+menu.field_commands_desc=Senza "/". Separa più comandi con ;
+menu.field_location=Posizione
+menu.field_location_desc=Formato: x y z (precompilato con la tua posizione)
+menu.field_dimension=Dimensione
+menu.open=Apri
+menu.run=Esegui
+menu.delete_one=Elimina
+menu.back=Indietro
+menu.save=Salva
+menu.saved=Salvato: %s
+menu.deleted=Eliminato: %s
+menu.teleported=Teletrasportato a %s
+menu.invalid=Nome, comando o posizione non validi.
+menu.error=Errore: %s
+
+menu.areas=Aree salvate
+menu.areas_title=Aree salvate
+menu.no_areas=Nessuna area salvata.
+menu.teleport_here=Teletrasporta
+menu.allow_block=Consenti blocco comandi
+menu.allow_block_desc=Permette di eseguirlo senza un giocatore (blocco comandi). I teletrasporti richiedono un bersaglio come @p.
+menu.block_on=§aBlocco comandi: consentito
+menu.block_off=§cBlocco comandi: non consentito
+
+menu.field_category=Categoria
+menu.field_category_desc=Facoltativo. Usato solo per organizzare l'elenco delle aree salvate.
+menu.no_category=§l§7Nessuna categoria
+menu.category_label=Categoria: %s
+
+menu.field_chain_desc=Attivo: i passaggi vengono eseguiti in ordine e ogni ritardo parte dalla fine del passaggio precedente. Disattivo: tutti iniziano insieme, ciascuno dopo il proprio ritardo (i passaggi dipendenti vengono ignorati).
+menu.step_timeout=Tempo di risposta (secondi)
+menu.step_timeout_desc=Continua a riprovare il comando finché non riesce. 0 = prova una volta. Se il tempo scade, il passaggio risulta fallito.
+menu.step_dependent=Dipende dal passaggio precedente
+menu.step_dependent_desc=Viene eseguito solo se il passaggio precedente è riuscito; altrimenti viene saltato. Richiede Passaggi a catena attivo.
+menu.step_skipped=Passaggio %s saltato (il passaggio precedente è fallito).
+
+menu.edit=Modifica
+menu.field_chain=Passaggi a catena
+menu.chain_on=§aCatena: attiva (sequenziale, si ferma in caso di errore)
+menu.chain_off=§7Catena: disattiva (passaggi indipendenti)
+menu.steps=Passaggi
+menu.steps_empty=Nessun passaggio. Aggiungine almeno uno.
+menu.add_step=Aggiungi passaggio
+menu.edit_step=Modifica passaggio
+menu.step_title=Passaggio %s
+menu.step_command=Comando
+menu.step_command_desc=Senza "/".
+menu.step_delay=Ritardo (secondi)
+menu.step_delay_desc=Catena attiva: attendi dopo il passaggio precedente. Catena disattiva: attendi dall'inizio.
+menu.move_up=Sposta su
+menu.move_down=Sposta giù
+menu.remove_step=Rimuovi passaggio
+menu.need_step=Aggiungi almeno un passaggio.
+menu.step_failed=Passaggio %s fallito.
+menu.step_failed_chain=Passaggio %s fallito. La catena è stata interrotta.
+
+menu.section_general=§l§eGenerale
+menu.section_steps=§l§ePassaggi
+menu.section_this_step=§l§eQuesto passaggio
+menu.steps_saved=§l§ePassaggi salvati
+menu.select_step=Seleziona passaggio
+menu.edit_selected=Modifica passaggio selezionato
+
+menu.step_box=Passaggio %s
+menu.step_options=Opzioni passaggio %s
+menu.confirm_title=Salvare le modifiche?
+menu.confirm_body=Hai modifiche non salvate.
+menu.discard=Ignora
+
+menu.steps_header=Passaggi
+menu.executed=Comando %s eseguito.
+menu.feedback=Feedback
+menu.feedback_desc=Mostra messaggi di successo e di errore
+menu.feedback_on=Feedback: attivo
+menu.feedback_off=Feedback: disattivo
+menu.error_message=Messaggio di errore
+menu.error_message_desc=Inviato quando qualcosa va storto
+menu.item=Oggetto collegato
+menu.item_desc=Es. stick. Vuoto = nessuno
+menu.item_from_hand=Usa oggetto in mano
+menu.item_empty_hand=Hai la mano vuota.
+menu.item_invalid=Oggetto sconosciuto: %s
+menu.item_used=Questo oggetto è già in uso da %s.
+menu.item_label=Oggetto: %s
+
+menu.success_message=Testo del messaggio
+menu.success_message_desc=Usa {player} per il nome. Vuoto = predefinito
+menu.step_error=Errore al passaggio %1: /%2
+menu.no_effect=Il comando non ha avuto effetto (nessun bersaglio trovato o nulla è cambiato).
+
+menu.admin_only=Solo operatori
+menu.required_tag=Tag richiesto
+menu.required_tag_desc=Vuoto = qualsiasi giocatore
+menu.cooldown_field=Tempo di recupero (secondi)
+menu.cooldown=Attendi %s secondi.
+menu.no_permission=Non hai il permesso.
+menu.name_used=Esiste già una voce salvata chiamata %s.
+menu.variables=Variabili: {player} {x} {y} {z} {dim}
+menu.step_repeat=Ripetizioni
+menu.step_interval=Intervallo (secondi)
+menu.step_test=Prova passaggio
+menu.step_duplicate=Duplica passaggio
+menu.duplicate=Duplica comando
+
+menu.lock_on=Solo admin e blocchi comandi: ATTIVO
+menu.lock_off=Solo admin e blocchi comandi: DISATTIVO
+
+menu.dim_missing=La dimensione %s non è disponibile. Controlla che il relativo addon sia attivo.
+menu.allow_players=Consenti giocatori
+menu.allow_players_desc=Disattivo: solo gli operatori possono usarlo
+menu.access_all=Accesso: operatori e giocatori
+menu.access_admin=Accesso: solo operatori
+menu.delete_body=Eliminare "%s"? L'operazione non può essere annullata.
+menu.no_target=Nessun giocatore disponibile.
+menu.name_ok=§aNome valido
+menu.name_empty=§cInserisci un nome
+menu.name_spaces=§cNessuno spazio (usa _)
+menu.name_chars=§cSolo lettere, numeri, _ - .
+menu.name_long=§cMassimo 32 caratteri
+menu.save_replace=Sostituisci "%s"
+menu.save_new=Salva come nuovo
+menu.save_new_hint=Per salvare come nuovo, inserisci un nome diverso.
+menu.keep_editing=Continua a modificare
+menu.item_not_copied=L'oggetto resta sul vecchio comando.
+
+menu.already_running=§e"%s" è già in esecuzione.
+menu.item_repeat=L'oggetto viene eseguito ripetutamente
+menu.item_repeat_desc=Tenere premuto il pulsante ripete l'azione, anche mentre il comando è ancora in esecuzione
+
+menu.draft_kept=§7Bozza conservata. Aprila di nuovo per continuare.
+menu.info_location=Posizione
+menu.info_usage=Come usare
+menu.info_settings=Opzioni
+menu.info_cooldown=Tempo di recupero: %ss

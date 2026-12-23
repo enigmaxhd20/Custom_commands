@@ -1,0 +1,145 @@
+pack.name=Commandes personnalisées
+pack.description=§2Cet addon facilite l'ajout et la copie de commandes complexes ou en plusieurs parties.
+menu.list=Voir les commandes
+menu.title=Créateur de Comads
+menu.list_title=Toutes les commandes
+menu.quick_run=Exécution rapide
+menu.empty=Aucune commande enregistrée pour l'instant.
+menu.create_command=Créer une commande
+menu.create_teleport=Créer une téléportation
+menu.field_name=Nom
+menu.field_commands=Commandes
+menu.field_commands_desc=Sans "/". Séparez-en plusieurs par ;
+menu.field_location=Position
+menu.field_location_desc=Format : x y z (prérempli avec votre position)
+menu.field_dimension=Dimension
+menu.open=Ouvrir
+menu.run=Exécuter
+menu.delete_one=Supprimer
+menu.back=Retour
+menu.save=Enregistrer
+menu.saved=Enregistré : %s
+menu.deleted=Supprimé : %s
+menu.teleported=Téléporté vers %s
+menu.invalid=Nom, commande ou position invalide.
+menu.error=Erreur : %s
+
+menu.areas=Zones enregistrées
+menu.areas_title=Zones enregistrées
+menu.no_areas=Aucune zone enregistrée pour l'instant.
+menu.teleport_here=Téléporter
+menu.allow_block=Autoriser le bloc de commande
+menu.allow_block_desc=Permet d'exécuter ceci sans joueur (bloc de commande). Les téléportations nécessitent une cible comme @p.
+menu.block_on=§aBloc de commande : autorisé
+menu.block_off=§cBloc de commande : non autorisé
+
+menu.field_category=Catégorie
+menu.field_category_desc=Facultatif. Utilisé uniquement pour organiser la liste des zones enregistrées.
+menu.no_category=§l§7Sans catégorie
+menu.category_label=Catégorie : %s
+
+menu.field_chain_desc=Activé : les étapes s'exécutent dans l'ordre et chaque délai commence après la fin de l'étape précédente. Désactivé : toutes démarrent ensemble, chacune après son propre délai (les étapes dépendantes sont ignorées).
+menu.step_timeout=Temps de réponse (secondes)
+menu.step_timeout_desc=Réessaie la commande jusqu'à ce qu'elle réussisse. 0 = un seul essai. Si le temps est écoulé, l'étape est considérée comme échouée.
+menu.step_dependent=Dépend de l'étape précédente
+menu.step_dependent_desc=Ne s'exécute que si l'étape précédente a réussi ; sinon, elle est ignorée. Nécessite l'enchaînement des étapes activé.
+menu.step_skipped=Étape %s ignorée (l'étape précédente a échoué).
+
+menu.edit=Modifier
+menu.field_chain=Enchaîner les étapes
+menu.chain_on=§aChaîne : activée (séquentielle, s'arrête en cas d'échec)
+menu.chain_off=§7Chaîne : désactivée (étapes indépendantes)
+menu.steps=Étapes
+menu.steps_empty=Aucune étape pour l'instant. Ajoutez-en au moins une.
+menu.add_step=Ajouter une étape
+menu.edit_step=Modifier l'étape
+menu.step_title=Étape %s
+menu.step_command=Commande
+menu.step_command_desc=Sans "/".
+menu.step_delay=Délai (secondes)
+menu.step_delay_desc=Chaîne activée : attendre après l'étape précédente. Chaîne désactivée : attendre depuis le début.
+menu.move_up=Monter
+menu.move_down=Descendre
+menu.remove_step=Supprimer l'étape
+menu.need_step=Ajoutez au moins une étape.
+menu.step_failed=L'étape %s a échoué.
+menu.step_failed_chain=L'étape %s a échoué. La chaîne a été arrêtée.
+
+menu.section_general=§l§eGénéral
+menu.section_steps=§l§eÉtapes
+menu.section_this_step=§l§eCette étape
+menu.steps_saved=§l§eÉtapes enregistrées
+menu.select_step=Sélectionner une étape
+menu.edit_selected=Modifier l'étape sélectionnée
+
+menu.step_box=Étape %s
+menu.step_options=Options de l'étape %s
+menu.confirm_title=Enregistrer les modifications ?
+menu.confirm_body=Vous avez des modifications non enregistrées.
+menu.discard=Ignorer
+
+menu.steps_header=Étapes
+menu.executed=Commande %s exécutée.
+menu.feedback=Retour d'info
+menu.feedback_desc=Afficher les messages de réussite et d'erreur
+menu.feedback_on=Retour d'info : activé
+menu.feedback_off=Retour d'info : désactivé
+menu.error_message=Message d'erreur
+menu.error_message_desc=Envoyé en cas d'échec
+menu.item=Objet lié
+menu.item_desc=Ex. stick. Vide = aucun
+menu.item_from_hand=Utiliser l'objet en main
+menu.item_empty_hand=Votre main est vide.
+menu.item_invalid=Objet inconnu : %s
+menu.item_used=Cet objet est déjà utilisé par %s.
+menu.item_label=Objet : %s
+
+menu.success_message=Texte du message
+menu.success_message_desc=Utilisez {player} pour le nom. Vide = par défaut
+menu.step_error=Erreur à l'étape %1 : /%2
+menu.no_effect=La commande n'a eu aucun effet (aucune cible trouvée ou rien n'a changé).
+
+menu.admin_only=Opérateurs uniquement
+menu.required_tag=Tag requis
+menu.required_tag_desc=Vide = n'importe quel joueur
+menu.cooldown_field=Temps de recharge (secondes)
+menu.cooldown=Patientez %s secondes.
+menu.no_permission=Vous n'avez pas la permission.
+menu.name_used=Une entrée enregistrée nommée %s existe déjà.
+menu.variables=Variables : {player} {x} {y} {z} {dim}
+menu.step_repeat=Répétitions
+menu.step_interval=Intervalle (secondes)
+menu.step_test=Tester l'étape
+menu.step_duplicate=Dupliquer l'étape
+menu.duplicate=Dupliquer la commande
+
+menu.lock_on=Admins et blocs de commande uniquement : ACTIVÉ
+menu.lock_off=Admins et blocs de commande uniquement : DÉSACTIVÉ
+
+menu.dim_missing=La dimension %s n'est pas disponible. Vérifiez que son addon est actif.
+menu.allow_players=Autoriser les joueurs
+menu.allow_players_desc=Désactivé : seuls les opérateurs peuvent l'utiliser
+menu.access_all=Accès : opérateurs et joueurs
+menu.access_admin=Accès : opérateurs uniquement
+menu.delete_body=Supprimer "%s" ? Cette action est irréversible.
+menu.no_target=Aucun joueur disponible.
+menu.name_ok=§aNom valide
+menu.name_empty=§cSaisissez un nom
+menu.name_spaces=§cPas d'espaces (utilisez _)
+menu.name_chars=§cLettres, chiffres, _ - . uniquement
+menu.name_long=§cMaximum de 32 caractères
+menu.save_replace=Remplacer "%s"
+menu.save_new=Enregistrer comme nouveau
+menu.save_new_hint=Pour enregistrer comme nouveau, saisissez un autre nom.
+menu.keep_editing=Continuer la modification
+menu.item_not_copied=L'objet reste sur l'ancienne commande.
+
+menu.already_running=§e"%s" est déjà en cours d'exécution.
+menu.item_repeat=L'objet s'exécute plusieurs fois
+menu.item_repeat_desc=Maintenez le bouton enfoncé pour répéter, même pendant que la commande est encore en cours d'exécution
+
+menu.draft_kept=§7Brouillon conservé. Rouvrez-le pour continuer.
+menu.info_location=Position
+menu.info_usage=Mode d'emploi
+menu.info_settings=Options
+menu.info_cooldown=Temps de recharge : %ss

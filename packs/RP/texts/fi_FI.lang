@@ -1,0 +1,145 @@
+pack.name=Mukautetut komennot
+pack.description=§2Tämä lisäosa helpottaa moniosaisten tai monimutkaisten komentojen lisäämistä ja kopioimista.
+menu.list=Näytä komennot
+menu.title=Comads-luonti
+menu.list_title=Kaikki komennot
+menu.quick_run=Pikasuoritus
+menu.empty=Ei vielä tallennettuja komentoja.
+menu.create_command=Luo komento
+menu.create_teleport=Luo teleportti
+menu.field_name=Nimi
+menu.field_commands=Komennot
+menu.field_commands_desc=Ilman "/". Erota useat merkillä ;
+menu.field_location=Sijainti
+menu.field_location_desc=Muoto: x y z (esitäytetty sijainnillasi)
+menu.field_dimension=Ulottuvuus
+menu.open=Avaa
+menu.run=Suorita
+menu.delete_one=Poista
+menu.back=Takaisin
+menu.save=Tallenna
+menu.saved=Tallennettu: %s
+menu.deleted=Poistettu: %s
+menu.teleported=Teleportoitu kohteeseen %s
+menu.invalid=Virheellinen nimi, komento tai sijainti.
+menu.error=Virhe: %s
+
+menu.areas=Tallennetut alueet
+menu.areas_title=Tallennetut alueet
+menu.no_areas=Ei vielä tallennettuja alueita.
+menu.teleport_here=Teleporttaa
+menu.allow_block=Salli komentokuutio
+menu.allow_block_desc=Sallii suorituksen ilman pelaajaa (komentokuutio). Teleportit tarvitsevat kohteen, kuten @p.
+menu.block_on=§aKomentokuutio: sallittu
+menu.block_off=§cKomentokuutio: ei sallittu
+
+menu.field_category=Kategoria
+menu.field_category_desc=Valinnainen. Käytetään vain tallennettujen alueiden listan järjestämiseen.
+menu.no_category=§l§7Ei kategoriaa
+menu.category_label=Kategoria: %s
+
+menu.field_chain_desc=Päällä: vaiheet suoritetaan järjestyksessä ja jokainen viive lasketaan edellisen vaiheen päättymisestä. Pois: kaikki vaiheet alkavat samaan aikaan oman viiveensä jälkeen (riippuvaiset vaiheet ohitetaan).
+menu.step_timeout=Vasteaika (sekuntia)
+menu.step_timeout_desc=Yrittää komentoa uudelleen, kunnes se onnistuu. 0 = yritä kerran. Jos aika loppuu, vaihe lasketaan epäonnistuneeksi.
+menu.step_dependent=Riippuu edellisestä vaiheesta
+menu.step_dependent_desc=Suoritetaan vain, jos edellinen vaihe onnistui; muuten ohitetaan. Edellyttää vaiheiden ketjutuksen olevan päällä.
+menu.step_skipped=Vaihe %s ohitettu (edellinen vaihe epäonnistui).
+
+menu.edit=Muokkaa
+menu.field_chain=Ketjuta vaiheet
+menu.chain_on=§aKetju: päällä (peräkkäinen, pysähtyy virheeseen)
+menu.chain_off=§7Ketju: pois (itsenäiset vaiheet)
+menu.steps=Vaiheet
+menu.steps_empty=Ei vielä vaiheita. Lisää vähintään yksi.
+menu.add_step=Lisää vaihe
+menu.edit_step=Muokkaa vaihetta
+menu.step_title=Vaihe %s
+menu.step_command=Komento
+menu.step_command_desc=Ilman "/".
+menu.step_delay=Viive (sekuntia)
+menu.step_delay_desc=Ketju päällä: odota edellisen vaiheen jälkeen. Ketju pois: odota alusta alkaen.
+menu.move_up=Siirrä ylös
+menu.move_down=Siirrä alas
+menu.remove_step=Poista vaihe
+menu.need_step=Lisää vähintään yksi vaihe.
+menu.step_failed=Vaihe %s epäonnistui.
+menu.step_failed_chain=Vaihe %s epäonnistui. Ketju pysäytettiin.
+
+menu.section_general=§l§eYleiset
+menu.section_steps=§l§eVaiheet
+menu.section_this_step=§l§eTämä vaihe
+menu.steps_saved=§l§eTallennetut vaiheet
+menu.select_step=Valitse vaihe
+menu.edit_selected=Muokkaa valittua vaihetta
+
+menu.step_box=Vaihe %s
+menu.step_options=Vaiheen %s asetukset
+menu.confirm_title=Tallennetaanko muutokset?
+menu.confirm_body=Sinulla on tallentamattomia muutoksia.
+menu.discard=Hylkää
+
+menu.steps_header=Vaiheet
+menu.executed=Komento %s suoritettu.
+menu.feedback=Palaute
+menu.feedback_desc=Näytä onnistumis- ja virheilmoitukset
+menu.feedback_on=Palaute: päällä
+menu.feedback_off=Palaute: pois
+menu.error_message=Virheilmoitus
+menu.error_message_desc=Lähetetään, kun jokin epäonnistuu
+menu.item=Linkitetty esine
+menu.item_desc=Esim. stick. Tyhjä = ei mitään
+menu.item_from_hand=Käytä kädessä olevaa esinettä
+menu.item_empty_hand=Kätesi on tyhjä.
+menu.item_invalid=Tuntematon esine: %s
+menu.item_used=Tämä esine on jo käytössä komennolla %s.
+menu.item_label=Esine: %s
+
+menu.success_message=Viestin teksti
+menu.success_message_desc=Käytä {player} nimeä varten. Tyhjä = oletus
+menu.step_error=Virhe vaiheessa %1: /%2
+menu.no_effect=Komennolla ei ollut vaikutusta (kohdetta ei löytynyt tai mikään ei muuttunut).
+
+menu.admin_only=Vain operaattorit
+menu.required_tag=Vaadittu tunniste
+menu.required_tag_desc=Tyhjä = kuka tahansa pelaaja
+menu.cooldown_field=Jäähy (sekuntia)
+menu.cooldown=Odota %s sekuntia.
+menu.no_permission=Sinulla ei ole lupaa.
+menu.name_used=Tallennettu merkintä nimellä %s on jo olemassa.
+menu.variables=Muuttujat: {player} {x} {y} {z} {dim}
+menu.step_repeat=Toistot
+menu.step_interval=Väli (sekuntia)
+menu.step_test=Testaa vaihe
+menu.step_duplicate=Monista vaihe
+menu.duplicate=Monista komento
+
+menu.lock_on=Vain ylläpitäjät ja komentokuutiot: PÄÄLLÄ
+menu.lock_off=Vain ylläpitäjät ja komentokuutiot: POIS
+
+menu.dim_missing=Ulottuvuus %s ei ole käytettävissä. Tarkista, että sen lisäosa on käytössä.
+menu.allow_players=Salli pelaajat
+menu.allow_players_desc=Pois: vain operaattorit voivat käyttää sitä
+menu.access_all=Käyttöoikeus: operaattorit ja pelaajat
+menu.access_admin=Käyttöoikeus: vain operaattorit
+menu.delete_body=Poistetaanko "%s"? Tätä ei voi kumota.
+menu.no_target=Ei pelaajaa saatavilla.
+menu.name_ok=§aKelvollinen nimi
+menu.name_empty=§cKirjoita nimi
+menu.name_spaces=§cEi välilyöntejä (käytä _)
+menu.name_chars=§cVain kirjaimet, numerot, _ - .
+menu.name_long=§cEnintään 32 merkkiä
+menu.save_replace=Korvaa "%s"
+menu.save_new=Tallenna uutena
+menu.save_new_hint=Tallenna uutena kirjoittamalla eri nimi.
+menu.keep_editing=Jatka muokkaamista
+menu.item_not_copied=Esine jää vanhaan komentoon.
+
+menu.already_running=§e"%s" on jo käynnissä.
+menu.item_repeat=Esine suoritetaan toistuvasti
+menu.item_repeat_desc=Painikkeen pitäminen painettuna toistaa toiminnon, vaikka komento olisi vielä käynnissä
+
+menu.draft_kept=§7Luonnos säilytetty. Avaa se uudelleen jatkaaksesi.
+menu.info_location=Sijainti
+menu.info_usage=Käyttöohje
+menu.info_settings=Asetukset
+menu.info_cooldown=Viive: %ss

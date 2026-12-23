@@ -9,48 +9,47 @@ import {
   PlayerPermissionLevel,
 } from '@minecraft/server';
 
-// ---------- dados ----------
+// ---------- data ----------
 const STORE_KEY = 'bs:custom_commands';
 
 export interface Step {
-  cmd: string; // sem "/"
-  delay: number; // segundos antes de executar
-  dependent?: boolean; // só roda se a etapa anterior teve sucesso
-  timeout?: number; // segundos tentando até funcionar (0 = uma tentativa)
-  repeat?: number; // quantas vezes executa (padrão 1)
-  interval?: number; // segundos entre repetições
+  cmd: string; // without "/"
+  delay: number; // seconds to wait before running
+  dependent?: boolean; // only runs if the previous step succeeded
+  timeout?: number; // seconds to keep trying until it works (0 = single attempt)
+  repeat?: number; // how many times it runs (default 1)
+  interval?: number; // seconds between repetitions
 }
 
 export interface Saved {
   name: string;
   kind: 'command' | 'teleport';
-  steps?: Step[]; // comandos
-  command?: string; // formato antigo: "a; b; c" (migrado em getSteps)
-  chain?: boolean; // ligado: sequencial / desligado: todas começam juntas
+  steps?: Step[]; // commands
+  command?: string; // old format: "a; b; c" (migrated in getSteps)
+  chain?: boolean; // on: sequential / off: all start together
   pos?: { x: number; y: number; z: number };
   dim?: string;
-  allowBlock?: boolean; // padrão: permitido (só false bloqueia)
-  category?: string; // só organização (comandos e teleportes)
-  feedback?: boolean; // mensagem ao executar (só false desliga; erros sempre)
-  successMessage?: string; // vazio = aviso padrão; {player} = nome do jogador
-  errorMessage?: string; // texto enviado quando algo falha
-  item?: string; // item que executa o comando ao ser usado
-  adminOnly?: boolean; // só operadores executam
-  cooldown?: number; // segundos entre usos, por jogador
+  allowBlock?: boolean; // default: allowed (only false blocks)
+  category?: string; // organization only (commands and teleports)
+  feedback?: boolean; // message on run (only false disables it; errors always show)
+  successMessage?: string; // empty = default notice; {player} = player name
+  errorMessage?: string; // text sent when something fails
+  item?: string; // item that runs the command when used
+  itemRepeat?: boolean; // item can fire several times in a row
+  everyone?: boolean; // regular players can use it too (default: operators only)
+  cooldown?: number; // seconds between uses, per player
 }
 
 export const isAdmin = (p: Player) =>
   p.playerPermissionLevel === PlayerPermissionLevel.Operator;
 
-// trava geral, ligada por padrão: só operadores e command blocks executam
-const LOCK_KEY = 'bs:admin_lock';
-export const isAdminLock = () => world.getDynamicProperty(LOCK_KEY) !== false;
-export const setAdminLock = (on: boolean) =>
-  world.setDynamicProperty(LOCK_KEY, on);
+// per command/teleport: operators always; players only if allowed
+export const canUse = (p: Player, c: Saved) =>
+  isAdmin(p) || c.everyone === true;
 
 export const blockAllowed = (c: Saved) => c.allowBlock !== false;
 
-// normaliza etapas (inclui formatos antigos)
+// normalizes steps (including old formats)
 export const getSteps = (c: Saved): Step[] => {
   const raw: Step[] =
     c.steps ??
@@ -66,12 +65,12 @@ export const getSteps = (c: Saved): Step[] => {
     timeout: s.timeout ?? 0,
     repeat: s.repeat ?? 1,
     interval: s.interval ?? 0,
-    // cadeias antigas paravam na falha: equivale a cada etapa ser dependente
+    // old chains stopped on failure: same as every step being dependent
     dependent: s.dependent ?? (c.chain === true && i > 0),
   }));
 };
 
-// a lista é dividida em partes: cada dynamic property tem limite de tamanho
+// the list is split into parts: each dynamic property has a size limit
 const CHUNK = 8000;
 const partKey = (i: number) => (i ? `${STORE_KEY}:${i}` : STORE_KEY);
 
@@ -98,7 +97,7 @@ export const saveAll = (list: Saved[]) => {
       text.slice(i * CHUNK, (i + 1) * CHUNK),
     );
   }
-  // apaga sobras de quando a lista era maior
+  // removes leftovers from when the list was larger
   for (let i = total; world.getDynamicProperty(partKey(i)) !== undefined; i++) {
     world.setDynamicProperty(partKey(i), undefined);
   }
@@ -112,10 +111,10 @@ export const upsert = (entry: Saved) => {
   saveAll(list);
 };
 
-// nomes sem espaço, para funcionarem como argumento do comando
+// names without spaces, so they work as a command argument
 export const cleanName = (s: string) => s.trim().replace(/\s+/g, '_');
 
-// ---------- dimensões (vanilla + registradas por qualquer addon) ----------
+// ---------- dimensions (vanilla + registered by any add-on) ----------
 export const shortDim = (id: string) => id.replace(/^minecraft:/, '');
 
 const VANILLA: Record<string, string> = {
@@ -125,7 +124,7 @@ const VANILLA: Record<string, string> = {
 };
 export const dimName = (id: string) => VANILLA[shortDim(id)] ?? id;
 
-// vanilla primeiro; extra garante a dimensão onde o jogador está
+// vanilla first; extra ensures the dimension the player is in
 export const listDimensions = (extra?: string): string[] => {
   const ids = new Set(Object.keys(VANILLA));
   try {
@@ -137,7 +136,7 @@ export const listDimensions = (extra?: string): string[] => {
   return [...ids];
 };
 
-// undefined se o addon dono da dimensão foi removido
+// undefined if the add-on that owns the dimension was removed
 export const findDimension = (id: string): Dimension | undefined => {
   try {
     return world.getDimension(id);
@@ -180,9 +179,9 @@ export const parsePos = (text: string) => {
   return { x: n[0], y: n[1], z: n[2] };
 };
 
-// ---------- texto das caixas e itens ----------
-// separa "a; b" em dois comandos, ignorando ";" entre aspas, [] ou {}
-// use "\;" para escrever um ";" de verdade (ex.: em /say)
+// ---------- text boxes and items ----------
+// splits "a; b" into two commands, ignoring ";" inside quotes, [] or {}
+// use "\;" to write a literal ";" (e.g. in /say)
 export const splitCommands = (text: string): string[] => {
   const out: string[] = [];
   let part = '';
@@ -207,16 +206,16 @@ export const splitCommands = (text: string): string[] => {
   return out.map((c) => c.trim().replace(/^\//, '')).filter(Boolean);
 };
 
-// ao salvar de novo, um ";" literal precisa voltar a ser "\;"
+// when saving again, a literal ";" must become "\;" again
 export const escapeCommand = (cmd: string): string => {
   const parts = splitCommands(cmd);
-  // só protege comandos de texto; nos demais, o ";" separa etapas
+  // only protects text commands; in the others, ";" separates steps
   const isText =
     /^(say|me|tell|msg|w|title)\b/.test(cmd) && !/;\s*\//.test(cmd);
   return isText && parts.length > 1 ? cmd.replace(/;/g, '\\;') : cmd;
 };
 
-// "stick" -> "minecraft:stick"; vazio = sem item
+// "stick" -> "minecraft:stick"; empty = no item
 export const normalizeItem = (text: string) => {
   const id = text.trim().toLowerCase();
   return !id || id.includes(':') ? id : `minecraft:${id}`;
@@ -224,24 +223,24 @@ export const normalizeItem = (text: string) => {
 export const itemExists = (id: string) => ItemTypes.get(id) !== undefined;
 export const findByItem = (id: string) => loadAll().find((c) => c.item === id);
 
-// ---------- execução ----------
+// ---------- execution ----------
 const later = (fn: () => void, seconds: number) =>
   seconds > 0
     ? system.runTimeout(fn, Math.max(1, Math.round(seconds * 20)))
     : system.run(fn);
 
-// envia a todos os alvos (ignora quem saiu)
+// sends to all targets (skips those who left)
 const send = (targets: Player[], message: string | RawMessage) => {
   for (const t of targets) {
     try {
       t.sendMessage(message);
     } catch {
-      // jogador saiu
+      // player left
     }
   }
 };
 
-// aviso de execução: pode ser desligado por comando
+// run notice: can be disabled per command
 const notify = (c: Saved, targets: Player[], fallback: string) => {
   if (c.feedback === false) return;
   if (!c.successMessage) {
@@ -252,12 +251,12 @@ const notify = (c: Saved, targets: Player[], fallback: string) => {
     try {
       t.sendMessage(c.successMessage.replaceAll('{player}', t.name));
     } catch {
-      // jogador saiu
+      // player left
     }
   }
 };
 
-// erros são sempre enviados; step 0 = falha fora de uma etapa
+// errors are always sent; step 0 = failure outside a step
 const reportError = (
   c: Saved,
   targets: Player[],
@@ -294,37 +293,46 @@ const fill = (cmd: string, p: Player) => {
   return cmd.replace(/\{(player|x|y|z|dim)\}/g, (_, k: string) => values[k]);
 };
 
-// undefined = sucesso; senão, o motivo da falha
-const tryRun = (
-  cmd: string,
-  targets: Player[],
-  dim: Dimension,
-): string | RawMessage | undefined => {
+interface Result {
+  error?: string | RawMessage; // undefined = success
+  failed: Player[]; // targets that still need to retry
+}
+
+const tryRun = (cmd: string, targets: Player[], dim: Dimension): Result => {
+  const failed: Player[] = [];
   try {
-    let ok = true;
-    if (targets.length) {
-      for (const t of targets) {
-        if (t.runCommand(fill(cmd, t)).successCount === 0) ok = false;
-      }
-    } else {
-      ok = dim.runCommand(cmd).successCount > 0;
+    if (!targets.length) {
+      return dim.runCommand(cmd).successCount > 0
+        ? { failed }
+        : { failed, error: { translate: 'menu.no_effect' } };
     }
-    return ok ? undefined : { translate: 'menu.no_effect' };
+    const online = targets.filter((t) => t.isValid);
+    // everyone left: don't run the command without a target
+    if (!online.length) {
+      return { failed, error: { translate: 'menu.no_target' } };
+    }
+    for (const t of online) {
+      if (t.runCommand(fill(cmd, t)).successCount === 0) failed.push(t);
+    }
+    return failed.length
+      ? { failed, error: { translate: 'menu.no_effect' } }
+      : { failed };
   } catch (e) {
-    // texto do próprio jogo (comando inexistente, erro de sintaxe...)
-    return e instanceof Error ? e.message : String(e);
+    // the game's own message (unknown command, syntax error...)
+    return { failed, error: e instanceof Error ? e.message : String(e) };
   }
 };
 
-// execuções em andamento, para o /bs:stop
+// runs in progress, for /bs:stop
 interface Run {
   name: string;
-  owner?: string; // id de quem iniciou
+  owner?: string; // id of whoever started it
   cancelled: boolean;
+  key: string; // command + targets, to avoid running twice at once
 }
 const running = new Set<Run>();
 
-// retorna quantas execuções foram interrompidas
+// returns how many runs were stopped
 export function stopRuns(name?: string, owner?: string): number {
   let count = 0;
   for (const run of running) {
@@ -337,7 +345,7 @@ export function stopRuns(name?: string, owner?: string): number {
   return count;
 }
 
-// repete a etapa; cada repetição tenta até funcionar ou estourar o tempo
+// repeats the step; each repetition retries until it works or times out
 function runStep(
   s: Step,
   run: Run,
@@ -349,11 +357,15 @@ function runStep(
   let left = s.repeat ?? 1;
   let started = system.currentTick;
 
+  let waiting = targets;
+
   const attempt = () => {
     if (run.cancelled) return;
-    const error = tryRun(s.cmd, targets, dim);
+    const { error, failed } = tryRun(s.cmd, waiting, dim);
     if (error) {
       if (system.currentTick - started >= limit) return done(error);
+      // those who already succeeded don't run it again
+      if (failed.length) waiting = failed;
       system.runTimeout(attempt, 5);
       return;
     }
@@ -361,20 +373,32 @@ function runStep(
     const wait = Math.max(1, Math.round((s.interval ?? 0) * 20));
     system.runTimeout(() => {
       started = system.currentTick;
+      waiting = targets;
       attempt();
     }, wait);
   };
   attempt();
 }
 
+const runKey = (c: Saved, targets: Player[], dim: Dimension) =>
+  `${c.name}:${targets.length ? targets.map((t) => t.id).join() : dim.id}`;
+
+// sequences and repetitions take time: they don't restart while running
+const isBusy = (c: Saved, key: string) => {
+  const steps = getSteps(c);
+  if (steps.length < 2 && (steps[0]?.repeat ?? 1) < 2) return false;
+  return [...running].some((r) => r.key === key);
+};
+
 function runSteps(c: Saved, targets: Player[], dim: Dimension, owner?: string) {
   const steps = getSteps(c);
-  const run: Run = { name: c.name, owner, cancelled: false };
+  const key = runKey(c, targets, dim);
+  const run: Run = { name: c.name, owner, cancelled: false, key };
   running.add(run);
   let pending = steps.length;
   let failed = false;
 
-  // chamado uma vez por etapa; a última envia o aviso de sucesso
+  // called once per step; the last one sends the success notice
   const finish = (i: number, error?: string | RawMessage) => {
     if (error) {
       failed = true;
@@ -386,13 +410,13 @@ function runSteps(c: Saved, targets: Player[], dim: Dimension, owner?: string) {
   };
 
   if (c.chain) {
-    // sequencial: atraso conta a partir da etapa anterior
+    // sequential: the delay counts from the previous step
     let prevOk = true;
     const next = (i: number) => {
       if (i >= steps.length) return;
       const s = steps[i];
 
-      // dependente: pula (sem esperar) se a anterior não teve sucesso
+      // dependent: skips (without waiting) if the previous one failed
       if (i > 0 && s.dependent && !prevOk) {
         failed = true;
         send(targets, {
@@ -416,19 +440,20 @@ function runSteps(c: Saved, targets: Player[], dim: Dimension, owner?: string) {
     return;
   }
 
-  // sem cadeia: todas começam juntas, cada uma após o seu atraso
+  // no chain: all start together, each after its own delay
   steps.forEach((s, i) => {
     later(() => runStep(s, run, targets, dim, (e) => finish(i, e)), s.delay);
   });
 }
 
-// targets: jogadores que recebem o teleporte / executam o comando
-// dim: dimensão usada quando não há alvo (command block)
+// targets: players who get teleported / run the command
+// dim: dimension used when there is no target (command block)
 export function execute(
   c: Saved,
   targets: Player[],
   dim: Dimension,
   owner?: string,
+  overlap = false, // allows starting even if already running
 ): boolean {
   try {
     if (c.kind === 'teleport') {
@@ -441,12 +466,18 @@ export function execute(
         });
         return false;
       }
-      for (const t of targets) t.teleport(c.pos, { dimension });
+      for (const t of targets) {
+        if (t.isValid) t.teleport(c.pos, { dimension });
+      }
       notify(c, targets, 'menu.teleported');
       return true;
     }
 
     if (!getSteps(c).length) return false;
+    if (!overlap && isBusy(c, runKey(c, targets, dim))) {
+      send(targets, { translate: 'menu.already_running', with: [c.name] });
+      return false;
+    }
     runSteps(c, targets, dim, owner);
     return true;
   } catch (e) {
@@ -455,17 +486,17 @@ export function execute(
   }
 }
 
-// ---------- permissão e cooldown ----------
-const readyAt = new Map<string, number>(); // comando:jogador -> tick
+// ---------- permission and cooldown ----------
+const readyAt = new Map<string, number>(); // command:player -> tick
 export function trigger(
   c: Saved,
   caller: Player | undefined,
   targets: Player[],
   dim: Dimension,
+  overlap = false,
 ): boolean {
   if (caller) {
-    const allowed = isAdmin(caller) || (!isAdminLock() && !c.adminOnly);
-    if (!allowed) {
+    if (!canUse(caller, c)) {
       caller.sendMessage({ translate: 'menu.no_permission' });
       return false;
     }
@@ -478,7 +509,13 @@ export function trigger(
       });
       return false;
     }
-    if (c.cooldown) readyAt.set(key, system.currentTick + c.cooldown * 20);
   }
-  return execute(c, targets, dim, caller?.id);
+  // a regular player only affects themselves (blocks "/bs:run name @a")
+  const final = caller && !isAdmin(caller) ? [caller] : targets;
+  const started = execute(c, final, dim, caller?.id, overlap);
+  if (started && caller && c.cooldown) {
+    const key = `${c.name}:${caller.id}`;
+    readyAt.set(key, system.currentTick + c.cooldown * 20);
+  }
+  return started;
 }

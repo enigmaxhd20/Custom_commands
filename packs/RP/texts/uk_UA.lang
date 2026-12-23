@@ -1,0 +1,145 @@
+pack.name=Власні команди
+pack.description=§2Цей аддон спрощує додавання та копіювання багаточастинних або складних команд.
+menu.list=Переглянути команди
+menu.title=Створювач Comads
+menu.list_title=Усі команди
+menu.quick_run=Швидкий запуск
+menu.empty=Збережених команд ще немає.
+menu.create_command=Створити команду
+menu.create_teleport=Створити телепорт
+menu.field_name=Назва
+menu.field_commands=Команди
+menu.field_commands_desc=Без "/". Розділяйте кілька команд за допомогою ;
+menu.field_location=Місцезнаходження
+menu.field_location_desc=Формат: x y z (заповнено вашою позицією)
+menu.field_dimension=Вимір
+menu.open=Відкрити
+menu.run=Виконати
+menu.delete_one=Видалити
+menu.back=Назад
+menu.save=Зберегти
+menu.saved=Збережено: %s
+menu.deleted=Видалено: %s
+menu.teleported=Телепортовано до %s
+menu.invalid=Недійсна назва, команда або місцезнаходження.
+menu.error=Помилка: %s
+
+menu.areas=Збережені зони
+menu.areas_title=Збережені зони
+menu.no_areas=Збережених зон ще немає.
+menu.teleport_here=Телепортувати
+menu.allow_block=Дозволити командний блок
+menu.allow_block_desc=Дозволяє запускати без гравця (командний блок). Для телепортів потрібна ціль, наприклад @p.
+menu.block_on=§aКомандний блок: дозволено
+menu.block_off=§cКомандний блок: заборонено
+
+menu.field_category=Категорія
+menu.field_category_desc=Необов’язково. Використовується лише для впорядкування списку збережених зон.
+menu.no_category=§l§7Без категорії
+menu.category_label=Категорія: %s
+
+menu.field_chain_desc=Увімк.: кроки виконуються по черзі, і кожна затримка відраховується після завершення попереднього кроку. Вимк.: усі кроки починаються одночасно, кожен після власної затримки (залежні кроки ігноруються).
+menu.step_timeout=Час відповіді (секунди)
+menu.step_timeout_desc=Повторює команду, доки вона не вдасться. 0 = одна спроба. Якщо час вичерпано, крок вважається невдалим.
+menu.step_dependent=Залежить від попереднього кроку
+menu.step_dependent_desc=Виконується лише якщо попередній крок був успішним; інакше пропускається. Потребує увімкненого ланцюжка кроків.
+menu.step_skipped=Крок %s пропущено (попередній крок не вдався).
+
+menu.edit=Редагувати
+menu.field_chain=Ланцюжок кроків
+menu.chain_on=§aЛанцюжок: увімк. (послідовно, зупинка при помилці)
+menu.chain_off=§7Ланцюжок: вимк. (незалежні кроки)
+menu.steps=Кроки
+menu.steps_empty=Кроків ще немає. Додайте принаймні один.
+menu.add_step=Додати крок
+menu.edit_step=Редагувати крок
+menu.step_title=Крок %s
+menu.step_command=Команда
+menu.step_command_desc=Без "/".
+menu.step_delay=Затримка (секунди)
+menu.step_delay_desc=Ланцюжок увімк.: чекати після попереднього кроку. Ланцюжок вимк.: чекати від початку.
+menu.move_up=Перемістити вгору
+menu.move_down=Перемістити вниз
+menu.remove_step=Видалити крок
+menu.need_step=Додайте принаймні один крок.
+menu.step_failed=Крок %s не вдався.
+menu.step_failed_chain=Крок %s не вдався. Ланцюжок зупинено.
+
+menu.section_general=§l§eЗагальне
+menu.section_steps=§l§eКроки
+menu.section_this_step=§l§eЦей крок
+menu.steps_saved=§l§eЗбережені кроки
+menu.select_step=Вибрати крок
+menu.edit_selected=Редагувати вибраний крок
+
+menu.step_box=Крок %s
+menu.step_options=Параметри кроку %s
+menu.confirm_title=Зберегти зміни?
+menu.confirm_body=У вас є незбережені зміни.
+menu.discard=Відхилити
+
+menu.steps_header=Кроки
+menu.executed=Команду %s виконано.
+menu.feedback=Зворотний зв’язок
+menu.feedback_desc=Показувати повідомлення про успіх і помилки
+menu.feedback_on=Зворотний зв’язок: увімк.
+menu.feedback_off=Зворотний зв’язок: вимк.
+menu.error_message=Повідомлення про помилку
+menu.error_message_desc=Надсилається, коли щось іде не так
+menu.item=Прив’язаний предмет
+menu.item_desc=Напр. stick. Порожньо = немає
+menu.item_from_hand=Використати предмет у руці
+menu.item_empty_hand=Ваша рука порожня.
+menu.item_invalid=Невідомий предмет: %s
+menu.item_used=Цей предмет уже використовується %s.
+menu.item_label=Предмет: %s
+
+menu.success_message=Текст повідомлення
+menu.success_message_desc=Використовуйте {player} для імені. Порожньо = за замовчуванням
+menu.step_error=Помилка на кроці %1: /%2
+menu.no_effect=Команда не мала ефекту (ціль не знайдено або нічого не змінилося).
+
+menu.admin_only=Лише оператори
+menu.required_tag=Обов’язковий тег
+menu.required_tag_desc=Порожньо = будь-який гравець
+menu.cooldown_field=Перезарядка (секунди)
+menu.cooldown=Зачекайте %s секунд.
+menu.no_permission=У вас немає дозволу.
+menu.name_used=Збережений запис з назвою %s уже існує.
+menu.variables=Змінні: {player} {x} {y} {z} {dim}
+menu.step_repeat=Повторення
+menu.step_interval=Інтервал (секунди)
+menu.step_test=Перевірити крок
+menu.step_duplicate=Дублювати крок
+menu.duplicate=Дублювати команду
+
+menu.lock_on=Лише адміни та командні блоки: УВІМК.
+menu.lock_off=Лише адміни та командні блоки: ВИМК.
+
+menu.dim_missing=Вимір %s недоступний. Перевірте, чи активний його аддон.
+menu.allow_players=Дозволити гравцям
+menu.allow_players_desc=Вимк.: використовувати можуть лише оператори
+menu.access_all=Доступ: оператори та гравці
+menu.access_admin=Доступ: лише оператори
+menu.delete_body=Видалити "%s"? Цю дію неможливо скасувати.
+menu.no_target=Немає доступних гравців.
+menu.name_ok=§aДійсна назва
+menu.name_empty=§cВведіть назву
+menu.name_spaces=§cБез пробілів (використовуйте _)
+menu.name_chars=§cЛише літери, цифри, _ - .
+menu.name_long=§cМаксимум 32 символи
+menu.save_replace=Замінити "%s"
+menu.save_new=Зберегти як нове
+menu.save_new_hint=Щоб зберегти як нове, введіть іншу назву.
+menu.keep_editing=Продовжити редагування
+menu.item_not_copied=Предмет залишається на старій команді.
+
+menu.already_running=§e"%s" уже виконується.
+menu.item_repeat=Предмет виконується повторно
+menu.item_repeat_desc=Утримування кнопки повторює дію, навіть якщо команда ще виконується
+
+menu.draft_kept=§7Чернетку збережено. Відкрийте її знову, щоб продовжити.
+menu.info_location=Розташування
+menu.info_usage=Як використовувати
+menu.info_settings=Параметри
+menu.info_cooldown=Час відновлення: %ss

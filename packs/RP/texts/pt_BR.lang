@@ -1,0 +1,145 @@
+pack.name=Comandos personalizados
+pack.description=§2Este addon facilita adicionar e copiar comandos complexos ou em várias etapas.
+menu.list=Ver comandos
+menu.title=Comads criador
+menu.list_title=Todos os comandos
+menu.quick_run=Execução rápida
+menu.empty=Nenhum comando salvo ainda.
+menu.create_command=Criar comando
+menu.create_teleport=Criar teleporte
+menu.field_name=Nome
+menu.field_commands=Comandos
+menu.field_commands_desc=Sem "/". Separe vários com ;
+menu.field_location=Localização
+menu.field_location_desc=Formato: x y z (pré-preenchido com sua posição)
+menu.field_dimension=Dimensão
+menu.open=Abrir
+menu.run=Executar
+menu.delete_one=Excluir
+menu.back=Voltar
+menu.save=Salvar
+menu.saved=Salvo: %s
+menu.deleted=Excluído: %s
+menu.teleported=Teleportado para %s
+menu.invalid=Nome, comando ou localização inválidos.
+menu.error=Erro: %s
+
+menu.areas=Áreas salvas
+menu.areas_title=Áreas salvas
+menu.no_areas=Nenhuma área salva ainda.
+menu.teleport_here=Teleportar
+menu.allow_block=Permitir bloco de comando
+menu.allow_block_desc=Permite executar sem jogador (bloco de comando). Teleportes precisam de um alvo como @p.
+menu.block_on=§aBloco de comando: permitido
+menu.block_off=§cBloco de comando: não permitido
+
+menu.field_category=Categoria
+menu.field_category_desc=Opcional. Usado apenas para organizar a lista de áreas salvas.
+menu.no_category=§l§7Sem categoria
+menu.category_label=Categoria: %s
+
+menu.field_chain_desc=Ligado: as etapas rodam em ordem e cada atraso conta após o fim da anterior. Desligado: todas começam juntas, cada uma após seu próprio atraso (etapas dependentes são ignoradas).
+menu.step_timeout=Tempo de resposta (segundos)
+menu.step_timeout_desc=Continua tentando o comando até funcionar. 0 = tenta uma vez. Se o tempo acabar, a etapa conta como falha.
+menu.step_dependent=Depende da etapa anterior
+menu.step_dependent_desc=Só executa se a etapa anterior deu certo; caso contrário, é pulada. Exige Etapas em cadeia ativadas.
+menu.step_skipped=Etapa %s pulada (a etapa anterior falhou).
+
+menu.edit=Editar
+menu.field_chain=Etapas em cadeia
+menu.chain_on=§aCadeia: ligada (sequencial, para na falha)
+menu.chain_off=§7Cadeia: desligada (etapas independentes)
+menu.steps=Etapas
+menu.steps_empty=Nenhuma etapa ainda. Adicione pelo menos uma.
+menu.add_step=Adicionar etapa
+menu.edit_step=Editar etapa
+menu.step_title=Etapa %s
+menu.step_command=Comando
+menu.step_command_desc=Sem "/".
+menu.step_delay=Atraso (segundos)
+menu.step_delay_desc=Cadeia ligada: espera após a etapa anterior. Cadeia desligada: espera desde o início.
+menu.move_up=Mover para cima
+menu.move_down=Mover para baixo
+menu.remove_step=Remover etapa
+menu.need_step=Adicione pelo menos uma etapa.
+menu.step_failed=Etapa %s falhou.
+menu.step_failed_chain=Etapa %s falhou. A cadeia foi interrompida.
+
+menu.section_general=§l§eGeral
+menu.section_steps=§l§eEtapas
+menu.section_this_step=§l§eEsta etapa
+menu.steps_saved=§l§eEtapas salvas
+menu.select_step=Selecionar etapa
+menu.edit_selected=Editar etapa selecionada
+
+menu.step_box=Etapa %s
+menu.step_options=Opções da etapa %s
+menu.confirm_title=Salvar alterações?
+menu.confirm_body=Você tem alterações não salvas.
+menu.discard=Descartar
+
+menu.steps_header=Etapas
+menu.executed=Comando %s executado.
+menu.feedback=Retorno
+menu.feedback_desc=Mostrar mensagens de sucesso e erro
+menu.feedback_on=Retorno: ativado
+menu.feedback_off=Retorno: desativado
+menu.error_message=Mensagem de erro
+menu.error_message_desc=Enviada quando algo falha
+menu.item=Item vinculado
+menu.item_desc=Ex.: stick. Vazio = nenhum
+menu.item_from_hand=Usar item da mão
+menu.item_empty_hand=Sua mão está vazia.
+menu.item_invalid=Item desconhecido: %s
+menu.item_used=Este item já está sendo usado por %s.
+menu.item_label=Item: %s
+
+menu.success_message=Texto da mensagem
+menu.success_message_desc=Use {player} para o nome. Vazio = padrão
+menu.step_error=Erro na etapa %1: /%2
+menu.no_effect=O comando não teve efeito (nenhum alvo encontrado ou nada mudou).
+
+menu.admin_only=Apenas operadores
+menu.required_tag=Tag obrigatória
+menu.required_tag_desc=Vazio = qualquer jogador
+menu.cooldown_field=Recarga (segundos)
+menu.cooldown=Aguarde %s segundos.
+menu.no_permission=Você não tem permissão.
+menu.name_used=Já existe uma entrada salva chamada %s.
+menu.variables=Variáveis: {player} {x} {y} {z} {dim}
+menu.step_repeat=Repetições
+menu.step_interval=Intervalo (segundos)
+menu.step_test=Testar etapa
+menu.step_duplicate=Duplicar etapa
+menu.duplicate=Duplicar comando
+
+menu.lock_on=Apenas admins e blocos de comando: LIGADO
+menu.lock_off=Apenas admins e blocos de comando: DESLIGADO
+
+menu.dim_missing=A dimensão %s não está disponível. Verifique se o addon dela está ativo.
+menu.allow_players=Permitir jogadores
+menu.allow_players_desc=Desligado: apenas operadores podem usar
+menu.access_all=Acesso: operadores e jogadores
+menu.access_admin=Acesso: apenas operadores
+menu.delete_body=Excluir "%s"? Isso não pode ser desfeito.
+menu.no_target=Nenhum jogador disponível.
+menu.name_ok=§aNome válido
+menu.name_empty=§cDigite um nome
+menu.name_spaces=§cSem espaços (use _)
+menu.name_chars=§cApenas letras, números, _ - .
+menu.name_long=§cMáximo de 32 caracteres
+menu.save_replace=Substituir "%s"
+menu.save_new=Salvar como novo
+menu.save_new_hint=Para salvar como novo, digite outro nome.
+menu.keep_editing=Continuar editando
+menu.item_not_copied=O item permanece no comando antigo.
+
+menu.already_running=§e"%s" já está em execução.
+menu.item_repeat=O item é executado repetidamente
+menu.item_repeat_desc=Segurar o botão repete, mesmo enquanto o comando ainda está em execução
+
+menu.draft_kept=§7Rascunho mantido. Abra-o novamente para continuar.
+menu.info_location=Localização
+menu.info_usage=Como usar
+menu.info_settings=Opções
+menu.info_cooldown=Tempo de recarga: %ss

@@ -1,0 +1,145 @@
+pack.name=Aangepaste opdrachten
+pack.description=§2Deze add-on maakt het makkelijker om opdrachten met meerdere delen of complexe opdrachten toe te voegen en te kopiëren.
+menu.list=Opdrachten bekijken
+menu.title=Comads-maker
+menu.list_title=Alle opdrachten
+menu.quick_run=Snel uitvoeren
+menu.empty=Nog geen opgeslagen opdrachten.
+menu.create_command=Opdracht maken
+menu.create_teleport=Teleport maken
+menu.field_name=Naam
+menu.field_commands=Opdrachten
+menu.field_commands_desc=Zonder "/". Scheid meerdere opdrachten met ;
+menu.field_location=Locatie
+menu.field_location_desc=Indeling: x y z (vooraf ingevuld met jouw positie)
+menu.field_dimension=Dimensie
+menu.open=Openen
+menu.run=Uitvoeren
+menu.delete_one=Verwijderen
+menu.back=Terug
+menu.save=Opslaan
+menu.saved=Opgeslagen: %s
+menu.deleted=Verwijderd: %s
+menu.teleported=Geteleporteerd naar %s
+menu.invalid=Ongeldige naam, opdracht of locatie.
+menu.error=Fout: %s
+
+menu.areas=Opgeslagen gebieden
+menu.areas_title=Opgeslagen gebieden
+menu.no_areas=Nog geen opgeslagen gebieden.
+menu.teleport_here=Teleporteren
+menu.allow_block=Opdrachtblok toestaan
+menu.allow_block_desc=Laat dit uitvoeren zonder speler (opdrachtblok). Teleports hebben een doel nodig zoals @p.
+menu.block_on=§aOpdrachtblok: toegestaan
+menu.block_off=§cOpdrachtblok: niet toegestaan
+
+menu.field_category=Categorie
+menu.field_category_desc=Optioneel. Wordt alleen gebruikt om de lijst met opgeslagen gebieden te ordenen.
+menu.no_category=§l§7Geen categorie
+menu.category_label=Categorie: %s
+
+menu.field_chain_desc=Aan: stappen lopen op volgorde en elke vertraging telt vanaf het einde van de vorige stap. Uit: alle stappen starten tegelijk, elk na een eigen vertraging (afhankelijke stappen worden genegeerd).
+menu.step_timeout=Responstijd (seconden)
+menu.step_timeout_desc=Blijft de opdracht opnieuw proberen tot deze slaagt. 0 = één keer proberen. Als de tijd om is, telt de stap als mislukt.
+menu.step_dependent=Afhankelijk van vorige stap
+menu.step_dependent_desc=Wordt alleen uitgevoerd als de vorige stap is geslaagd; anders wordt deze overgeslagen. Vereist Stappen koppelen aan.
+menu.step_skipped=Stap %s overgeslagen (vorige stap mislukt).
+
+menu.edit=Bewerken
+menu.field_chain=Stappen koppelen
+menu.chain_on=§aKetting: aan (opeenvolgend, stopt bij fout)
+menu.chain_off=§7Ketting: uit (onafhankelijke stappen)
+menu.steps=Stappen
+menu.steps_empty=Nog geen stappen. Voeg er minstens één toe.
+menu.add_step=Stap toevoegen
+menu.edit_step=Stap bewerken
+menu.step_title=Stap %s
+menu.step_command=Opdracht
+menu.step_command_desc=Zonder "/".
+menu.step_delay=Vertraging (seconden)
+menu.step_delay_desc=Ketting aan: wachten na vorige stap. Ketting uit: wachten vanaf het begin.
+menu.move_up=Omhoog
+menu.move_down=Omlaag
+menu.remove_step=Stap verwijderen
+menu.need_step=Voeg minstens één stap toe.
+menu.step_failed=Stap %s mislukt.
+menu.step_failed_chain=Stap %s mislukt. De ketting is gestopt.
+
+menu.section_general=§l§eAlgemeen
+menu.section_steps=§l§eStappen
+menu.section_this_step=§l§eDeze stap
+menu.steps_saved=§l§eOpgeslagen stappen
+menu.select_step=Stap selecteren
+menu.edit_selected=Geselecteerde stap bewerken
+
+menu.step_box=Stap %s
+menu.step_options=Opties voor stap %s
+menu.confirm_title=Wijzigingen opslaan?
+menu.confirm_body=Je hebt niet-opgeslagen wijzigingen.
+menu.discard=Negeren
+
+menu.steps_header=Stappen
+menu.executed=Opdracht %s uitgevoerd.
+menu.feedback=Feedback
+menu.feedback_desc=Succes- en foutmeldingen tonen
+menu.feedback_on=Feedback: aan
+menu.feedback_off=Feedback: uit
+menu.error_message=Foutmelding
+menu.error_message_desc=Verzonden wanneer er iets mislukt
+menu.item=Gekoppeld item
+menu.item_desc=Bijv. stick. Leeg = geen
+menu.item_from_hand=Item in hand gebruiken
+menu.item_empty_hand=Je hand is leeg.
+menu.item_invalid=Onbekend item: %s
+menu.item_used=Dit item wordt al gebruikt door %s.
+menu.item_label=Item: %s
+
+menu.success_message=Berichttekst
+menu.success_message_desc=Gebruik {player} voor de naam. Leeg = standaard
+menu.step_error=Fout bij stap %1: /%2
+menu.no_effect=De opdracht had geen effect (geen doel gevonden of niets gewijzigd).
+
+menu.admin_only=Alleen operators
+menu.required_tag=Vereiste tag
+menu.required_tag_desc=Leeg = elke speler
+menu.cooldown_field=Afkoeltijd (seconden)
+menu.cooldown=Wacht %s seconden.
+menu.no_permission=Je hebt geen toestemming.
+menu.name_used=Er bestaat al een opgeslagen vermelding met de naam %s.
+menu.variables=Variabelen: {player} {x} {y} {z} {dim}
+menu.step_repeat=Herhalingen
+menu.step_interval=Interval (seconden)
+menu.step_test=Stap testen
+menu.step_duplicate=Stap dupliceren
+menu.duplicate=Opdracht dupliceren
+
+menu.lock_on=Alleen beheerders en opdrachtblokken: AAN
+menu.lock_off=Alleen beheerders en opdrachtblokken: UIT
+
+menu.dim_missing=Dimensie %s is niet beschikbaar. Controleer of de add-on ervan actief is.
+menu.allow_players=Spelers toestaan
+menu.allow_players_desc=Uit: alleen operators kunnen dit gebruiken
+menu.access_all=Toegang: operators en spelers
+menu.access_admin=Toegang: alleen operators
+menu.delete_body="%s" verwijderen? Dit kan niet ongedaan worden gemaakt.
+menu.no_target=Geen speler beschikbaar.
+menu.name_ok=§aGeldige naam
+menu.name_empty=§cTyp een naam
+menu.name_spaces=§cGeen spaties (gebruik _)
+menu.name_chars=§cAlleen letters, cijfers, _ - .
+menu.name_long=§cMaximaal 32 tekens
+menu.save_replace="%s" vervangen
+menu.save_new=Opslaan als nieuw
+menu.save_new_hint=Typ een andere naam om als nieuw op te slaan.
+menu.keep_editing=Blijven bewerken
+menu.item_not_copied=Het item blijft op de oude opdracht.
+
+menu.already_running=§e"%s" wordt al uitgevoerd.
+menu.item_repeat=Item wordt herhaald uitgevoerd
+menu.item_repeat_desc=Als je de knop vasthoudt, wordt het herhaald, ook terwijl de opdracht nog wordt uitgevoerd
+
+menu.draft_kept=§7Concept behouden. Open het opnieuw om door te gaan.
+menu.info_location=Locatie
+menu.info_usage=Hoe te gebruiken
+menu.info_settings=Opties
+menu.info_cooldown=Herlaadtijd: %ss

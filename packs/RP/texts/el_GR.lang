@@ -1,0 +1,145 @@
+pack.name=Προσαρμοσμένες εντολές
+pack.description=§2Αυτό το πρόσθετο διευκολύνει την προσθήκη και την αντιγραφή εντολών πολλών μερών ή σύνθετων εντολών.
+menu.list=Προβολή εντολών
+menu.title=Δημιουργός Comads
+menu.list_title=Όλες οι εντολές
+menu.quick_run=Γρήγορη εκτέλεση
+menu.empty=Δεν υπάρχουν ακόμη αποθηκευμένες εντολές.
+menu.create_command=Δημιουργία εντολής
+menu.create_teleport=Δημιουργία τηλεμεταφοράς
+menu.field_name=Όνομα
+menu.field_commands=Εντολές
+menu.field_commands_desc=Χωρίς "/". Διαχωρίστε πολλές με ;
+menu.field_location=Τοποθεσία
+menu.field_location_desc=Μορφή: x y z (προσυμπληρωμένο με τη θέση σας)
+menu.field_dimension=Διάσταση
+menu.open=Άνοιγμα
+menu.run=Εκτέλεση
+menu.delete_one=Διαγραφή
+menu.back=Πίσω
+menu.save=Αποθήκευση
+menu.saved=Αποθηκεύτηκε: %s
+menu.deleted=Διαγράφηκε: %s
+menu.teleported=Τηλεμεταφέρθηκε στο %s
+menu.invalid=Μη έγκυρο όνομα, εντολή ή τοποθεσία.
+menu.error=Σφάλμα: %s
+
+menu.areas=Αποθηκευμένες περιοχές
+menu.areas_title=Αποθηκευμένες περιοχές
+menu.no_areas=Δεν υπάρχουν ακόμη αποθηκευμένες περιοχές.
+menu.teleport_here=Τηλεμεταφορά
+menu.allow_block=Να επιτρέπεται το μπλοκ εντολών
+menu.allow_block_desc=Επιτρέπει την εκτέλεση χωρίς παίκτη (μπλοκ εντολών). Οι τηλεμεταφορές χρειάζονται στόχο, π.χ. @p.
+menu.block_on=§aΜπλοκ εντολών: επιτρέπεται
+menu.block_off=§cΜπλοκ εντολών: δεν επιτρέπεται
+
+menu.field_category=Κατηγορία
+menu.field_category_desc=Προαιρετικό. Χρησιμοποιείται μόνο για την οργάνωση της λίστας αποθηκευμένων περιοχών.
+menu.no_category=§l§7Χωρίς κατηγορία
+menu.category_label=Κατηγορία: %s
+
+menu.field_chain_desc=Ενεργό: τα βήματα εκτελούνται με τη σειρά και κάθε καθυστέρηση μετρά από το τέλος του προηγούμενου βήματος. Ανενεργό: όλα τα βήματα ξεκινούν ταυτόχρονα, το καθένα μετά τη δική του καθυστέρηση (τα εξαρτώμενα βήματα αγνοούνται).
+menu.step_timeout=Χρόνος απόκρισης (δευτερόλεπτα)
+menu.step_timeout_desc=Επαναλαμβάνει την εντολή μέχρι να πετύχει. 0 = μία προσπάθεια. Αν λήξει ο χρόνος, το βήμα θεωρείται αποτυχημένο.
+menu.step_dependent=Εξαρτάται από το προηγούμενο βήμα
+menu.step_dependent_desc=Εκτελείται μόνο αν το προηγούμενο βήμα πέτυχε· αλλιώς παραλείπεται. Απαιτεί ενεργοποιημένη αλυσίδα βημάτων.
+menu.step_skipped=Το βήμα %s παραλείφθηκε (το προηγούμενο βήμα απέτυχε).
+
+menu.edit=Επεξεργασία
+menu.field_chain=Σύνδεση βημάτων σε αλυσίδα
+menu.chain_on=§aΑλυσίδα: ενεργή (σειριακή, σταματά σε σφάλμα)
+menu.chain_off=§7Αλυσίδα: ανενεργή (ανεξάρτητα βήματα)
+menu.steps=Βήματα
+menu.steps_empty=Δεν υπάρχουν ακόμη βήματα. Προσθέστε τουλάχιστον ένα.
+menu.add_step=Προσθήκη βήματος
+menu.edit_step=Επεξεργασία βήματος
+menu.step_title=Βήμα %s
+menu.step_command=Εντολή
+menu.step_command_desc=Χωρίς "/".
+menu.step_delay=Καθυστέρηση (δευτερόλεπτα)
+menu.step_delay_desc=Αλυσίδα ενεργή: αναμονή μετά το προηγούμενο βήμα. Αλυσίδα ανενεργή: αναμονή από την αρχή.
+menu.move_up=Μετακίνηση επάνω
+menu.move_down=Μετακίνηση κάτω
+menu.remove_step=Αφαίρεση βήματος
+menu.need_step=Προσθέστε τουλάχιστον ένα βήμα.
+menu.step_failed=Το βήμα %s απέτυχε.
+menu.step_failed_chain=Το βήμα %s απέτυχε. Η αλυσίδα σταμάτησε.
+
+menu.section_general=§l§eΓενικά
+menu.section_steps=§l§eΒήματα
+menu.section_this_step=§l§eΑυτό το βήμα
+menu.steps_saved=§l§eΑποθηκευμένα βήματα
+menu.select_step=Επιλογή βήματος
+menu.edit_selected=Επεξεργασία επιλεγμένου βήματος
+
+menu.step_box=Βήμα %s
+menu.step_options=Επιλογές βήματος %s
+menu.confirm_title=Αποθήκευση αλλαγών;
+menu.confirm_body=Έχετε μη αποθηκευμένες αλλαγές.
+menu.discard=Απόρριψη
+
+menu.steps_header=Βήματα
+menu.executed=Εκτελέστηκε η εντολή %s.
+menu.feedback=Ανάδραση
+menu.feedback_desc=Εμφάνιση μηνυμάτων επιτυχίας και σφάλματος
+menu.feedback_on=Ανάδραση: ενεργή
+menu.feedback_off=Ανάδραση: ανενεργή
+menu.error_message=Μήνυμα σφάλματος
+menu.error_message_desc=Αποστέλλεται όταν κάτι αποτύχει
+menu.item=Συνδεδεμένο αντικείμενο
+menu.item_desc=Π.χ. stick. Κενό = κανένα
+menu.item_from_hand=Χρήση αντικειμένου στο χέρι
+menu.item_empty_hand=Το χέρι σας είναι άδειο.
+menu.item_invalid=Άγνωστο αντικείμενο: %s
+menu.item_used=Αυτό το αντικείμενο χρησιμοποιείται ήδη από το %s.
+menu.item_label=Αντικείμενο: %s
+
+menu.success_message=Κείμενο μηνύματος
+menu.success_message_desc=Χρησιμοποιήστε το {player} για το όνομα. Κενό = προεπιλογή
+menu.step_error=Σφάλμα στο βήμα %1: /%2
+menu.no_effect=Η εντολή δεν είχε αποτέλεσμα (δεν βρέθηκε στόχος ή δεν άλλαξε τίποτα).
+
+menu.admin_only=Μόνο χειριστές
+menu.required_tag=Απαιτούμενη ετικέτα
+menu.required_tag_desc=Κενό = οποιοσδήποτε παίκτης
+menu.cooldown_field=Χρόνος αναμονής (δευτερόλεπτα)
+menu.cooldown=Περιμένετε %s δευτερόλεπτα.
+menu.no_permission=Δεν έχετε άδεια.
+menu.name_used=Υπάρχει ήδη αποθηκευμένη καταχώριση με το όνομα %s.
+menu.variables=Μεταβλητές: {player} {x} {y} {z} {dim}
+menu.step_repeat=Επαναλήψεις
+menu.step_interval=Μεσοδιάστημα (δευτερόλεπτα)
+menu.step_test=Δοκιμή βήματος
+menu.step_duplicate=Διπλασιασμός βήματος
+menu.duplicate=Διπλασιασμός εντολής
+
+menu.lock_on=Μόνο διαχειριστές και μπλοκ εντολών: ΕΝΕΡΓΟ
+menu.lock_off=Μόνο διαχειριστές και μπλοκ εντολών: ΑΝΕΝΕΡΓΟ
+
+menu.dim_missing=Η διάσταση %s δεν είναι διαθέσιμη. Ελέγξτε αν το πρόσθετό της είναι ενεργό.
+menu.allow_players=Να επιτρέπονται οι παίκτες
+menu.allow_players_desc=Ανενεργό: μπορούν να το χρησιμοποιούν μόνο χειριστές
+menu.access_all=Πρόσβαση: χειριστές και παίκτες
+menu.access_admin=Πρόσβαση: μόνο χειριστές
+menu.delete_body=Διαγραφή "%s"; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.
+menu.no_target=Δεν υπάρχει διαθέσιμος παίκτης.
+menu.name_ok=§aΈγκυρο όνομα
+menu.name_empty=§cΕισαγάγετε ένα όνομα
+menu.name_spaces=§cΧωρίς κενά (χρησιμοποιήστε _)
+menu.name_chars=§cΜόνο γράμματα, αριθμοί, _ - .
+menu.name_long=§cΈως 32 χαρακτήρες
+menu.save_replace=Αντικατάσταση "%s"
+menu.save_new=Αποθήκευση ως νέο
+menu.save_new_hint=Για αποθήκευση ως νέο, εισαγάγετε διαφορετικό όνομα.
+menu.keep_editing=Συνέχεια επεξεργασίας
+menu.item_not_copied=Το αντικείμενο παραμένει στην παλιά εντολή.
+
+menu.already_running=§eΤο "%s" εκτελείται ήδη.
+menu.item_repeat=Το αντικείμενο εκτελείται επανειλημμένα
+menu.item_repeat_desc=Το κρατημένο πάτημα επαναλαμβάνει την ενέργεια, ακόμη και όταν η εντολή εκτελείται
+
+menu.draft_kept=§7Το πρόχειρο διατηρήθηκε. Ανοίξτε το ξανά για να συνεχίσετε.
+menu.info_location=Τοποθεσία
+menu.info_usage=Πώς να χρησιμοποιηθεί
+menu.info_settings=Επιλογές
+menu.info_cooldown=Χρόνος επαναφόρτισης: %ss

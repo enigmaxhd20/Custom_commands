@@ -1,0 +1,145 @@
+pack.name=Własne komendy
+pack.description=§2Ten dodatek ułatwia dodawanie i kopiowanie wieloczęściowych lub złożonych komend.
+menu.list=Zobacz komendy
+menu.title=Kreator Comads
+menu.list_title=Wszystkie komendy
+menu.quick_run=Szybkie uruchomienie
+menu.empty=Brak zapisanych komend.
+menu.create_command=Utwórz komendę
+menu.create_teleport=Utwórz teleport
+menu.field_name=Nazwa
+menu.field_commands=Komendy
+menu.field_commands_desc=Bez "/". Oddziel kilka znakami ;
+menu.field_location=Lokalizacja
+menu.field_location_desc=Format: x y z (wstępnie wypełnione twoją pozycją)
+menu.field_dimension=Wymiar
+menu.open=Otwórz
+menu.run=Uruchom
+menu.delete_one=Usuń
+menu.back=Wstecz
+menu.save=Zapisz
+menu.saved=Zapisano: %s
+menu.deleted=Usunięto: %s
+menu.teleported=Przeteleportowano do %s
+menu.invalid=Nieprawidłowa nazwa, komenda lub lokalizacja.
+menu.error=Błąd: %s
+
+menu.areas=Zapisane obszary
+menu.areas_title=Zapisane obszary
+menu.no_areas=Brak zapisanych obszarów.
+menu.teleport_here=Teleportuj
+menu.allow_block=Zezwól na blok poleceń
+menu.allow_block_desc=Pozwala uruchamiać bez gracza (blok poleceń). Teleporty wymagają celu, np. @p.
+menu.block_on=§aBlok poleceń: dozwolony
+menu.block_off=§cBlok poleceń: niedozwolony
+
+menu.field_category=Kategoria
+menu.field_category_desc=Opcjonalne. Służy tylko do porządkowania listy zapisanych obszarów.
+menu.no_category=§l§7Bez kategorii
+menu.category_label=Kategoria: %s
+
+menu.field_chain_desc=Wł.: kroki działają po kolei, a każde opóźnienie liczy się od zakończenia poprzedniego kroku. Wył.: wszystkie zaczynają razem, każde po własnym opóźnieniu (zależne kroki są ignorowane).
+menu.step_timeout=Czas odpowiedzi (sekundy)
+menu.step_timeout_desc=Ponawia komendę, aż się powiedzie. 0 = jedna próba. Po upływie czasu krok uznaje się za nieudany.
+menu.step_dependent=Zależy od poprzedniego kroku
+menu.step_dependent_desc=Uruchamia się tylko, jeśli poprzedni krok się powiódł; w przeciwnym razie jest pomijany. Wymaga włączonego łączenia kroków.
+menu.step_skipped=Pominięto krok %s (poprzedni krok nie powiódł się).
+
+menu.edit=Edytuj
+menu.field_chain=Łącz kroki
+menu.chain_on=§aŁańcuch: wł. (sekwencyjnie, zatrzymuje przy błędzie)
+menu.chain_off=§7Łańcuch: wył. (niezależne kroki)
+menu.steps=Kroki
+menu.steps_empty=Brak kroków. Dodaj co najmniej jeden.
+menu.add_step=Dodaj krok
+menu.edit_step=Edytuj krok
+menu.step_title=Krok %s
+menu.step_command=Komenda
+menu.step_command_desc=Bez "/".
+menu.step_delay=Opóźnienie (sekundy)
+menu.step_delay_desc=Łańcuch wł.: czekaj po poprzednim kroku. Łańcuch wył.: czekaj od początku.
+menu.move_up=W górę
+menu.move_down=W dół
+menu.remove_step=Usuń krok
+menu.need_step=Dodaj co najmniej jeden krok.
+menu.step_failed=Krok %s nie powiódł się.
+menu.step_failed_chain=Krok %s nie powiódł się. Łańcuch został zatrzymany.
+
+menu.section_general=§l§eOgólne
+menu.section_steps=§l§eKroki
+menu.section_this_step=§l§eTen krok
+menu.steps_saved=§l§eZapisane kroki
+menu.select_step=Wybierz krok
+menu.edit_selected=Edytuj wybrany krok
+
+menu.step_box=Krok %s
+menu.step_options=Opcje kroku %s
+menu.confirm_title=Zapisać zmiany?
+menu.confirm_body=Masz niezapisane zmiany.
+menu.discard=Odrzuć
+
+menu.steps_header=Kroki
+menu.executed=Wykonano komendę %s.
+menu.feedback=Informacja zwrotna
+menu.feedback_desc=Pokazuj komunikaty o powodzeniu i błędach
+menu.feedback_on=Informacja zwrotna: wł.
+menu.feedback_off=Informacja zwrotna: wył.
+menu.error_message=Komunikat błędu
+menu.error_message_desc=Wysyłany, gdy coś się nie powiedzie
+menu.item=Powiązany przedmiot
+menu.item_desc=Np. stick. Puste = brak
+menu.item_from_hand=Użyj przedmiotu z dłoni
+menu.item_empty_hand=Twoja dłoń jest pusta.
+menu.item_invalid=Nieznany przedmiot: %s
+menu.item_used=Ten przedmiot jest już używany przez %s.
+menu.item_label=Przedmiot: %s
+
+menu.success_message=Treść wiadomości
+menu.success_message_desc=Użyj {player} dla nazwy. Puste = domyślne
+menu.step_error=Błąd w kroku %1: /%2
+menu.no_effect=Komenda nie przyniosła efektu (nie znaleziono celu lub nic się nie zmieniło).
+
+menu.admin_only=Tylko operatorzy
+menu.required_tag=Wymagany tag
+menu.required_tag_desc=Puste = dowolny gracz
+menu.cooldown_field=Czas odnowienia (sekundy)
+menu.cooldown=Poczekaj %s sekund.
+menu.no_permission=Nie masz uprawnień.
+menu.name_used=Zapisany wpis o nazwie %s już istnieje.
+menu.variables=Zmienne: {player} {x} {y} {z} {dim}
+menu.step_repeat=Powtórzenia
+menu.step_interval=Interwał (sekundy)
+menu.step_test=Testuj krok
+menu.step_duplicate=Duplikuj krok
+menu.duplicate=Duplikuj komendę
+
+menu.lock_on=Tylko administratorzy i bloki poleceń: WŁ.
+menu.lock_off=Tylko administratorzy i bloki poleceń: WYŁ.
+
+menu.dim_missing=Wymiar %s jest niedostępny. Sprawdź, czy jego dodatek jest aktywny.
+menu.allow_players=Zezwól graczom
+menu.allow_players_desc=Wył.: mogą używać tylko operatorzy
+menu.access_all=Dostęp: operatorzy i gracze
+menu.access_admin=Dostęp: tylko operatorzy
+menu.delete_body=Usunąć "%s"? Tej operacji nie można cofnąć.
+menu.no_target=Brak dostępnych graczy.
+menu.name_ok=§aPrawidłowa nazwa
+menu.name_empty=§cWpisz nazwę
+menu.name_spaces=§cBez spacji (użyj _)
+menu.name_chars=§cTylko litery, cyfry, _ - .
+menu.name_long=§cMaksymalnie 32 znaki
+menu.save_replace=Zastąp "%s"
+menu.save_new=Zapisz jako nowy
+menu.save_new_hint=Aby zapisać jako nowy, wpisz inną nazwę.
+menu.keep_editing=Kontynuuj edycję
+menu.item_not_copied=Przedmiot pozostaje przy starej komendzie.
+
+menu.already_running=§e"%s" jest już uruchomione.
+menu.item_repeat=Przedmiot działa wielokrotnie
+menu.item_repeat_desc=Przytrzymanie przycisku powtarza działanie, nawet gdy polecenie nadal jest wykonywane
+
+menu.draft_kept=§7Szkic został zachowany. Otwórz go ponownie, aby kontynuować.
+menu.info_location=Lokalizacja
+menu.info_usage=Jak używać
+menu.info_settings=Opcje
+menu.info_cooldown=Czas odnowienia: %ss

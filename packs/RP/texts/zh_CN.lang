@@ -1,0 +1,145 @@
+pack.name=自定义命令
+pack.description=§2此附加包可让你更轻松地添加和复制多部分或复杂的命令。
+menu.list=查看命令
+menu.title=Comads 创建器
+menu.list_title=所有命令
+menu.quick_run=快速运行
+menu.empty=暂无已保存的命令。
+menu.create_command=创建命令
+menu.create_teleport=创建传送
+menu.field_name=名称
+menu.field_commands=命令
+menu.field_commands_desc=无需“/”。多条命令请用 ; 分隔
+menu.field_location=坐标
+menu.field_location_desc=格式: x y z（已预填你的当前位置）
+menu.field_dimension=维度
+menu.open=打开
+menu.run=运行
+menu.delete_one=删除
+menu.back=返回
+menu.save=保存
+menu.saved=已保存: %s
+menu.deleted=已删除: %s
+menu.teleported=已传送至 %s
+menu.invalid=名称、命令或坐标无效。
+menu.error=错误: %s
+
+menu.areas=已保存区域
+menu.areas_title=已保存区域
+menu.no_areas=暂无已保存的区域。
+menu.teleport_here=传送
+menu.allow_block=允许命令方块
+menu.allow_block_desc=允许在没有玩家的情况下运行（命令方块）。传送需要指定目标，例如 @p。
+menu.block_on=§a命令方块: 允许
+menu.block_off=§c命令方块: 不允许
+
+menu.field_category=分类
+menu.field_category_desc=可选。仅用于整理已保存区域列表。
+menu.no_category=§l§7无分类
+menu.category_label=分类: %s
+
+menu.field_chain_desc=开启: 步骤按顺序执行，每个延迟从上一步完成后开始计算。关闭: 所有步骤同时开始，各自等待自身延迟后执行（依赖步骤将被忽略）。
+menu.step_timeout=响应时间（秒）
+menu.step_timeout_desc=持续重试命令直到成功。0 = 仅尝试一次。超时则该步骤视为失败。
+menu.step_dependent=依赖上一步
+menu.step_dependent_desc=仅在上一步成功时运行，否则跳过。需要开启“串联步骤”。
+menu.step_skipped=已跳过步骤 %s（上一步失败）。
+
+menu.edit=编辑
+menu.field_chain=串联步骤
+menu.chain_on=§a串联: 开启（按顺序执行，失败时停止）
+menu.chain_off=§7串联: 关闭（步骤相互独立）
+menu.steps=步骤
+menu.steps_empty=暂无步骤。请至少添加一个。
+menu.add_step=添加步骤
+menu.edit_step=编辑步骤
+menu.step_title=步骤 %s
+menu.step_command=命令
+menu.step_command_desc=无需“/”。
+menu.step_delay=延迟（秒）
+menu.step_delay_desc=串联开启: 在上一步之后等待。串联关闭: 从开始时等待。
+menu.move_up=上移
+menu.move_down=下移
+menu.remove_step=移除步骤
+menu.need_step=请至少添加一个步骤。
+menu.step_failed=步骤 %s 失败。
+menu.step_failed_chain=步骤 %s 失败。串联已停止。
+
+menu.section_general=§l§e常规
+menu.section_steps=§l§e步骤
+menu.section_this_step=§l§e当前步骤
+menu.steps_saved=§l§e已保存步骤
+menu.select_step=选择步骤
+menu.edit_selected=编辑所选步骤
+
+menu.step_box=步骤 %s
+menu.step_options=步骤 %s 选项
+menu.confirm_title=保存更改？
+menu.confirm_body=你有未保存的更改。
+menu.discard=放弃
+
+menu.steps_header=步骤
+menu.executed=已执行命令 %s。
+menu.feedback=反馈
+menu.feedback_desc=显示成功和错误消息
+menu.feedback_on=反馈: 开启
+menu.feedback_off=反馈: 关闭
+menu.error_message=错误消息
+menu.error_message_desc=出现失败时发送
+menu.item=绑定物品
+menu.item_desc=例如: stick。留空 = 无
+menu.item_from_hand=使用手持物品
+menu.item_empty_hand=你的手是空的。
+menu.item_invalid=未知物品: %s
+menu.item_used=此物品已被 %s 使用。
+menu.item_label=物品: %s
+
+menu.success_message=消息文本
+menu.success_message_desc=使用 {player} 代表玩家名。留空 = 默认
+menu.step_error=步骤 %1 出错: /%2
+menu.no_effect=命令未产生效果（未找到目标或无任何更改）。
+
+menu.admin_only=仅限管理员
+menu.required_tag=所需标签
+menu.required_tag_desc=留空 = 任意玩家
+menu.cooldown_field=冷却时间（秒）
+menu.cooldown=请等待 %s 秒。
+menu.no_permission=你没有权限。
+menu.name_used=名为 %s 的已保存条目已存在。
+menu.variables=变量: {player} {x} {y} {z} {dim}
+menu.step_repeat=重复次数
+menu.step_interval=间隔（秒）
+menu.step_test=测试步骤
+menu.step_duplicate=复制步骤
+menu.duplicate=复制命令
+
+menu.lock_on=仅限管理员和命令方块: 开启
+menu.lock_off=仅限管理员和命令方块: 关闭
+
+menu.dim_missing=维度 %s 不可用。请检查其附加包是否已启用。
+menu.allow_players=允许玩家
+menu.allow_players_desc=关闭: 仅限管理员使用
+menu.access_all=权限: 管理员和玩家
+menu.access_admin=权限: 仅限管理员
+menu.delete_body=删除“%s”？此操作无法撤销。
+menu.no_target=没有可用的玩家。
+menu.name_ok=§a名称有效
+menu.name_empty=§c请输入名称
+menu.name_spaces=§c不能包含空格（请使用 _）
+menu.name_chars=§c仅限字母、数字、_ - .
+menu.name_long=§c最多 32 个字符
+menu.save_replace=替换“%s”
+menu.save_new=另存为新项
+menu.save_new_hint=要另存为新项，请输入不同的名称。
+menu.keep_editing=继续编辑
+menu.item_not_copied=物品将保留在旧命令上。
+
+menu.already_running=§e"%s" 已在运行。
+menu.item_repeat=物品重复运行
+menu.item_repeat_desc=按住按钮即可重复，即使命令仍在运行
+
+menu.draft_kept=§7草稿已保留。再次打开以继续。
+menu.info_location=位置
+menu.info_usage=使用方法
+menu.info_settings=选项
+menu.info_cooldown=冷却时间：%ss

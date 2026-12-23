@@ -1,0 +1,145 @@
+pack.name=カスタムコマンド
+pack.description=§2複数パートや複雑なコマンドの追加・コピーを簡単にするアドオンです。
+menu.list=コマンド一覧
+menu.title=Comadsクリエイター
+menu.list_title=すべてのコマンド
+menu.quick_run=クイック実行
+menu.empty=保存されたコマンドはまだありません。
+menu.create_command=コマンドを作成
+menu.create_teleport=テレポートを作成
+menu.field_name=名前
+menu.field_commands=コマンド
+menu.field_commands_desc=「/」なし。複数は ; で区切ります
+menu.field_location=座標
+menu.field_location_desc=形式: x y z（現在の位置が自動入力されます）
+menu.field_dimension=ディメンション
+menu.open=開く
+menu.run=実行
+menu.delete_one=削除
+menu.back=戻る
+menu.save=保存
+menu.saved=保存しました: %s
+menu.deleted=削除しました: %s
+menu.teleported=%s にテレポートしました
+menu.invalid=名前、コマンド、または座標が無効です。
+menu.error=エラー: %s
+
+menu.areas=保存済みエリア
+menu.areas_title=保存済みエリア
+menu.no_areas=保存されたエリアはまだありません。
+menu.teleport_here=テレポート
+menu.allow_block=コマンドブロックを許可
+menu.allow_block_desc=プレイヤーなしで実行できるようにします（コマンドブロック）。テレポートには @p などのターゲットが必要です。
+menu.block_on=§aコマンドブロック: 許可
+menu.block_off=§cコマンドブロック: 不許可
+
+menu.field_category=カテゴリー
+menu.field_category_desc=任意。保存済みエリア一覧の整理にのみ使用されます。
+menu.no_category=§l§7カテゴリーなし
+menu.category_label=カテゴリー: %s
+
+menu.field_chain_desc=オン: ステップが順番に実行され、各遅延は前のステップ完了後からカウントされます。オフ: すべて同時に開始し、それぞれ独自の遅延後に実行されます（依存ステップは無視されます）。
+menu.step_timeout=応答時間（秒）
+menu.step_timeout_desc=成功するまでコマンドを再試行します。0 = 1回のみ。時間切れになると失敗扱いになります。
+menu.step_dependent=前のステップに依存
+menu.step_dependent_desc=前のステップが成功した場合のみ実行し、それ以外はスキップします。「ステップを連結」がオンである必要があります。
+menu.step_skipped=ステップ %s をスキップしました（前のステップが失敗）。
+
+menu.edit=編集
+menu.field_chain=ステップを連結
+menu.chain_on=§aチェーン: オン（順次実行、失敗で停止）
+menu.chain_off=§7チェーン: オフ（独立したステップ）
+menu.steps=ステップ
+menu.steps_empty=ステップがまだありません。少なくとも1つ追加してください。
+menu.add_step=ステップを追加
+menu.edit_step=ステップを編集
+menu.step_title=ステップ %s
+menu.step_command=コマンド
+menu.step_command_desc=「/」なし。
+menu.step_delay=遅延（秒）
+menu.step_delay_desc=チェーンオン: 前のステップ後に待機。チェーンオフ: 開始時から待機。
+menu.move_up=上へ移動
+menu.move_down=下へ移動
+menu.remove_step=ステップを削除
+menu.need_step=ステップを少なくとも1つ追加してください。
+menu.step_failed=ステップ %s が失敗しました。
+menu.step_failed_chain=ステップ %s が失敗しました。チェーンは停止しました。
+
+menu.section_general=§l§e一般
+menu.section_steps=§l§eステップ
+menu.section_this_step=§l§eこのステップ
+menu.steps_saved=§l§e保存済みステップ
+menu.select_step=ステップを選択
+menu.edit_selected=選択したステップを編集
+
+menu.step_box=ステップ %s
+menu.step_options=ステップ %s のオプション
+menu.confirm_title=変更を保存しますか？
+menu.confirm_body=保存されていない変更があります。
+menu.discard=破棄
+
+menu.steps_header=ステップ
+menu.executed=コマンド %s を実行しました。
+menu.feedback=フィードバック
+menu.feedback_desc=成功メッセージとエラーメッセージを表示
+menu.feedback_on=フィードバック: オン
+menu.feedback_off=フィードバック: オフ
+menu.error_message=エラーメッセージ
+menu.error_message_desc=失敗時に送信されます
+menu.item=リンク済みアイテム
+menu.item_desc=例: stick。空 = なし
+menu.item_from_hand=手に持っているアイテムを使用
+menu.item_empty_hand=手が空です。
+menu.item_invalid=不明なアイテム: %s
+menu.item_used=このアイテムはすでに %s で使用されています。
+menu.item_label=アイテム: %s
+
+menu.success_message=メッセージテキスト
+menu.success_message_desc=名前に {player} を使用。空 = デフォルト
+menu.step_error=ステップ %1 でエラー: /%2
+menu.no_effect=コマンドは効果がありませんでした（ターゲットが見つからないか、変更がありません）。
+
+menu.admin_only=オペレーターのみ
+menu.required_tag=必要なタグ
+menu.required_tag_desc=空 = すべてのプレイヤー
+menu.cooldown_field=クールダウン（秒）
+menu.cooldown=%s 秒待ってください。
+menu.no_permission=権限がありません。
+menu.name_used=%s という名前の保存済みエントリはすでに存在します。
+menu.variables=変数: {player} {x} {y} {z} {dim}
+menu.step_repeat=繰り返し回数
+menu.step_interval=間隔（秒）
+menu.step_test=ステップをテスト
+menu.step_duplicate=ステップを複製
+menu.duplicate=コマンドを複製
+
+menu.lock_on=管理者とコマンドブロックのみ: オン
+menu.lock_off=管理者とコマンドブロックのみ: オフ
+
+menu.dim_missing=ディメンション %s は利用できません。対応するアドオンが有効か確認してください。
+menu.allow_players=プレイヤーを許可
+menu.allow_players_desc=オフ: オペレーターのみ使用可能
+menu.access_all=アクセス: オペレーターとプレイヤー
+menu.access_admin=アクセス: オペレーターのみ
+menu.delete_body=「%s」を削除しますか？この操作は元に戻せません。
+menu.no_target=利用可能なプレイヤーがいません。
+menu.name_ok=§a有効な名前
+menu.name_empty=§c名前を入力してください
+menu.name_spaces=§cスペースは使えません（_ を使用）
+menu.name_chars=§c英数字と _ - . のみ使用可能
+menu.name_long=§c最大32文字までです
+menu.save_replace=「%s」を上書き
+menu.save_new=新規保存
+menu.save_new_hint=新規保存するには別の名前を入力してください。
+menu.keep_editing=編集を続ける
+menu.item_not_copied=アイテムは元のコマンドに残ります。
+
+menu.already_running=§e"%s" は既に実行中です。
+menu.item_repeat=アイテムを繰り返し実行
+menu.item_repeat_desc=ボタンを押し続けると、コマンドの実行中でも繰り返します
+
+menu.draft_kept=§7下書きを保持しました。もう一度開くと続行できます。
+menu.info_location=場所
+menu.info_usage=使い方
+menu.info_settings=オプション
+menu.info_cooldown=クールダウン: %ss
