@@ -58,6 +58,34 @@
     ]
   },
   {
+    "name": "example_lightning",
+    "kind": "command",
+    "category": "Example",
+    "chain": false,
+    "steps": [
+      {
+        "cmd": "execute as @a[hasitem={item=stick,location=slot.weapon.mainhand}] at @s anchored eyes run execute positioned ^ ^ ^6 if entity @e[type=!player,r=4] run summon lightning_bolt ~ ~ ~",
+        "delay": 0,
+        "repeat": 10,
+        "interval": 0.5
+      }
+    ]
+  },
+  {
+    "name": "example_cloude_ice",
+    "kind": "command",
+    "category": "Example",
+    "chain": false,
+    "steps": [
+      {
+        "cmd": "execute as @a at @s if block ~ ~-1 ~ air run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 packed_ice replace air",
+        "delay": 0,
+        "repeat": 10,
+        "interval": 0.5
+      }
+    ]
+  },
+  {
     "name": "example_kit",
     "kind": "command",
     "category": "Example",

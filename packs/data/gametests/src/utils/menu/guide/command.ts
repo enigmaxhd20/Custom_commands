@@ -37,6 +37,9 @@ import {
   loadAll,
   normalizeItem,
   parsePos,
+  readList,
+  repeatError,
+  writeList,
   saveAll,
   splitCommands,
   upsert,
@@ -132,7 +135,16 @@ function showMain(player: Player) {
         open(form, () => showBuilder(player));
       })
       .button({ translate: 'menu.create_teleport' }, () =>
-        open(form, () => showCreateTeleport(player, pendingTeleport(player))),
+        open(form, () => showCreateTeleport(player)),
+      )
+      .button(
+        {
+          rawtext: [
+            { translate: 'menu.drafts' },
+            { text: ` (${loadDrafts(player).length})` },
+          ],
+        },
+        () => open(form, () => showDrafts(player)),
       );
   }
 
@@ -307,12 +319,7 @@ function showDetail(player: Player, c: Saved, from: 'list' | 'areas') {
     }
     if (c.kind === 'teleport') {
       form.button({ translate: 'menu.edit' }, () =>
-        open(form, () =>
-          showCreateTeleport(
-            player,
-            pendingTeleport(player, c.name) ?? teleportDraft(c),
-          ),
-        ),
+        open(form, () => showCreateTeleport(player, teleportDraft(c))),
       );
     }
     form.button({ translate: 'menu.delete_one' }, () =>
@@ -340,9 +347,10 @@ function deleteEntry(player: Player, name: string) {
   }
   // pending drafts of a deleted entry are dropped
   if (drafts.get(player.id)?.original === name) drafts.delete(player.id);
-  if (teleportDrafts.get(player.id)?.original === name) {
-    teleportDrafts.delete(player.id);
-  }
+  saveDrafts(
+    player,
+    loadDrafts(player).filter((s) => s.data.original !== name),
+  );
   player.sendMessage({ translate: 'menu.deleted', with: [name] });
 }
 
@@ -383,8 +391,102 @@ interface Draft {
   steps: Step[];
   original?: string; // name before editing
   initial: string; // state when opened, to know if anything changed
+  draftId?: string; // set once it is in the drafts list
 }
-const drafts = new Map<string, Draft>();
+const drafts = new Map<string, Draft>(); // open in the editor
+
+// ---------- drafts list (saved on the player, survives restarts) ----------
+const DRAFTS_KEY = 'bs:drafts';
+
+type StoredDraft = { id: string } & (
+  | { kind: 'command'; data: Draft }
+  | { kind: 'teleport'; data: TeleportDraft }
+);
+
+const loadDrafts = (p: Player) => readList<StoredDraft>(p, DRAFTS_KEY);
+const saveDrafts = (p: Player, list: StoredDraft[]) =>
+  writeList(p, DRAFTS_KEY, list);
+
+const removeDraft = (p: Player, id?: string) => {
+  if (id)
+    saveDrafts(
+      p,
+      loadDrafts(p).filter((s) => s.id !== id),
+    );
+};
+
+// creates or updates the entry; the newest goes first
+function storeDraft(
+  p: Player,
+  entry:
+    | { kind: 'command'; data: Draft }
+    | { kind: 'teleport'; data: TeleportDraft },
+) {
+  const id =
+    entry.data.draftId ??
+    `${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+  entry.data.draftId = id;
+  saveDrafts(p, [
+    { id, ...entry },
+    ...loadDrafts(p).filter((s) => s.id !== id),
+  ]);
+}
+
+// moves the editor content to the drafts list
+function keepCommandDraft(p: Player, d: Draft) {
+  storeDraft(p, { kind: 'command', data: d });
+  drafts.delete(p.id);
+}
+
+const draftLabel = (s: StoredDraft): UIRawMessage => ({
+  rawtext: [
+    s.data.name.trim()
+      ? { text: s.data.name.trim() }
+      : { translate: 'menu.draft_unnamed' },
+    { text: ' - ' },
+    { translate: `menu.kind_${s.kind}` },
+  ],
+});
+
+function openDraft(player: Player, s: StoredDraft) {
+  // the entry being edited may have been removed or renamed meanwhile
+  const exists = loadAll().some((c) => c.name === s.data.original);
+  const original = exists ? s.data.original : undefined;
+  if (s.kind === 'teleport') {
+    showCreateTeleport(player, { ...s.data, original, draftId: s.id });
+    return;
+  }
+  drafts.set(player.id, { ...s.data, original, draftId: s.id });
+  showBuilder(player);
+}
+
+function showDrafts(player: Player) {
+  const list = loadDrafts(player);
+  const form = new CustomForm(player, { translate: 'menu.drafts' });
+  form.closeButton().spacer();
+  if (!list.length) form.label({ translate: 'menu.drafts_empty' });
+  for (const s of list) {
+    form
+      .label(draftLabel(s))
+      .button({ translate: 'menu.draft_continue' }, () =>
+        open(form, () => openDraft(player, s)),
+      )
+      .button({ translate: 'menu.draft_delete' }, () => {
+        removeDraft(player, s.id);
+        open(form, () => showDrafts(player));
+      })
+      .divider();
+  }
+  form
+    .button({ translate: 'menu.back' }, () =>
+      open(form, () => showMain(player)),
+    )
+    .show()
+    .catch(fail);
+}
+
+// an empty box (or only "/" and ";") does not count as a command
+const isEmptyStep = (cmd: string) => splitCommands(cmd).length === 0;
 
 const emptyStep = (): Step => ({
   cmd: '',
@@ -503,7 +605,8 @@ interface Exit {
   after: () => void;
   discard: () => void;
   resume: (name: string) => void; // back to the editor
-  keep: (name: string) => void; // closed with X: leave, keep the draft
+  keep: (name: string) => void; // stores it in the drafts list
+  incomplete?: boolean; // has an empty step: only draft or discard
 }
 
 // asks on exit: nothing is overwritten without choosing "replace"
@@ -512,6 +615,7 @@ function askExit(player: Player, o: Exit) {
     const name = new ObservableString(o.name, cw);
     const replace = liveName(name, o.original);
     const fresh = liveName(name);
+    const locked = new ObservableBoolean(true);
     const form = new CustomForm(player, { translate: 'menu.confirm_title' });
     const back = () => o.resume(name.getData());
     const commit = (original?: string) => {
@@ -527,13 +631,14 @@ function askExit(player: Player, o: Exit) {
       .label({ translate: 'menu.confirm_body' })
       .textField({ translate: 'menu.field_name' }, name)
       .label(replace.status);
+    if (o.incomplete) form.label({ translate: 'menu.steps_incomplete' });
 
     if (o.original) {
       form
         .button(
           { translate: 'menu.save_replace', with: [o.original] },
           () => commit(o.original),
-          { disabled: replace.blocked },
+          { disabled: o.incomplete ? locked : replace.blocked },
         )
         .label({ translate: 'menu.save_new_hint' });
     }
@@ -542,8 +647,16 @@ function askExit(player: Player, o: Exit) {
       .button(
         { translate: o.original ? 'menu.save_new' : 'menu.save' },
         () => commit(),
-        { disabled: fresh.blocked },
+        { disabled: o.incomplete ? locked : fresh.blocked },
       )
+      .button({ translate: 'menu.save_draft' }, () => {
+        const value = name.getData();
+        open(form, () => {
+          o.keep(value);
+          player.sendMessage({ translate: 'menu.draft_kept' });
+          o.after();
+        });
+      })
       .button({ translate: 'menu.discard' }, () => open(form, o.discard))
       .button({ translate: 'menu.keep_editing' }, () => open(form, back));
     show(form, () => {
@@ -557,6 +670,7 @@ function askExitDraft(player: Player, d: Draft, after: () => void) {
   askExit(player, {
     name: d.name,
     original: d.original,
+    incomplete: d.steps.some((s) => isEmptyStep(s.cmd)),
     save: (name, original) => {
       const copying = !original && d.original !== undefined;
       const item = normalizeItem(d.item);
@@ -577,6 +691,7 @@ function askExitDraft(player: Player, d: Draft, after: () => void) {
     after,
     discard: () => {
       drafts.delete(player.id);
+      removeDraft(player, d.draftId);
       after();
     },
     resume: (name) => {
@@ -586,7 +701,7 @@ function askExitDraft(player: Player, d: Draft, after: () => void) {
     },
     keep: (name) => {
       d.name = name;
-      drafts.set(player.id, d);
+      keepCommandDraft(player, d);
     },
   });
 }
@@ -598,6 +713,14 @@ function saveDraft(player: Player, d: Draft): boolean {
   const error = nameError(d.name, d.original);
   if (error) {
     player.sendMessage(error);
+    return false;
+  }
+  const empty = d.steps.findIndex((s) => isEmptyStep(s.cmd));
+  if (empty >= 0) {
+    player.sendMessage({
+      translate: 'menu.step_empty',
+      with: [String(empty + 1)],
+    });
     return false;
   }
   if (!steps.length) {
@@ -634,6 +757,7 @@ function saveDraft(player: Player, d: Draft): boolean {
     cooldown: d.cooldown || undefined,
   });
   drafts.delete(player.id);
+  removeDraft(player, d.draftId);
   player.sendMessage({ translate: 'menu.saved', with: [finalName] });
   return true;
 }
@@ -643,6 +767,7 @@ function closeDraft(player: Player) {
   const d = getDraft(player);
   if (draftState(d) === d.initial) {
     drafts.delete(player.id);
+    removeDraft(player, d.draftId); // nothing left to keep
     return;
   }
   askExitDraft(player, d, () => {});
@@ -680,6 +805,19 @@ function showBuilder(player: Player) {
   };
 
   const check = liveName(name, d.original);
+  // save stays locked while the name is invalid or a step is empty
+  const blocked = new ObservableBoolean(false);
+  const empties = boxes.map(() => new ObservableBoolean(false));
+  const refresh = () => {
+    boxes.forEach((box, i) => empties[i].setData(isEmptyStep(box.getData())));
+    blocked.setData(
+      check.blocked.getData() || empties.some((e) => e.getData()),
+    );
+  };
+  boxes.forEach((box) => box.subscribe(refresh));
+  name.subscribe(refresh); // runs after liveName's own listener
+  refresh();
+
   const form = new CustomForm(player, { translate: 'menu.create_command' });
   form
     .closeButton()
@@ -743,6 +881,10 @@ function showBuilder(player: Player) {
       boxes[i],
       tags ? { description: `§7${tags}` } : {},
     );
+    form.label(
+      { translate: 'menu.step_empty', with: [String(i + 1)] },
+      { visible: empties[i] },
+    );
     form.button(
       { translate: 'menu.step_options', with: [String(i + 1)] },
       () => {
@@ -771,14 +913,23 @@ function showBuilder(player: Player) {
           else system.runTimeout(() => showBuilder(player), 5);
         });
       },
-      { disabled: check.blocked },
+      { disabled: blocked },
     )
+    .button({ translate: 'menu.save_draft' }, () => {
+      sync();
+      open(form, () => {
+        keepCommandDraft(player, d);
+        player.sendMessage({ translate: 'menu.draft_kept' });
+        showMain(player);
+      });
+    })
     .button({ translate: 'menu.back' }, () => {
       sync();
       form.close();
       system.run(() => {
         if (draftState(d) === d.initial) {
           drafts.delete(player.id);
+          removeDraft(player, d.draftId);
           showMain(player);
           return;
         }
@@ -800,14 +951,26 @@ function showStepOptions(player: Player, index: number) {
   const delay = new ObservableNumber(cur.delay, cw);
   const timeout = new ObservableNumber(cur.timeout ?? 0, cw);
   const dependent = new ObservableBoolean(cur.dependent ?? false, cw);
-  const repeat = new ObservableNumber(cur.repeat ?? 1, cw);
+  const repeat = new ObservableString(String(cur.repeat ?? 1), cw);
+  const repeatStatus = new ObservableUIRawMessage({
+    translate: 'menu.number_ok',
+  });
+  const invalid = new ObservableBoolean(false);
+  const checkRepeat = (value: string) => {
+    const error = repeatError(value);
+    repeatStatus.setData(error ?? { translate: 'menu.number_ok' });
+    invalid.setData(error !== undefined);
+  };
+  repeat.subscribe(checkRepeat);
+  checkRepeat(repeat.getData());
   const interval = new ObservableNumber(cur.interval ?? 0, cw);
 
   const sync = () => {
     cur.delay = delay.getData();
     cur.timeout = timeout.getData();
     cur.dependent = index > 0 && dependent.getData();
-    cur.repeat = repeat.getData();
+    // an invalid number keeps the last valid one
+    if (!repeatError(repeat.getData())) cur.repeat = Number(repeat.getData());
     cur.interval = interval.getData();
   };
 
@@ -836,7 +999,8 @@ function showStepOptions(player: Player, index: number) {
       step: 0.5,
       description: { translate: 'menu.step_timeout_desc' },
     })
-    .slider({ translate: 'menu.step_repeat' }, repeat, 1, 50, { step: 1 })
+    .textField({ translate: 'menu.step_repeat' }, repeat)
+    .label(repeatStatus)
     .slider({ translate: 'menu.step_interval' }, interval, 0, 60, {
       step: 0.5,
     });
@@ -849,37 +1013,49 @@ function showStepOptions(player: Player, index: number) {
 
   form
     .divider()
-    .button({ translate: 'menu.step_test' }, () => {
-      sync();
-      const cmds = splitCommands(cur.cmd);
-      if (!cmds.length) return;
-      form.close();
-      // runs once, without saving, and returns to this screen
-      system.run(() => {
-        execute(
-          {
-            name: d.name || 'test',
-            kind: 'command',
-            chain: true,
-            steps: cmds.map((cmd) => ({ cmd, delay: 0 })),
-          },
-          [player],
-          player.dimension,
-          player.id,
-        );
-        system.runTimeout(() => showStepOptions(player, index), 40);
-      });
-    })
-    .button({ translate: 'menu.step_duplicate' }, () => {
-      sync();
-      d.steps.splice(index + 1, 0, { ...cur });
-      toBuilder();
-    });
+    .button(
+      { translate: 'menu.step_test' },
+      () => {
+        sync();
+        const cmds = splitCommands(cur.cmd);
+        if (!cmds.length) return;
+        form.close();
+        // runs once, without saving, and returns to this screen
+        system.run(() => {
+          execute(
+            {
+              name: d.name || 'test',
+              kind: 'command',
+              chain: true,
+              steps: cmds.map((cmd) => ({ cmd, delay: 0 })),
+            },
+            [player],
+            player.dimension,
+            player.id,
+          );
+          system.runTimeout(() => showStepOptions(player, index), 40);
+        });
+      },
+      { disabled: invalid },
+    )
+    .button(
+      { translate: 'menu.step_duplicate' },
+      () => {
+        sync();
+        d.steps.splice(index + 1, 0, { ...cur });
+        toBuilder();
+      },
+      { disabled: invalid },
+    );
   if (index > 0) {
-    form.button({ translate: 'menu.move_up' }, () => move(index - 1));
+    form.button({ translate: 'menu.move_up' }, () => move(index - 1), {
+      disabled: invalid,
+    });
   }
   if (index < d.steps.length - 1) {
-    form.button({ translate: 'menu.move_down' }, () => move(index + 1));
+    form.button({ translate: 'menu.move_down' }, () => move(index + 1), {
+      disabled: invalid,
+    });
   }
   if (d.steps.length > 1) {
     form.button({ translate: 'menu.remove_step' }, () => {
@@ -888,10 +1064,14 @@ function showStepOptions(player: Player, index: number) {
       toBuilder();
     });
   }
-  form.button({ translate: 'menu.back' }, () => {
-    sync();
-    toBuilder();
-  });
+  form.button(
+    { translate: 'menu.back' },
+    () => {
+      sync();
+      toBuilder();
+    },
+    { disabled: invalid },
+  );
 
   show(form, () => {
     sync();
@@ -910,6 +1090,7 @@ interface TeleportDraft {
   everyone: boolean;
   cooldown: number;
   original?: string; // name before editing
+  draftId?: string;
 }
 
 const teleportDraft = (c: Saved): TeleportDraft => ({
@@ -923,13 +1104,6 @@ const teleportDraft = (c: Saved): TeleportDraft => ({
   cooldown: c.cooldown ?? 0,
   original: c.name,
 });
-
-// unsaved teleport kept when the player leaves with X
-const teleportDrafts = new Map<string, TeleportDraft>();
-const pendingTeleport = (p: Player, original?: string) => {
-  const v = teleportDrafts.get(p.id);
-  return v && v.original === original ? v : undefined;
-};
 
 // draft: values to reopen the screen without losing what was typed
 function showCreateTeleport(player: Player, draft?: TeleportDraft) {
@@ -946,8 +1120,6 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
     cooldown: 0,
   };
   const init = draft ?? start;
-  // the pending draft is consumed once reopened, so it never goes stale
-  if (pendingTeleport(player, init.original)) teleportDrafts.delete(player.id);
   const name = new ObservableString(init.name, cw);
   const category = new ObservableString(init.category, cw);
   const location = new ObservableString(init.location, cw);
@@ -978,6 +1150,7 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
     everyone: everyone.getData(),
     cooldown: cooldown.getData(),
     original: init.original,
+    draftId: init.draftId,
   });
 
   const save = (v: TeleportDraft): boolean => {
@@ -1000,6 +1173,7 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
       cooldown: v.cooldown || undefined,
       category: v.category.trim() || undefined,
     });
+    removeDraft(player, v.draftId);
     player.sendMessage({ translate: 'menu.saved', with: [finalName] });
     return true;
   };
@@ -1008,25 +1182,26 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
   const saved = loadAll().find((c) => c.name === init.original);
   const worthAsking = (v: TeleportDraft) =>
     saved
-      ? JSON.stringify(v) !== JSON.stringify(teleportDraft(saved))
+      ? JSON.stringify({ ...v, draftId: undefined }) !==
+        JSON.stringify(teleportDraft(saved))
       : v.name.trim() !== '' || v.category.trim() !== '';
 
   const confirm = (v: TeleportDraft, after: () => void) =>
     askExit(player, {
       name: v.name,
       original: v.original,
-      save: (newName, original) => {
-        const ok = save({ ...v, name: newName, original });
-        if (ok) teleportDrafts.delete(player.id);
-        return ok;
-      },
+      save: (newName, original) => save({ ...v, name: newName, original }),
       after,
       discard: () => {
-        teleportDrafts.delete(player.id);
+        removeDraft(player, v.draftId);
         after();
       },
       resume: (newName) => showCreateTeleport(player, { ...v, name: newName }),
-      keep: (newName) => teleportDrafts.set(player.id, { ...v, name: newName }),
+      keep: (newName) =>
+        storeDraft(player, {
+          kind: 'teleport',
+          data: { ...v, name: newName },
+        }),
     });
 
   const check = liveName(name, init.original);
@@ -1063,13 +1238,20 @@ function showCreateTeleport(player: Player, draft?: TeleportDraft) {
         const v = read();
         open(form, () => {
           if (save(v)) {
-            teleportDrafts.delete(player.id);
             leave();
           } else system.runTimeout(() => showCreateTeleport(player, v), 5);
         });
       },
       { disabled: check.blocked },
     )
+    .button({ translate: 'menu.save_draft' }, () => {
+      const v = read();
+      open(form, () => {
+        storeDraft(player, { kind: 'teleport', data: v });
+        player.sendMessage({ translate: 'menu.draft_kept' });
+        showMain(player);
+      });
+    })
     .button({ translate: 'menu.back' }, () => {
       const v = read();
       open(form, () => {

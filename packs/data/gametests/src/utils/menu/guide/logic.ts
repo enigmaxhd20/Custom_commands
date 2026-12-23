@@ -72,13 +72,15 @@ export const getSteps = (c: Saved): Step[] => {
 
 // the list is split into parts: each dynamic property has a size limit
 const CHUNK = 8000;
-const partKey = (i: number) => (i ? `${STORE_KEY}:${i}` : STORE_KEY);
 
-export const loadAll = (): Saved[] => {
+// works for the world and for a player (both have dynamic properties)
+type Store = Pick<Player, 'getDynamicProperty' | 'setDynamicProperty'>;
+
+export const readList = <T>(store: Store, key: string): T[] => {
   try {
     let text = '';
     for (let i = 0; ; i++) {
-      const part = world.getDynamicProperty(partKey(i));
+      const part = store.getDynamicProperty(i ? `${key}:${i}` : key);
       if (typeof part !== 'string') break;
       text += part;
     }
@@ -88,20 +90,25 @@ export const loadAll = (): Saved[] => {
     return [];
   }
 };
-export const saveAll = (list: Saved[]) => {
+
+export const writeList = (store: Store, key: string, list: unknown[]) => {
+  const partKey = (i: number) => (i ? `${key}:${i}` : key);
   const text = JSON.stringify(list);
   const total = Math.ceil(text.length / CHUNK);
   for (let i = 0; i < total; i++) {
-    world.setDynamicProperty(
+    store.setDynamicProperty(
       partKey(i),
       text.slice(i * CHUNK, (i + 1) * CHUNK),
     );
   }
   // removes leftovers from when the list was larger
-  for (let i = total; world.getDynamicProperty(partKey(i)) !== undefined; i++) {
-    world.setDynamicProperty(partKey(i), undefined);
+  for (let i = total; store.getDynamicProperty(partKey(i)) !== undefined; i++) {
+    store.setDynamicProperty(partKey(i), undefined);
   }
 };
+
+export const loadAll = (): Saved[] => readList<Saved>(world, STORE_KEY);
+export const saveAll = (list: Saved[]) => writeList(world, STORE_KEY, list);
 
 export const upsert = (entry: Saved) => {
   const list = loadAll().filter(
@@ -109,6 +116,23 @@ export const upsert = (entry: Saved) => {
   );
   list.push(entry);
   saveAll(list);
+};
+
+// ---------- repetitions ----------
+export const MAX_REPEAT = 10000;
+
+// digits only: "E20", "1e3", "2.5" and "-1" are rejected
+export const repeatError = (text: string): RawMessage | undefined => {
+  const value = text.trim();
+  if (!value) return { translate: 'menu.number_empty' };
+  if (!/^\d+$/.test(value)) {
+    return { translate: 'menu.number_invalid', with: [value] };
+  }
+  const n = Number(value);
+  if (n < 1 || n > MAX_REPEAT) {
+    return { translate: 'menu.number_range', with: [String(MAX_REPEAT)] };
+  }
+  return undefined;
 };
 
 // names without spaces, so they work as a command argument
