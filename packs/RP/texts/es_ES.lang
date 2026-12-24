@@ -203,3 +203,17 @@ menu.show_saved=Guardados
 menu.create_new=Crear nuevo
 menu.event_held_desc=Ej.: !*_pickaxe = cualquier cosa excepto un pico. Vacío = cualquiera.
 menu.event_tag_desc=Ej.: vip, !banned. Vacío = cualquiera.
+
+menu.look_add=Añadir el bloque que estoy mirando
+menu.look_exclude=Excluir el bloque que estoy mirando (!)
+menu.look_none=§cNo hay ningún bloque a la vista (rango de 16 bloques).
+menu.event_blockAbove=Bloque colocado encima
+
+menu.item_mode=Modo de objeto
+menu.item_mode_desc=Mantener pulsado solo funciona con objetos que tienen duración de uso
+menu.item_mode_once=Ejecutar una vez
+menu.item_mode_hold=Repetir mientras se mantenga
+menu.item_mode_toggle=Alternar bucle
+menu.item_interval=Intervalo (ticks)
+menu.loop_on=§aBucle activado: %s
+menu.loop_off=§cBucle desactivado: %s

@@ -203,3 +203,17 @@ menu.show_saved=Kaydedilenler
 menu.create_new=Yeni oluştur
 menu.event_held_desc=Örn. !*_pickaxe = kazma dışındaki her şey. Boş = herhangi biri.
 menu.event_tag_desc=Örn. vip, !banned. Boş = herhangi biri.
+
+menu.look_add=Baktığım bloğu ekle
+menu.look_exclude=Baktığım bloğu hariç tut (!)
+menu.look_none=§cGörüş alanında blok yok (16 blok menzil).
+menu.event_blockAbove=Üstüne yerleştirilen blok
+
+menu.item_mode=Eşya modu
+menu.item_mode_desc=Basılı tutma yalnızca kullanım süresi olan eşyalarda çalışır
+menu.item_mode_once=Bir kez çalıştır
+menu.item_mode_hold=Tutulurken tekrarla
+menu.item_mode_toggle=Döngüyü aç/kapat
+menu.item_interval=Aralık (tick)
+menu.loop_on=§aDöngü açık: %s
+menu.loop_off=§cDöngü kapalı: %s

@@ -32,6 +32,11 @@ import {
   stopRuns,
   trigger,
   findByItem,
+  itemMode,
+  toggleLoop,
+  ItemMode,
+  ITEM_MODES,
+  ITEM_INTERVAL,
   getSteps,
   itemExists,
   loadAll,
@@ -489,7 +494,8 @@ interface Draft {
   successMessage: string;
   errorMessage: string;
   item: string;
-  itemRepeat: boolean;
+  itemMode: ItemMode;
+  itemInterval: number;
   everyone: boolean;
   cooldown: number;
   steps: Step[];
@@ -626,7 +632,8 @@ const draftState = (d: Draft) =>
     d.successMessage.trim(),
     d.errorMessage.trim(),
     d.item.trim(),
-    d.itemRepeat,
+    d.itemMode,
+    d.itemInterval,
     d.everyone,
     d.cooldown,
     filledSteps(d),
@@ -645,7 +652,8 @@ function newDraft(c?: Saved): Draft {
     successMessage: c?.successMessage ?? '',
     errorMessage: c?.errorMessage ?? '',
     item: c?.item ?? '',
-    itemRepeat: c?.itemRepeat === true,
+    itemMode: c ? itemMode(c) : 'once',
+    itemInterval: c?.itemInterval ?? ITEM_INTERVAL,
     everyone: c?.everyone === true,
     cooldown: c?.cooldown ?? 0,
     event: c?.event ? { ...c.event } : undefined,
@@ -873,7 +881,8 @@ function saveDraft(player: Player, d: Draft): boolean {
     successMessage: d.successMessage.trim() || undefined,
     errorMessage: d.errorMessage.trim() || undefined,
     item: item || undefined,
-    itemRepeat: d.itemRepeat,
+    itemMode: d.itemMode,
+    itemInterval: d.itemInterval,
     everyone: d.everyone,
     cooldown: d.cooldown || undefined,
   });
@@ -904,7 +913,8 @@ function showBuilder(player: Player) {
   const successMessage = new ObservableString(d.successMessage, cw);
   const errorMessage = new ObservableString(d.errorMessage, cw);
   const item = new ObservableString(d.item, cw);
-  const itemRepeat = new ObservableBoolean(d.itemRepeat, cw);
+  const mode = new ObservableNumber(ITEM_MODES.indexOf(d.itemMode), cw);
+  const itemInterval = new ObservableNumber(d.itemInterval, cw);
   const everyone = new ObservableBoolean(d.everyone, cw);
   const cooldown = new ObservableNumber(d.cooldown, cw);
   const boxes = d.steps.map((s) => new ObservableString(s.cmd, cw));
@@ -932,6 +942,25 @@ function showBuilder(player: Player) {
   );
   const chance = new ObservableNumber(ev?.chance ?? 100, cw);
 
+  // adds the block in the player's crosshair to the target filter
+  const addLookedBlock = (prefix: '' | '!') => {
+    const block = player.getBlockFromViewDirection({
+      maxDistance: 16,
+      includePassableBlocks: true, // plants, torches etc.
+    })?.block;
+    if (!block) {
+      player.sendMessage({ translate: 'menu.look_none' });
+      return;
+    }
+    const id = prefix + block.typeId.replace(/^minecraft:/, '');
+    const entries = target
+      .getData()
+      .split(',')
+      .map((e) => e.trim())
+      .filter(Boolean);
+    if (!entries.includes(id)) target.setData([...entries, id].join(', '));
+  };
+
   // stores the fields in the draft before leaving this screen
   const sync = () => {
     if (ev) {
@@ -952,7 +981,8 @@ function showBuilder(player: Player) {
     d.successMessage = successMessage.getData();
     d.errorMessage = errorMessage.getData();
     d.item = item.getData();
-    d.itemRepeat = itemRepeat.getData();
+    d.itemMode = ITEM_MODES[mode.getData()] ?? 'once';
+    d.itemInterval = itemInterval.getData();
     d.everyone = everyone.getData();
     d.cooldown = cooldown.getData();
     boxes.forEach((box, i) => (d.steps[i].cmd = box.getData()));
@@ -992,6 +1022,8 @@ function showBuilder(player: Player) {
       .textField({ translate: 'menu.event_target' }, target, {
         description: { translate: 'menu.event_target_desc' },
       })
+      .button({ translate: 'menu.look_add' }, () => addLookedBlock(''))
+      .button({ translate: 'menu.look_exclude' }, () => addLookedBlock('!'))
       .textField({ translate: 'menu.event_held' }, held, {
         description: { translate: 'menu.event_held_desc' },
       })
@@ -1036,8 +1068,17 @@ function showBuilder(player: Player) {
         if (held) item.setData(held.typeId);
         else player.sendMessage({ translate: 'menu.item_empty_hand' });
       })
-      .toggle({ translate: 'menu.item_repeat' }, itemRepeat, {
-        description: { translate: 'menu.item_repeat_desc' },
+      .dropdown(
+        { translate: 'menu.item_mode' },
+        mode,
+        ITEM_MODES.map((m, value) => ({
+          label: { translate: `menu.item_mode_${m}` },
+          value,
+        })),
+        { description: { translate: 'menu.item_mode_desc' } },
+      )
+      .slider({ translate: 'menu.item_interval' }, itemInterval, 1, 100, {
+        step: 1,
       });
   }
 
@@ -1603,20 +1644,59 @@ world.afterEvents.worldLoad.subscribe(() => {
 });
 
 // ---------- linked item ----------
-const lastUse = new Map<string, number>();
+const lastUse = new Map<string, number>(); // player -> tick of the last use
+const lastFire = new Map<string, number>(); // hold mode: last execution
+const holding = new Map<string, number>(); // player -> interval id
+
+const linked = (player: Player, itemId: string) => {
+  const found = findByItem(itemId);
+  // no permission: the item works normally, with no chat warning
+  return found && canUse(player, found) ? found : undefined;
+};
+
+// hold mode: at most one execution per interval
+const fireHeld = (found: Saved, player: Player) => {
+  const now = system.currentTick;
+  const gap = found.itemInterval ?? ITEM_INTERVAL;
+  if (now - (lastFire.get(player.id) ?? -gap) < gap) return;
+  lastFire.set(player.id, now);
+  trigger(found, player, [player], player.dimension, true);
+};
+
+const release = (playerId: string) => {
+  const id = holding.get(playerId);
+  if (id !== undefined) system.clearRun(id);
+  holding.delete(playerId);
+};
 
 world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
-  const found = findByItem(itemStack.typeId);
-  // no permission: the item works normally, with no chat warning
-  if (!found || !canUse(source, found)) return;
-  // prevents repeats while the button is held
+  const found = linked(source, itemStack.typeId);
+  if (!found) return;
+  const mode = itemMode(found);
+  if (mode === 'hold') return fireHeld(found, source);
+  // once/toggle: repeats of a held button count as a single use
   const now = system.currentTick;
   const last = lastUse.get(source.id) ?? -10;
-  const repeat = found.itemRepeat === true;
-  // off: only fires again after the button is released
-  if (!repeat) lastUse.set(source.id, now);
-  if (now - last < 10) return;
-  // on: fires every half second while the item is used
   lastUse.set(source.id, now);
-  trigger(found, source, [source], source.dimension, repeat);
+  if (now - last < 10) return;
+  if (mode === 'toggle') toggleLoop(found, source);
+  else trigger(found, source, [source], source.dimension);
 });
+
+// only items with a use duration (food, bow, custom use_modifiers) get these
+world.afterEvents.itemStartUse.subscribe(({ source, itemStack }) => {
+  const found = linked(source, itemStack.typeId);
+  if (!found || itemMode(found) !== 'hold') return;
+  release(source.id);
+  const id = system.runInterval(() => {
+    const held = source.isValid
+      ? source
+          .getComponent('minecraft:inventory')
+          ?.container.getItem(source.selectedSlotIndex)?.typeId
+      : undefined;
+    if (held !== found.item) release(source.id);
+    else fireHeld(found, source);
+  }, found.itemInterval ?? ITEM_INTERVAL);
+  holding.set(source.id, id);
+});
+world.afterEvents.itemStopUse.subscribe(({ source }) => release(source.id));

@@ -203,3 +203,17 @@ menu.show_saved=Gespeichert
 menu.create_new=Neu erstellen
 menu.event_held_desc=Z. B. !*_pickaxe = alles außer einer Spitzhacke. Leer = alle.
 menu.event_tag_desc=Z. B. vip, !banned. Leer = alle.
+
+menu.look_add=Den Block hinzufügen, den ich anschaue
+menu.look_exclude=Den Block ausschließen, den ich anschaue (!)
+menu.look_none=§cKein Block in Sicht (16-Blöcke-Reichweite).
+menu.event_blockAbove=Block oberhalb platziert
+
+menu.item_mode=Gegenstandsmodus
+menu.item_mode_desc=Gedrückthalten funktioniert nur bei Gegenständen mit einer Nutzungsdauer
+menu.item_mode_once=Einmal ausführen
+menu.item_mode_hold=Während des Haltens wiederholen
+menu.item_mode_toggle=Schleife umschalten
+menu.item_interval=Intervall (Ticks)
+menu.loop_on=§aSchleife an: %s
+menu.loop_off=§cSchleife aus: %s

@@ -203,3 +203,17 @@ menu.show_saved=Gemte
 menu.create_new=Opret ny
 menu.event_held_desc=F.eks. !*_pickaxe = alt undtagen en hakke. Tom = alle.
 menu.event_tag_desc=F.eks. vip, !banned. Tom = alle.
+
+menu.look_add=Tilføj blokken, jeg kigger på
+menu.look_exclude=Udeluk blokken, jeg kigger på (!)
+menu.look_none=§cIngen blok inden for syne (rækkevidde på 16 blokke).
+menu.event_blockAbove=Blok placeret ovenpå
+
+menu.item_mode=Genstandsmodus
+menu.item_mode_desc=Hold virker kun med genstande, der har en brugstid
+menu.item_mode_once=Kør én gang
+menu.item_mode_hold=Gentag mens holdt
+menu.item_mode_toggle=Slå gentagelse til/fra
+menu.item_interval=Interval (ticks)
+menu.loop_on=§aGentagelse slået til: %s
+menu.loop_off=§cGentagelse slået fra: %s

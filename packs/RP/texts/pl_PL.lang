@@ -203,3 +203,17 @@ menu.show_saved=Zapisane
 menu.create_new=Utwórz nowy
 menu.event_held_desc=Np. !*_pickaxe = wszystko oprócz kilofa. Puste = dowolne.
 menu.event_tag_desc=Np. vip, !banned. Puste = dowolne.
+
+menu.look_add=Dodaj blok, na który patrzę
+menu.look_exclude=Wyklucz blok, na który patrzę (!)
+menu.look_none=§cBrak bloku w zasięgu (16 bloków).
+menu.event_blockAbove=Blok położony na górze
+
+menu.item_mode=Tryb przedmiotu
+menu.item_mode_desc=Przytrzymanie działa tylko z przedmiotami mającymi czas użycia
+menu.item_mode_once=Wykonaj raz
+menu.item_mode_hold=Powtarzaj podczas przytrzymywania
+menu.item_mode_toggle=Przełącz pętlę
+menu.item_interval=Interwał (ticki)
+menu.loop_on=§aPętla włączona: %s
+menu.loop_off=§cPętla wyłączona: %s

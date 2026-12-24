@@ -203,3 +203,17 @@ menu.show_saved=Salvos
 menu.create_new=Criar novo
 menu.event_held_desc=Ex.: !*_pickaxe = qualquer coisa, exceto uma picareta. Vazio = qualquer.
 menu.event_tag_desc=Ex.: vip, !banned. Vazio = qualquer.
+
+menu.look_add=Adicionar o bloco que estou olhando
+menu.look_exclude=Excluir o bloco que estou olhando (!)
+menu.look_none=§cNenhum bloco à vista (alcance de 16 blocos).
+menu.event_blockAbove=Bloco colocado em cima
+
+menu.item_mode=Modo de item
+menu.item_mode_desc=Segurar funciona apenas com itens que possuem duração de uso
+menu.item_mode_once=Executar uma vez
+menu.item_mode_hold=Repetir enquanto segurado
+menu.item_mode_toggle=Alternar loop
+menu.item_interval=Intervalo (ticks)
+menu.loop_on=§aLoop ativado: %s
+menu.loop_off=§cLoop desativado: %s

@@ -203,3 +203,17 @@ menu.show_saved=المحفوظة
 menu.create_new=إنشاء جديد
 menu.event_held_desc=مثال: !*_pickaxe = أي شيء باستثناء الفأس. فارغ = أي عنصر.
 menu.event_tag_desc=مثال: vip, !banned. فارغ = أي وسم.
+
+menu.look_add=إضافة الكتلة التي أنظر إليها
+menu.look_exclude=استبعاد الكتلة التي أنظر إليها (!)
+menu.look_none=§cلا توجد كتلة في النطاق (16 كتلة).
+menu.event_blockAbove=كتلة موضوعة في الأعلى
+
+menu.item_mode=وضع العنصر
+menu.item_mode_desc=الاستمرار بالضغط يعمل فقط مع العناصر التي لها مدة استخدام
+menu.item_mode_once=تشغيل مرة واحدة
+menu.item_mode_hold=التكرار أثناء الإمساك
+menu.item_mode_toggle=تبديل الحلقة
+menu.item_interval=الفاصل الزمني (نقرات)
+menu.loop_on=§aالحلقة قيد التشغيل: %s
+menu.loop_off=§cالحلقة متوقف: %s

@@ -203,3 +203,17 @@ menu.show_saved=已儲存
 menu.create_new=建立新的
 menu.event_held_desc=例如：!*_pickaxe = 除鎬以外的任何物品。留空 = 任意。
 menu.event_tag_desc=例如：vip, !banned。留空 = 任意。
+
+menu.look_add=新增我正在看的方塊
+menu.look_exclude=排除我正在看的方塊 (!)
+menu.look_none=§c視野內沒有方塊（16格距離）。
+menu.event_blockAbove=放置在上方的方塊
+
+menu.item_mode=物品模式
+menu.item_mode_desc=按住僅適用於具有使用持續時間的物品
+menu.item_mode_once=執行一次
+menu.item_mode_hold=按住時重複
+menu.item_mode_toggle=切換循環
+menu.item_interval=間隔（刻）
+menu.loop_on=§a循環開啟：%s
+menu.loop_off=§c循環關閉：%s

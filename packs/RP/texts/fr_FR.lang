@@ -203,3 +203,17 @@ menu.show_saved=Enregistrés
 menu.create_new=Créer nouveau
 menu.event_held_desc=Ex. : !*_pickaxe = tout sauf une pioche. Vide = tout.
 menu.event_tag_desc=Ex. : vip, !banned. Vide = tout.
+
+menu.look_add=Ajouter le bloc que je regarde
+menu.look_exclude=Exclure le bloc que je regarde (!)
+menu.look_none=§cAucun bloc en vue (portée de 16 blocs).
+menu.event_blockAbove=Bloc placé au-dessus
+
+menu.item_mode=Mode objet
+menu.item_mode_desc=Maintenir ne fonctionne qu'avec les objets ayant une durée d'utilisation
+menu.item_mode_once=Exécuter une fois
+menu.item_mode_hold=Répéter en maintenant
+menu.item_mode_toggle=Activer/désactiver la boucle
+menu.item_interval=Intervalle (ticks)
+menu.loop_on=§aBoucle activée : %s
+menu.loop_off=§cBoucle désactivée : %s

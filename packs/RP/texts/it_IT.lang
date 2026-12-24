@@ -203,3 +203,17 @@ menu.show_saved=Salvati
 menu.create_new=Crea nuovo
 menu.event_held_desc=Es. !*_pickaxe = qualsiasi cosa tranne un piccone. Vuoto = qualsiasi.
 menu.event_tag_desc=Es. vip, !banned. Vuoto = qualsiasi.
+
+menu.look_add=Aggiungi il blocco che sto guardando
+menu.look_exclude=Escludi il blocco che sto guardando (!)
+menu.look_none=§cNessun blocco in vista (raggio di 16 blocchi).
+menu.event_blockAbove=Blocco posizionato sopra
+
+menu.item_mode=Modalità oggetto
+menu.item_mode_desc=La pressione prolungata funziona solo con oggetti che hanno una durata d'uso
+menu.item_mode_once=Esegui una volta
+menu.item_mode_hold=Ripeti mentre viene tenuto
+menu.item_mode_toggle=Attiva/disattiva ciclo
+menu.item_interval=Intervallo (tick)
+menu.loop_on=§aCiclo attivo: %s
+menu.loop_off=§cCiclo disattivato: %s

@@ -203,3 +203,17 @@ menu.show_saved=저장됨
 menu.create_new=새로 만들기
 menu.event_held_desc=예: !*_pickaxe = 곡괭이 제외 모든 아이템. 비어 있음 = 모두.
 menu.event_tag_desc=예: vip, !banned. 비어 있음 = 모두.
+
+menu.look_add=보고 있는 블록 추가
+menu.look_exclude=보고 있는 블록 제외 (!)
+menu.look_none=§c시야에 블록이 없습니다 (16블록 범위).
+menu.event_blockAbove=위에 놓인 블록
+
+menu.item_mode=아이템 모드
+menu.item_mode_desc=홀드는 사용 시간이 있는 아이템에서만 작동합니다
+menu.item_mode_once=한 번 실행
+menu.item_mode_hold=누르고 있는 동안 반복
+menu.item_mode_toggle=루프 전환
+menu.item_interval=간격 (틱)
+menu.loop_on=§a루프 켜짐: %s
+menu.loop_off=§c루프 꺼짐: %s

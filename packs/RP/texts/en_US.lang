@@ -202,3 +202,17 @@ menu.show_saved=Saved
 menu.create_new=Create new
 menu.event_held_desc=E.g. !*_pickaxe = anything but a pickaxe. Empty = any.
 menu.event_tag_desc=E.g. vip, !banned. Empty = any.
+
+menu.look_add=Add the block I am looking at
+menu.look_exclude=Exclude the block I am looking at (!)
+menu.look_none=§cNo block in sight (16 block range).
+menu.event_blockAbove=Block placed on top
+
+menu.item_mode=Item mode
+menu.item_mode_desc=Hold only works with items that have a use duration
+menu.item_mode_once=Run once
+menu.item_mode_hold=Repeat while held
+menu.item_mode_toggle=Toggle loop
+menu.item_interval=Interval (ticks)
+menu.loop_on=§aLoop on: %s
+menu.loop_off=§cLoop off: %s

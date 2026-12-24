@@ -203,3 +203,17 @@ menu.show_saved=Αποθηκευμένα
 menu.create_new=Δημιουργία νέου
 menu.event_held_desc=Π.χ. !*_pickaxe = οτιδήποτε εκτός από αξίνα. Κενό = οποιοδήποτε.
 menu.event_tag_desc=Π.χ. vip, !banned. Κενό = οποιοδήποτε.
+
+menu.look_add=Προσθήκη του μπλοκ που κοιτάζω
+menu.look_exclude=Εξαίρεση του μπλοκ που κοιτάζω (!)
+menu.look_none=§cΚανένα μπλοκ εντός ορατότητας (εμβέλεια 16 μπλοκ).
+menu.event_blockAbove=Κύβος τοποθετημένος από πάνω
+
+menu.item_mode=Λειτουργία αντικειμένου
+menu.item_mode_desc=Η κράτηση λειτουργεί μόνο με αντικείμενα που έχουν διάρκεια χρήσης
+menu.item_mode_once=Εκτέλεση μία φορά
+menu.item_mode_hold=Επαναλαμβάνεται ενώ κρατιέται
+menu.item_mode_toggle=Εναλλαγή επανάληψης
+menu.item_interval=Διάστημα (ticks)
+menu.loop_on=§aΕπανάληψη ενεργή: %s
+menu.loop_off=§cΕπανάληψη ανενεργή: %s

@@ -203,3 +203,17 @@ menu.show_saved=Opgeslagen
 menu.create_new=Nieuw maken
 menu.event_held_desc=Bijv. !*_pickaxe = alles behalve een houweel. Leeg = alles.
 menu.event_tag_desc=Bijv. vip, !banned. Leeg = alles.
+
+menu.look_add=Voeg het blok toe waar ik naar kijk
+menu.look_exclude=Sluit het blok uit waar ik naar kijk (!)
+menu.look_none=§cGeen blok in zicht (bereik 16 blokken).
+menu.event_blockAbove=Blok bovenop geplaatst
+
+menu.item_mode=Voorwerpmodus
+menu.item_mode_desc=Vasthouden werkt alleen met voorwerpen die een gebruiksduur hebben
+menu.item_mode_once=Eenmaal uitvoeren
+menu.item_mode_hold=Herhalen tijdens vasthouden
+menu.item_mode_toggle=Lus omschakelen
+menu.item_interval=Interval (ticks)
+menu.loop_on=§aLus aan: %s
+menu.loop_off=§cLus uit: %s

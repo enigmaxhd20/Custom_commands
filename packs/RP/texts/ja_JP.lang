@@ -203,3 +203,17 @@ menu.show_saved=保存済み
 menu.create_new=新規作成
 menu.event_held_desc=例: !*_pickaxe = ピッケル以外のアイテム。空欄 = 任意。
 menu.event_tag_desc=例: vip, !banned。空欄 = 任意。
+
+menu.look_add=見ているブロックを追加
+menu.look_exclude=見ているブロックを除外 (!)
+menu.look_none=§c視界内にブロックがありません（範囲16ブロック）。
+menu.event_blockAbove=上に置かれたブロック
+
+menu.item_mode=アイテムモード
+menu.item_mode_desc=ホールドは使用時間のあるアイテムでのみ機能します
+menu.item_mode_once=一度実行
+menu.item_mode_hold=押している間繰り返す
+menu.item_mode_toggle=ループ切り替え
+menu.item_interval=間隔（ティック）
+menu.loop_on=§aループ有効: %s
+menu.loop_off=§cループ無効: %s

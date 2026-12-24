@@ -95,6 +95,7 @@ function fire(
   position?: { x: number; y: number; z: number },
   // item used for the action; by default what is in the hand now
   held: { id?: string } = { id: heldItem(p) },
+  extra: Record<string, string> = {},
 ) {
   for (const c of loadEvents()) {
     const cfg = c.event;
@@ -109,6 +110,7 @@ function fire(
         bx: String(Math.floor(at.x)),
         by: String(Math.floor(at.y)),
         bz: String(Math.floor(at.z)),
+        ...extra,
       });
     } catch (e) {
       console.warn(`[bs:event] ${c.name}:`, e);
@@ -127,16 +129,35 @@ after.playerBreakBlock.subscribe((e) =>
     { id: e.itemStackBeforeBreak?.typeId },
   ),
 );
-after.playerPlaceBlock.subscribe((e) =>
-  fire('blockPlace', e.player, e.block.typeId, e.block.location),
-);
-after.playerInteractWithBlock.subscribe((e) => {
+after.playerPlaceBlock.subscribe(({ player, block }) => {
+  const placed = block.typeId;
+  fire('blockPlace', player, placed, block.location);
+
+  // blockAbove: "target" is the block underneath, "held" is the placed one
+  const base = block.below();
+  if (!base || base.isAir) return;
+  fire(
+    'blockAbove',
+    player,
+    base.typeId,
+    base.location,
+    { id: placed },
+    { above: placed.replace(/^minecraft:/, '') },
+  );
+});
+
+// before event: also fires when the click changes nothing in the world
+// (empty hand on a plain block), which the after event misses
+world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
   // ignores the repeats while the button is held
-  if (e.isFirstEvent) {
-    fire('blockInteract', e.player, e.block.typeId, e.block.location, {
-      id: e.beforeItemStack?.typeId,
-    });
-  }
+  if (!e.isFirstEvent || e.cancel) return;
+  // read now: the block may change before the next tick
+  const { player } = e;
+  const id = e.block.typeId;
+  const location = e.block.location;
+  const held = { id: e.itemStack?.typeId };
+  // before events are read-only, so the steps run on the next tick
+  system.run(() => fire('blockInteract', player, id, location, held));
 });
 after.entityDie.subscribe(({ deadEntity, damageSource }) => {
   const killer = damageSource.damagingEntity;

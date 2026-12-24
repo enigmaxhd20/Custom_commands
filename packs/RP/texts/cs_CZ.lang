@@ -203,3 +203,17 @@ menu.show_saved=Uložené
 menu.create_new=Vytvořit nový
 menu.event_held_desc=Např. !*_pickaxe = cokoli kromě krumpáče. Prázdné = cokoli.
 menu.event_tag_desc=Např. vip, !banned. Prázdné = cokoli.
+
+menu.look_add=Přidat blok, na který se dívám
+menu.look_exclude=Vyloučit blok, na který se dívám (!)
+menu.look_none=§cV dohledu není žádný blok (dosah 16 bloků).
+menu.event_blockAbove=Blok položený nahoře
+
+menu.item_mode=Režim předmětu
+menu.item_mode_desc=Podržení funguje pouze s předměty, které mají dobu použití
+menu.item_mode_once=Spustit jednou
+menu.item_mode_hold=Opakovat při podržení
+menu.item_mode_toggle=Přepnout smyčku
+menu.item_interval=Interval (tiky)
+menu.loop_on=§aSmyčka zapnuta: %s
+menu.loop_off=§cSmyčka vypnuta: %s

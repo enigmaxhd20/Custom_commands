@@ -26,6 +26,7 @@ export const EVENT_TYPES = [
   'blockBreak',
   'blockPlace',
   'blockInteract',
+  'blockAbove', // a block is placed on top of the target block
   'entityKill',
   'entityHit',
   'playerDie',
@@ -47,6 +48,10 @@ export interface EventConfig {
   chance?: number; // 1-100 (%)
 }
 
+export const ITEM_MODES = ['once', 'hold', 'toggle'] as const;
+export type ItemMode = (typeof ITEM_MODES)[number];
+export const ITEM_INTERVAL = 10;
+
 export interface Saved {
   name: string;
   kind: 'command' | 'teleport' | 'event';
@@ -58,14 +63,19 @@ export interface Saved {
   dim?: string;
   allowBlock?: boolean; // default: allowed (only false blocks)
   category?: string; // organization only (commands and teleports)
-  feedback?: boolean; // message on run (only false disables it; errors always show)
+  feedback?: boolean; // chat messages on run, errors included (only false disables them)
   successMessage?: string; // empty = default notice; {player} = player name
   errorMessage?: string; // text sent when something fails
   item?: string; // item that runs the command when used
-  itemRepeat?: boolean; // item can fire several times in a row
+  itemMode?: ItemMode; // how the linked item behaves (default: once)
+  itemInterval?: number; // ticks between repetitions (hold and toggle)
+  itemRepeat?: boolean; // old format, same as itemMode "hold"
   everyone?: boolean; // regular players can use it too (default: operators only)
   cooldown?: number; // seconds between uses, per player
 }
+
+export const itemMode = (c: Saved): ItemMode =>
+  c.itemMode ?? (c.itemRepeat ? 'hold' : 'once');
 
 export const isAdmin = (p: Player) =>
   p.playerPermissionLevel === PlayerPermissionLevel.Operator;
@@ -319,7 +329,7 @@ const notify = (c: Saved, targets: Player[], fallback: string) => {
   }
 };
 
-// errors are always sent; step 0 = failure outside a step
+// errors go to the console; chat only with feedback on. step 0 = failure outside a step
 const reportError = (
   c: Saved,
   targets: Player[],
@@ -330,6 +340,7 @@ const reportError = (
   console.warn(
     `[bs:run] ${c.name}: step ${step} /${cmd}: ${JSON.stringify(reason)}`,
   );
+  if (c.feedback === false) return;
   if (c.errorMessage) send(targets, `§c${c.errorMessage}`);
   if (step > 0) {
     send(targets, {
@@ -345,7 +356,7 @@ const reportError = (
 
 type Vars = Record<string, string>;
 
-// {player} {x} {y} {z} {dim}; events add {block} {target} {bx} {by} {bz}
+// {player} {x} {y} {z} {dim}; events add {block} {target} {bx} {by} {bz}, blockAbove adds {above}
 const fill = (cmd: string, p: Player, vars: Vars) => {
   const at = p.location;
   const values: Record<string, string> = {
@@ -421,6 +432,13 @@ export function stopRuns(name?: string, owner?: string): number {
     if (owner && run.owner !== owner) continue;
     run.cancelled = true;
     running.delete(run);
+    count++;
+  }
+  for (const [key, loop] of loops) {
+    if (name && loop.name.toLowerCase() !== name.toLowerCase()) continue;
+    if (owner && loop.owner !== owner) continue;
+    system.clearRun(loop.id);
+    loops.delete(key);
     count++;
   }
   return count;
@@ -527,10 +545,12 @@ function runSteps(
       // dependent: skips (without waiting) if the previous one failed
       if (i > 0 && s.dependent && !prevOk) {
         failed = true;
-        send(targets, {
-          translate: 'menu.step_skipped',
-          with: [String(i + 1)],
-        });
+        if (c.feedback !== false) {
+          send(targets, {
+            translate: 'menu.step_skipped',
+            with: [String(i + 1)],
+          });
+        }
         finish(i);
         next(i + 1);
         return;
@@ -573,10 +593,12 @@ export function execute(
       if (!c.pos || !targets.length) return false;
       const dimension = findDimension(c.dim ?? 'overworld');
       if (!dimension) {
-        send(targets, {
-          translate: 'menu.dim_missing',
-          with: [c.dim ?? ''],
-        });
+        if (c.feedback !== false) {
+          send(targets, {
+            translate: 'menu.dim_missing',
+            with: [c.dim ?? ''],
+          });
+        }
         return false;
       }
       for (const t of targets) {
@@ -589,7 +611,7 @@ export function execute(
     if (!getSteps(c).length) return false;
     // an endless run is never duplicated
     if ((!overlap || hasInfinite(c)) && isBusy(c, runKey(c, targets, dim))) {
-      if (!quiet)
+      if (!quiet && c.feedback !== false)
         send(targets, { translate: 'menu.already_running', with: [c.name] });
       return false;
     }
@@ -633,4 +655,34 @@ export function trigger(
     readyAt.set(key, system.currentTick + c.cooldown * 20);
   }
   return started;
+}
+
+// ---------- item loops (toggle mode) ----------
+const loops = new Map<string, { name: string; owner: string; id: number }>();
+
+// first use starts the loop, the next one stops it (so does /bs:stop)
+export function toggleLoop(c: Saved, p: Player) {
+  const key = `${c.name}:${p.id}`;
+  const say = (translate: string) => {
+    if (c.feedback !== false) p.sendMessage({ translate, with: [c.name] });
+  };
+  if (loops.has(key)) {
+    stopRuns(c.name, p.id);
+    say('menu.loop_off');
+    return;
+  }
+  // permission and cooldown are checked only when starting
+  if (!trigger(c, p, [p], p.dimension)) return;
+  const silent: Saved = { ...c, feedback: false }; // no notice every cycle
+  const id = system.runInterval(() => {
+    if (!p.isValid) {
+      stopRuns(c.name, p.id);
+      return;
+    }
+    // waits for the previous cycle (delays, repetitions) to finish
+    if ([...running].some((r) => r.key === runKey(c, [p], p.dimension))) return;
+    execute(silent, [p], p.dimension, p.id, true);
+  }, c.itemInterval ?? ITEM_INTERVAL);
+  loops.set(key, { name: c.name, owner: p.id, id });
+  say('menu.loop_on');
 }

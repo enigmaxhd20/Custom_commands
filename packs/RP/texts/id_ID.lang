@@ -203,3 +203,17 @@ menu.show_saved=Tersimpan
 menu.create_new=Buat baru
 menu.event_held_desc=Cth. !*_pickaxe = apa pun selain beliung. Kosong = apa pun.
 menu.event_tag_desc=Cth. vip, !banned. Kosong = apa pun.
+
+menu.look_add=Tambah blok yang sedang saya lihat
+menu.look_exclude=Kecualikan blok yang sedang saya lihat (!)
+menu.look_none=§cTidak ada blok dalam jangkauan (jarak 16 blok).
+menu.event_blockAbove=Blok ditempatkan di atas
+
+menu.item_mode=Mode item
+menu.item_mode_desc=Tahan hanya bekerja untuk item yang memiliki durasi penggunaan
+menu.item_mode_once=Jalankan sekali
+menu.item_mode_hold=Ulangi saat ditahan
+menu.item_mode_toggle=Aktifkan/nonaktifkan putaran
+menu.item_interval=Interval (tick)
+menu.loop_on=§aPutaran aktif: %s
+menu.loop_off=§cPutaran mati: %s

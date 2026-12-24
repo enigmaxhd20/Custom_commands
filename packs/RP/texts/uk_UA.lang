@@ -203,3 +203,17 @@ menu.show_saved=Збережені
 menu.create_new=Створити новий
 menu.event_held_desc=Напр. !*_pickaxe = усе, крім кайла. Пусто = будь-який.
 menu.event_tag_desc=Напр. vip, !banned. Пусто = будь-який.
+
+menu.look_add=Додати блок, на який я дивлюся
+menu.look_exclude=Виключити блок, на який я дивлюся (!)
+menu.look_none=§cНемає блока в полі зору (далеко 16 блоків).
+menu.event_blockAbove=Блок, розміщений зверху
+
+menu.item_mode=Режим предмета
+menu.item_mode_desc=Утримування працює лише з предметами, які мають тривалість використання
+menu.item_mode_once=Виконати один раз
+menu.item_mode_hold=Повторювати під час утримання
+menu.item_mode_toggle=Перемкнути цикл
+menu.item_interval=Інтервал (тики)
+menu.loop_on=§aЦикл увімкнено: %s
+menu.loop_off=§cЦикл вимкнено: %s

@@ -203,3 +203,17 @@ menu.show_saved=Sparade
 menu.create_new=Skapa ny
 menu.event_held_desc=T.ex. !*_pickaxe = allt utom en hacka. Tomt = alla.
 menu.event_tag_desc=T.ex. vip, !banned. Tomt = alla.
+
+menu.look_add=Lägg till blocket jag tittar på
+menu.look_exclude=Uteslut blocket jag tittar på (!)
+menu.look_none=§cInget block inom synhåll (räckvidd 16 block).
+menu.event_blockAbove=Block placerat ovanpå
+
+menu.item_mode=Föremålsläge
+menu.item_mode_desc=Håll fungerar bara med föremål som har en användningstid
+menu.item_mode_once=Kör en gång
+menu.item_mode_hold=Upprepa medan det hålls
+menu.item_mode_toggle=Växla loop
+menu.item_interval=Intervall (tickar)
+menu.loop_on=§aLoop på: %s
+menu.loop_off=§cLoop av: %s

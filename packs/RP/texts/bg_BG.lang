@@ -203,3 +203,17 @@ menu.show_saved=Запазени
 menu.create_new=Създаване на нов
 menu.event_held_desc=Напр. !*_pickaxe = всичко освен кирка. Празно = всяко.
 menu.event_tag_desc=Напр. vip, !banned. Празно = всяко.
+
+menu.look_add=Добави блока, който гледам
+menu.look_exclude=Изключи блока, който гледам (!)
+menu.look_none=§cНяма блок в полезрението (обхват 16 блока).
+menu.event_blockAbove=Блок, поставен отгоре
+
+menu.item_mode=Режим на предмет
+menu.item_mode_desc=Задържането работи само с предмети, които имат продължителност на използване
+menu.item_mode_once=Изпълни веднъж
+menu.item_mode_hold=Повтаряй докато се задържа
+menu.item_mode_toggle=Превключване на цикъл
+menu.item_interval=Интервал (тики)
+menu.loop_on=§aЦикълът е включен: %s
+menu.loop_off=§cЦикълът е изключен: %s

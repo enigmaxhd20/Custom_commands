@@ -203,3 +203,17 @@ menu.show_saved=ที่บันทึกไว้
 menu.create_new=สร้างใหม่
 menu.event_held_desc=เช่น !*_pickaxe = ทุกอย่างยกเว้นอีเต้อ ว่าง = อะไรก็ได้
 menu.event_tag_desc=เช่น vip, !banned. ว่าง = อะไรก็ได้
+
+menu.look_add=เพิ่มบล็อกที่กำลังมอง
+menu.look_exclude=ยกเว้นบล็อกที่กำลังมอง (!)
+menu.look_none=§cไม่พบบล็อกในระยะสายตา (ระยะ 16 บล็อก)
+menu.event_blockAbove=บล็อกวางไว้ด้านบน
+
+menu.item_mode=โหมดไอเทม
+menu.item_mode_desc=กดค้างจะใช้ได้เฉพาะไอเทมที่มีระยะเวลาการใช้งาน
+menu.item_mode_once=ทำงานครั้งเดียว
+menu.item_mode_hold=ทำซ้ำขณะกดค้าง
+menu.item_mode_toggle=สลับลูป
+menu.item_interval=ช่วงเวลา (ticks)
+menu.loop_on=§aเปิดลูป: %s
+menu.loop_off=§cปิดลูป: %s

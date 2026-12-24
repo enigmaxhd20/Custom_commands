@@ -203,3 +203,17 @@ menu.show_saved=Tallennetut
 menu.create_new=Luo uusi
 menu.event_held_desc=Esim. !*_pickaxe = mikä tahansa muu kuin hakku. Tyhjä = mikä tahansa.
 menu.event_tag_desc=Esim. vip, !banned. Tyhjä = mikä tahansa.
+
+menu.look_add=Lisää katsomani kuutio
+menu.look_exclude=Poissulje katsomani kuutio (!)
+menu.look_none=§cNäköpiirissä ei ole kuutiota (16 kuution kantama).
+menu.event_blockAbove=Päällä asetettu kuutio
+
+menu.item_mode=Esinetila
+menu.item_mode_desc=Pito toimii vain esineillä, joilla on käyttöaika
+menu.item_mode_once=Suorita kerran
+menu.item_mode_hold=Toista pidettäessä
+menu.item_mode_toggle=Vaihda silmukka päälle/pois
+menu.item_interval=Väli (tickit)
+menu.loop_on=§aSilmukka päällä: %s
+menu.loop_off=§cSilmukka pois päältä: %s
